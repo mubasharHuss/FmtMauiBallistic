@@ -137,6 +137,8 @@
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 	<ItemGroup>
+		<!-- Older local copies may still contain the retired foreground service and boot receiver. -->
+		<Compile Remove="Platforms/Android/FmtForgroundService.cs;Platforms/Android/BootReceiver.cs" />
 		<AndroidResource Remove="Resources\Scripts\**" />
 		<Compile Remove="Resources\Scripts\**" />
 		<EmbeddedResource Remove="Resources\Scripts\**" />
