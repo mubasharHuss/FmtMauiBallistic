@@ -18,8 +18,7 @@ public partial class LoadingView : ContentPage
         if (loggedInUserStr == string.Empty)
         {
 #if ANDROID
-            if (FmtMauiBallistic.Platforms.Android.AndroidServiceManager.IsRunning)
-                FmtMauiBallistic.Platforms.Android.AndroidServiceManager.StopMyService();
+            FmtMauiBallistic.Platforms.Android.AndroidServiceManager.StopMyService();
 #endif
             await Shell.Current.GoToAsync($"//{nameof(LoginView)}");
         }
@@ -31,8 +30,9 @@ public partial class LoadingView : ContentPage
                 App.LoggedInUser = loggedInUser;
                 AppShell.Current.FlyoutHeader = new FlyoutHeaderControlView();
 #if ANDROID
-                if (!FmtMauiBallistic.Platforms.Android.AndroidServiceManager.IsRunning)
-                    FmtMauiBallistic.Platforms.Android.AndroidServiceManager.StartMyService();
+                FmtMauiBallistic.Platforms.Android.AndroidServiceManager.StartMyService();
+#elif IOS
+                _ = AppDelegate.SyncNotificationsAsync("restore");
 #endif
                 await Shell.Current.GoToAsync($"//{nameof(HomeView)}");
             }

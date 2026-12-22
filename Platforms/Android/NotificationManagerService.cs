@@ -28,7 +28,7 @@ public class NotificationManagerService : INotificationManagerService
         _ = ShowNotificationAsync(title, message, null);
     }
 
-    private static async Task ShowNotificationAsync(string? title, string? message, DateTime? notifyTime)
+    internal static async Task ShowNotificationAsync(string? title, string? message, DateTime? notifyTime)
     {
         try
         {
@@ -37,7 +37,6 @@ public class NotificationManagerService : INotificationManagerService
                 NotificationId = RandomNumberGenerator.GetInt32(10_000, int.MaxValue),
                 Title = title ?? "Notification",
                 Description = message ?? "New Updated...",
-                BadgeNumber = 42,
                 Android = new Plugin.LocalNotification.AndroidOption.AndroidOptions
                 {
                     AutoCancel = true

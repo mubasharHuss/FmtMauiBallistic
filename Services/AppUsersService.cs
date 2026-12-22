@@ -84,6 +84,8 @@ namespace FmtMauiBallistic.Services
 
 #if ANDROID
                 FmtMauiBallistic.Platforms.Android.AndroidServiceManager.StopMyService();
+#elif IOS
+                AppDelegate.CancelRefresh();
 #endif
 
                 App.LoggedInUser?.Dispose();

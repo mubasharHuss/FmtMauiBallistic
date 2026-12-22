@@ -2,7 +2,6 @@
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
-using AndroidX.Core.Content;
 using FmtMauiBallistic.Platforms.Android;
 
 namespace FmtMauiBallistic;
@@ -17,7 +16,6 @@ public class MainActivity : MauiAppCompatActivity
 {
     protected override async void OnCreate(Bundle? savedInstanceState)
     {
-        AndroidServiceManager.MainActivity = this;
         base.OnCreate(savedInstanceState);
         CreateNotificationFromIntent(Intent);
 
@@ -40,28 +38,16 @@ public class MainActivity : MauiAppCompatActivity
         CreateNotificationFromIntent(intent);
     }
 
-    protected override void OnDestroy()
+    protected override void OnResume()
     {
-        if (ReferenceEquals(AndroidServiceManager.MainActivity, this))
-            AndroidServiceManager.MainActivity = null;
-
-        base.OnDestroy();
+        base.OnResume();
+        AndroidServiceManager.SetVisible(true);
     }
 
-    public void StartMyService()
+    protected override void OnPause()
     {
-        var intent = new Intent(this, typeof(FmtForgroundService));
-        intent.PutExtra("inputExtra", FmtAppContants.ForgroundServiceDisplayName);
-
-        if (OperatingSystem.IsAndroidVersionAtLeast(26))
-            ContextCompat.StartForegroundService(this, intent);
-        else
-            StartService(intent);
-    }
-
-    public void StopMyService()
-    {
-        StopService(new Intent(this, typeof(FmtForgroundService)));
+        AndroidServiceManager.SetVisible(false);
+        base.OnPause();
     }
 
     private static void CreateNotificationFromIntent(Intent? intent)

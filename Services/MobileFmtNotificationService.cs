@@ -1,9 +1,7 @@
 ﻿using FalconMegaSolutions.BaseStandard.Entity;
 using FalconMegaSolutions.BaseStandard.Interfaces.Mobile;
 using FmtMauiBallistic.Data;
-using FmtMauiBallistic.Interfaces;
 using FmtMauiBallistic.Models;
-using System.Diagnostics;
 using System.Threading;
 #if IOS
 using UserNotifications;
@@ -15,118 +13,62 @@ namespace FmtMauiBallistic.Services
     {
         private readonly string _urlInitials = $"{FmtApiUrls.BaseUrl}/api/mobile/v1/mobilenotification";
 
-        public Task<List<MobileFmtNotification>?> GetLastedFmtNotifications(
+        public async Task<List<MobileFmtNotification>?> GetLastedFmtNotifications(
             string userName, int notificationIndexAfter = 0)
-            => FetchAndSaveAsync(userName, notificationIndexAfter, false, CancellationToken.None);
-
-#if IOS
-        internal Task<List<MobileFmtNotification>?> SyncForIosAsync(
-            string userName, int notificationIndexAfter, CancellationToken cancellationToken)
-            => FetchAndSaveAsync(userName, notificationIndexAfter, true, cancellationToken);
-#endif
-
-        private async Task<List<MobileFmtNotification>?> FetchAndSaveAsync(
-            string userName, int notificationIndexAfter, bool reportFailure, CancellationToken cancellationToken)
         {
-            var session = App.LoggedInUser;
-            List<MobileFmtNotification>? newNotifications = null;
+            var snapshot = BackgroundFetchService.Snapshot;
+            using var user = BackgroundFetchService.ReadSession(snapshot);
+            if (user == null || user.UserName != userName) return null;
+            using var profiles = new UserProfileGateway();
+            var profile = await profiles.GetLogedInUser();
+            if (profile == null) return null;
+            return await FetchAsync(user, snapshot, profile, CancellationToken.None, notificationIndexAfter);
+        }
 
-            void CheckSyncState()
+        internal async Task<List<MobileFmtNotification>?> FetchAsync(LoggedInUser user, string snapshot,
+            UserProfileModel profile, CancellationToken token, int requestedIndex = 0)
+        {
+            void CheckSession()
             {
-                if (!reportFailure)
-                    return;
-
-                cancellationToken.ThrowIfCancellationRequested();
-                if (!ReferenceEquals(session, App.LoggedInUser))
-                    throw new OperationCanceledException("The active login session changed.");
+                token.ThrowIfCancellationRequested();
+                if (snapshot != BackgroundFetchService.Snapshot)
+                    throw new OperationCanceledException("Login changed.");
             }
 
-            try
+            CheckSession();
+            int cursor = Math.Max(profile.LastIndexOfNotificationReceived, requestedIndex);
+            string url = $"{_urlInitials}/GetLastedFmtNotifications/{Uri.EscapeDataString(user.UserName)}/{cursor}/";
+            var response = await InternetApiCallService.BackgroundGetAsync<List<MobileFmtNotification>>(
+                url, user.JwtToken.AccessToken, token);
+            CheckSession();
+            var items = response?.Where(m => m.MobileAppNotificationIndex > cursor)
+                .DistinctBy(m => m.MobileAppNotificationIndex).ToList();
+            if (items == null || items.Count == 0) return items;
+
+            var now = DateTime.Now;
+            var rows = items.Select(msg => new NotificationsModel
             {
-                CheckSyncState();
-                string url = $"{_urlInitials}/GetLastedFmtNotifications/{Uri.EscapeDataString(userName)}/{notificationIndexAfter}/";
+                AssetGuid = msg.AssetGuid ?? Guid.Empty,
+                BillingProfileIndex = msg.BillingProfileIndex ?? 0,
+                AssetName = msg.AssetName,
+                MessageType = msg.MessageType,
+                MessageBody = msg.MessageBody,
+                CreatedOn = msg.CreatedOn,
+                ReceivedOn = now,
+                IsRead = false
+            }).ToList();
 
-                using (IinternetApiCallService internetApi = new InternetApiCallService())
-                {
-                    newNotifications = await internetApi.GetDataFromInternetApiAsync<List<MobileFmtNotification>>(url);
-                }
-
-                CheckSyncState();
-                if (newNotifications == null || newNotifications.Count == 0)
-                    return newNotifications;
-
-                using (INotificationsGateway notiGw = new NotificationsGateway())
-                {
-                    foreach (var msg in newNotifications)
-                    {
-                        CheckSyncState();
-                        var model = new NotificationsModel
-                        {
-                            AssetGuid = msg.AssetGuid ?? Guid.Empty,
-                            BillingProfileIndex = msg.BillingProfileIndex ?? 0,
-                            AssetName = msg.AssetName,
-                            MessageType = msg.MessageType,
-                            MessageBody = msg.MessageBody,
-                            CreatedOn = msg.CreatedOn,
-                            ReceivedOn = DateTime.Now,
-                            IsRead = false
-                        };
-
-                        await notiGw.AddNewNotification(model);
-                    }
-                }
-
+            using var db = new DatabaseContext();
+            await db.SaveNotificationsAsync(profile, items.Max(m => m.MobileAppNotificationIndex), rows, CheckSession);
+            CheckSession();
 #if ANDROID
-                using (var notificationManager = new Platforms.Android.NotificationManagerService())
-                {
-                    if (newNotifications.Count == 1)
-                    {
-                        var n = newNotifications[0];
-                        notificationManager.SendNotification(n.MessageType, n.MessageBody);
-                    }
-                    else
-                    {
-                        notificationManager.SendNotification($"{newNotifications.Count} new notifications", "Check your updates.");
-                    }
-                }
+            await Platforms.Android.NotificationManagerService.ShowNotificationAsync(
+                items.Count == 1 ? items[0].MessageType : $"{items.Count} new notifications",
+                items.Count == 1 ? items[0].MessageBody : "Check your updates.", null);
+#elif IOS
+            await ShowIosNotificationAsync(items);
 #endif
-
-                int lastIndex = newNotifications.OrderByDescending(m => m.CreatedOn).First()
-                    .MobileAppNotificationIndex;
-
-#if IOS
-                if (reportFailure)
-                    lastIndex = newNotifications.Max(n => n.MobileAppNotificationIndex);
-#endif
-
-                using (IUserProfileGateway userGw = new UserProfileGateway())
-                {
-                    var loggedInUser = await userGw.GetLogedInUser();
-                    CheckSyncState();
-                    if (reportFailure && loggedInUser is null)
-                        throw new InvalidOperationException("A saved profile is required to advance the notification cursor.");
-
-                    if (loggedInUser != null)
-                    {
-                        loggedInUser.LastIndexOfNotificationReceived = lastIndex;
-                        await userGw.UpdateUserNameAndPassword(loggedInUser);
-                    }
-                }
-
-#if IOS
-                CheckSyncState();
-                await ShowIosNotificationAsync(newNotifications);
-#endif
-            }
-            catch (Exception ex) when (!reportFailure)
-            {
-                Debug.WriteLine("Notification Error: " + ex.Message);
-
-                if (MainThread.IsMainThread && Shell.Current is { } shell)
-                    await shell.DisplayAlertAsync("Notification Error", ex.Message, "OK");
-            }
-
-            return newNotifications;
+            return items;
         }
 
 #if IOS

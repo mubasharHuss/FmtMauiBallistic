@@ -58,20 +58,23 @@ namespace FmtMauiBallistic.Services
         /// Shared request pipeline for every verb: connectivity check, auth, send, error handling.
         /// Returns default on any failure (same contract as before).
         /// </summary>
-        private static async Task<T?> SendAsync<T>(HttpMethod method, string url, HttpContent? content, CancellationToken token)
+        private static async Task<T?> SendAsync<T>(HttpMethod method, string url, HttpContent? content, CancellationToken token, string? backgroundToken = null)
         {
             if (token.IsCancellationRequested) return default;
 
             if (!HasInternet)
             {
-                await ShowToast(NoInternetMessage, token);
+                if (backgroundToken == null) await ShowToast(NoInternetMessage, token);
                 return default;
             }
 
             try
             {
                 using var request = new HttpRequestMessage(method, url) { Content = content };
-                AddAuthHeader(request);
+                if (backgroundToken == null)
+                    AddAuthHeader(request);
+                else
+                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", backgroundToken);
 
                 using var response = await s_client.SendAsync(request, token);
 
@@ -88,7 +91,7 @@ namespace FmtMauiBallistic.Services
             {
                 // Not cancelled by the caller, so HttpClient.Timeout fired.
                 System.Diagnostics.Debug.WriteLine($"{method} {url} timed out.");
-                await ShowToast("The request timed out. Please try again.", token);
+                if (backgroundToken == null) await ShowToast("The request timed out. Please try again.", token);
             }
             catch (Exception ex)
             {
@@ -99,6 +102,9 @@ namespace FmtMauiBallistic.Services
         }
 
         #endregion
+
+        internal static Task<T?> BackgroundGetAsync<T>(string url, string accessToken, CancellationToken token)
+            => SendAsync<T>(HttpMethod.Get, url, null, token, accessToken);
 
         #region Public API calls
 

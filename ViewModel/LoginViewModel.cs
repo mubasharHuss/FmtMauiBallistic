@@ -144,12 +144,12 @@ namespace FmtMauiBallistic.ViewModel
                     JwtToken = jwtToken
                 };
 
-                Preferences.Set(nameof(App.LoggedInUser), JsonConvert.SerializeObject(loggedInUser));
                 App.LoggedInUser = loggedInUser;
 
                 AppShell.Current.FlyoutHeader = new FlyoutHeaderControlView();
 
                 await SaveCredentialsAsync(userName);
+                Preferences.Set(nameof(App.LoggedInUser), JsonConvert.SerializeObject(loggedInUser));
 
 #if ANDROID
                 FmtMauiBallistic.Platforms.Android.AndroidServiceManager.StartMyService();
@@ -157,18 +157,17 @@ namespace FmtMauiBallistic.ViewModel
                 global::UserNotifications.UNUserNotificationCenter.Current.RequestAuthorization(
                     global::UserNotifications.UNAuthorizationOptions.Alert |
                     global::UserNotifications.UNAuthorizationOptions.Sound,
-                    (_, error) =>
+                    (granted, error) =>
                     {
                         if (error != null)
                             System.Diagnostics.Debug.WriteLine($"[iOS notification permission] {error}");
+                        _ = global::FmtMauiBallistic.AppDelegate.SyncNotificationsAsync("login");
                     });
 #endif
 
                 await showToast($"{App.LoggedInUser.UserName} logged in successfully.");
                 await Shell.Current.GoToAsync($"//{nameof(HomeView)}");
-#if IOS
-                _ = global::FmtMauiBallistic.AppDelegate.SyncNotificationsAsync("login");
-#endif
+
             }
             catch (Exception ex) when (ex is AuthenticationException or FmtException)
             {
@@ -213,6 +212,11 @@ namespace FmtMauiBallistic.ViewModel
             if (!userChanged && !passwordChanged) return;
 
             // Update the existing row (keeps its key) instead of sending a keyless model.
+            if (userChanged)
+                _storedProfile.LastIndexOfNotificationReceived = 0;
+            else
+                _storedProfile.LastIndexOfNotificationReceived =
+                    (await userGw.GetLogedInUser())?.LastIndexOfNotificationReceived ?? 0;
             _storedProfile.UserName = userName;
             _storedProfile.Password = FmtCryptographer.Encrypt(password);
             await userGw.UpdateUserNameAndPassword(_storedProfile);

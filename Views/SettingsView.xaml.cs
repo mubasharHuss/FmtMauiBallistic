@@ -24,7 +24,7 @@ public partial class SettingsView : ContentPage
 
     private void updateNumberOfDaysToDeleteNotifications(object sender, EventArgs e)
     {
-        Preferences.Remove(FmtAppContants.AutoDeleteDays);
+        Preferences.Remove(Services.BackgroundFetchService.CleanupKey);
         Preferences.Remove(FmtAppContants.LastNotificationsDeletedOn);
         Preferences.Set(FmtAppContants.AutoDeleteDays, $"{selectedNumberOfDays}");
         Preferences.Set(FmtAppContants.LastNotificationsDeletedOn, $"{DateTime.Now.AddDays(selectedNumberOfDays)}");

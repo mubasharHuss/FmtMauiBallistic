@@ -2,10 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using BackgroundTasks;
-using FmtMauiBallistic.Data;
-using FmtMauiBallistic.Interfaces;
 using FmtMauiBallistic.Services;
-using FmtMauiBallistic.Views;
 using Foundation;
 using Microsoft.Maui;
 using Microsoft.Maui.Hosting;
@@ -17,7 +14,11 @@ namespace FmtMauiBallistic;
 public class AppDelegate : MauiUIApplicationDelegate
 {
     private const string RefreshIdentifier = "com.falconmegasolutions.iosfmt.notifications.refresh";
-    private static readonly SemaphoreSlim FetchGate = new(1, 1);
+    internal static void CancelRefresh()
+    {
+        try { BGTaskScheduler.Shared.Cancel(RefreshIdentifier); }
+        catch (Exception ex) { Console.WriteLine($"Refresh cancellation: {ex.GetType().Name}"); }
+    }
 
     private NSObject? _sceneActivatedObserver;
     private NSObject? _sceneBackgroundObserver;
@@ -44,7 +45,8 @@ public class AppDelegate : MauiUIApplicationDelegate
 
     private void ScheduleBackgroundRefresh()
     {
-        if (!_refreshRegistered || string.IsNullOrWhiteSpace(App.LoggedInUser?.UserName))
+        using var session = BackgroundFetchService.ReadSession(BackgroundFetchService.Snapshot);
+        if (!_refreshRegistered || session == null)
             return;
 
         using var request = new BGAppRefreshTaskRequest(RefreshIdentifier)
@@ -86,64 +88,12 @@ public class AppDelegate : MauiUIApplicationDelegate
     }
 
     internal static Task<bool> SyncNotificationsAsync(string trigger, CancellationToken cancellationToken = default)
-        => Task.Run(() => FetchNotificationsAsync(trigger, cancellationToken));
-
-    private static async Task<bool> FetchNotificationsAsync(string trigger, CancellationToken cancellationToken)
-    {
-        if (!await FetchGate.WaitAsync(0))
+        => Task.Run(async () =>
         {
-            Console.WriteLine($"[FMT iOS Sync] {trigger}: another sync is running.");
-            return true;
-        }
-
-        try
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var session = App.LoggedInUser;
-            var userName = session?.UserName;
-            if (string.IsNullOrWhiteSpace(userName))
-            {
-                Console.WriteLine($"[FMT iOS Sync] {trigger}: no active login session.");
-                return false;
-            }
-
-            using IUserProfileGateway profiles = new UserProfileGateway();
-            var profile = await profiles.GetLogedInUser();
-            if (profile is null || !ReferenceEquals(session, App.LoggedInUser))
-            {
-                Console.WriteLine($"[FMT iOS Sync] {trigger}: saved profile unavailable or session changed.");
-                return false;
-            }
-
-            int cursor = profile.LastIndexOfNotificationReceived;
-            Console.WriteLine($"[FMT iOS Sync] {trigger}: requesting alerts after index {cursor}.");
-
-            using var notifications = new MobileFmtNotificationService();
-            var items = await notifications.SyncForIosAsync(userName, cursor, cancellationToken);
-            if (items is null)
-            {
-                Console.WriteLine($"[FMT iOS Sync] {trigger}: API returned no response. Check the API connection and session.");
-                return false;
-            }
-
-            Console.WriteLine($"[FMT iOS Sync] {trigger}: {items.Count} new notification(s).");
-            return true;
-        }
-        catch (OperationCanceledException)
-        {
-            Console.WriteLine($"[FMT iOS Sync] {trigger}: sync cancelled.");
-            return false;
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"[FMT iOS Sync] {trigger}: {ex.GetType().Name} (0x{ex.HResult:X8}).");
-            return false;
-        }
-        finally
-        {
-            FetchGate.Release();
-        }
-    }
+            bool success = await BackgroundFetchService.SyncAsync(cancellationToken);
+            if (!success) Console.WriteLine($"[FMT iOS Sync] {trigger}: refresh unavailable.");
+            return success;
+        });
 
     protected override void Dispose(bool disposing)
     {

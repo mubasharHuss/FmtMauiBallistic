@@ -43,6 +43,32 @@ namespace FmtMauiBallistic.Data
             }
         }
 
+        internal async Task DeleteExpiredNotificationsAsync(DateTime cutoff)
+        {
+            await CreateTableIfNotExists<Models.NotificationsModel>();
+            await _connection!.Table<Models.NotificationsModel>().DeleteAsync(n => n.ReceivedOn <= cutoff);
+        }
+
+        internal async Task SaveNotificationsAsync(Models.UserProfileModel profile, int nextIndex,
+            List<Models.NotificationsModel> rows, Action checkSession)
+        {
+            await CreateTableIfNotExists<Models.NotificationsModel>();
+            await CreateTableIfNotExists<Models.UserProfileModel>();
+            await _connection!.RunInTransactionAsync(db =>
+            {
+                checkSession();
+                // A competing fetch or a changed account must roll back the whole batch.
+                if (db.Execute("UPDATE UserProfileModel SET LastIndexOfNotificationReceived = ? " +
+                    "WHERE UserID = ? AND UserName = ? AND LastIndexOfNotificationReceived = ?",
+                    nextIndex, profile.UserID, profile.UserName, profile.LastIndexOfNotificationReceived) != 1)
+                    throw new InvalidOperationException("Notification profile changed.");
+
+                foreach (var row in rows)
+                    db.Insert(row);
+                checkSession();
+            });
+        }
+
         internal async Task<bool> MarkAllNotificationsReadAsync()
         {
             if (_connection == null)

@@ -97,7 +97,6 @@ namespace FmtMauiBallistic
         {
 #if ANDROID
             services.AddTransient<Platforms.Android.INotificationManagerService, Platforms.Android.NotificationManagerService>();
-            services.AddSingleton<Platforms.Android.FmtForgroundService>();
 #endif
         }
 
