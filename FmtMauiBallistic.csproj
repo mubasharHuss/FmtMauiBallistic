@@ -2,6 +2,9 @@
 
 	<PropertyGroup>
 		<TargetFrameworks>net11.0-ios;net11.0-android</TargetFrameworks>
+		<!-- NuGet collects outer-build RIDs for project.assets.json. Keep them out of
+		     the iOS inner build so the Apple SDK selects one device or simulator. -->
+		<RuntimeIdentifiers Condition="'$(TargetFramework)' == ''">$(RuntimeIdentifiers);iossimulator-x64;iossimulator-arm64;ios-arm64</RuntimeIdentifiers>
 		<!-- Uncomment to also build the tizen app. You will need to install tizen by following this: https://github.com/Samsung/Tizen.NET -->
 		<!-- <TargetFrameworks>$(TargetFrameworks);net8.0-tizen</TargetFrameworks> -->
 
