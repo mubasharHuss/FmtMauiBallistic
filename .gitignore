@@ -2,3 +2,6 @@
 .vs/
 bin/
 obj/
+
+# Visual Studio device and runtime selections are machine-specific.
+*.csproj.user
