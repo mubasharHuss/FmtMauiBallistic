@@ -1,0 +1,10 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="ARM64" />
+  </Configurations>
+  <Project Path="FmtMauiBallistic.csproj">
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Deploy Solution="Debug|Any CPU" />
+  </Project>
+</Solution>
