@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.AssetDetailView"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             x:DataType="vm:AssetDetailViewModel"
+             Shell.TabBarIsVisible="False"
+             Title="Asset Detail"
+             xmlns:controls="clr-namespace:FmtMauiBallistic.Views.Controls">
+
+    <VerticalStackLayout Style="{StaticResource PageMainVerticalStackLayout}">
+        <Border Stroke="#DADADA" StrokeShape="RoundRectangle 12" StrokeThickness="1">
+            <Grid ColumnDefinitions="*,*">
+                <Button x:Name="btnAssetDetail" Clicked="btnAssetDetail_Clicked" Text="Asset Detail" CornerRadius="0" TextColor="{StaticResource TextDarkModeColor}"/>
+                <Button x:Name="btnTerminalDetail" Clicked="btnTerminalDetail_Clicked" Grid.Column="1" Text="Terminal Detail" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}" CornerRadius="0"
+                     BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"/>
+            </Grid>
+        </Border>
+
+        <controls:StandardHeaderCard Header="{Binding Header}" />
+
+        <ScrollView HeightRequest="450">
+            <VerticalStackLayout>
+                <Grid x:Name="frameAssetDetail" Margin="0,0,0,20">
+                    <VerticalStackLayout Spacing="0">
+
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="MMSI Number"  Style="{StaticResource FmtContentLabel}"/>
+                            <Label Grid.Column="1" Text="{Binding SelectedAsset.MMSI_Number}" HorizontalTextAlignment="End"/>
+                        </Grid>
+
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="IMO Number" Style="{StaticResource FmtContentLabel}"/>
+                            <Label Grid.Column="1" Text="{Binding SelectedAsset.IMONumber}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                        </Grid>
+
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="Call Sign" Style="{StaticResource FmtContentLabel}"/>
+                            <Label Grid.Column="1" Text="{Binding SelectedAsset.CallSign}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                        </Grid>
+
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="Flag" Style="{StaticResource FmtContentLabel}"/>
+                            <Label Grid.Column="1" Text="{Binding SelectedAsset.FlagName}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                        </Grid>
+
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="Classification Society" Style="{StaticResource FmtContentLabel}"/>
+                            <Label Grid.Column="1" Text="{Binding Classification}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                        </Grid>
+
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="Year Built" Style="{StaticResource FmtContentLabel}"/>
+                            <Label Grid.Column="1" Text="{Binding SelectedAsset.YearBuilt}" HorizontalTextAlignment="End" />
+                        </Grid>
+
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="Gross Tonnage" Style="{StaticResource FmtContentLabel}"/>
+                            <Label Grid.Column="1" Text="{Binding SelectedAsset.GrossTonnage}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                        </Grid>
+
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="Home Port" Style="{StaticResource FmtContentLabel}"/>
+                            <Label Grid.Column="1" Text="{Binding HomePort}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                        </Grid>
+
+                        <Border Margin="0,16,0,0" Padding="14" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" StrokeThickness="1" StrokeShape="RoundRectangle 14">
+                            <HorizontalStackLayout Spacing="12">
+                                <Border WidthRequest="36" HeightRequest="36" BackgroundColor="Transparent" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                                    <Label Text="{x:StaticResource IconClock}" FontFamily="FAS"  FontSize="16" HorizontalOptions="Center" VerticalOptions="Center"/>
+                                </Border>
+                                <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                                    <Label Text="Last Modified By" FontSize="12" TextColor="#667085"/>
+                                    <Label FontSize="14" TextColor="#667085">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding SelectedAsset.AssetDetailsModifiedBy}" FontAttributes="Bold"/>
+                                                <Span Text=" on "/>
+                                                <Span Text="{Binding SelectedAsset.AssetDetailsModifiedOn, StringFormat='{0:dd MMM yyyy, hh:mm}'}" FontAttributes="Bold"/>
+                                                <Span Text=" UTC "/>
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </VerticalStackLayout>
+                            </HorizontalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Grid x:Name="frameTerminalDetail" IsVisible="False">
+                    <VerticalStackLayout Spacing="0" >
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="{Binding Text}" Style="{StaticResource FmtContentLabel}"/>
+                            <Label Grid.Column="1" Text="{Binding SerialNumberOrMobileID}" HorizontalTextAlignment="End"/>
+                        </Grid>
+
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}" IsVisible="{Binding ImnVisibility}">
+                            <Label Text="IMN Number"/>
+                            <Label Grid.Column="1" Text="{Binding SelectedAssetTerminal.MobileID}" HorizontalTextAlignment="End" />
+                        </Grid>
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="Manufacturer" />
+                            <Label Grid.Column="1" Text="{Binding SelectedAssetTerminal.TerminalManufacturer}" HorizontalTextAlignment="End" />
+                        </Grid>
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="FMT Model" />
+                            <Label Grid.Column="1" Text="{Binding SelectedAssetTerminal.FmtModelDisplayName}" HorizontalTextAlignment="End" />
+                        </Grid>
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="Billing Plan" />
+                            <Label Grid.Column="1" Text="{Binding SelectedAssetTerminal.BillingPlanName}" HorizontalTextAlignment="End" />
+                        </Grid>
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}" IsVisible="{Binding SatelliteGatewayVisibility}" >
+                            <Label Text="Satellite Gateway" />
+                            <Label Grid.Column="1" Text="{Binding SelectedAssetTerminal.SkyWaveGateway}" HorizontalTextAlignment="End" />
+                        </Grid>
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}" IsVisible="{Binding HardwareVersionVisibility}" >
+                            <Label Text="Hardware Version" />
+                            <Label Grid.Column="1" Text="{Binding SelectedAssetTerminal.PowerPackHardwareVersion}" HorizontalTextAlignment="End" />
+                        </Grid>
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="Registered On" />
+                            <Label Grid.Column="1" Text="{Binding SelectedAssetTerminal.RegisterationDatetimeFormated}" HorizontalTextAlignment="End" />
+                        </Grid>
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="Activation Status" />
+                            <HorizontalStackLayout Grid.Column="1"  HorizontalOptions="End">
+                                <Image Source="{Binding ActivationStatusImageSource}" HeightRequest="15" />
+                                <Label Margin="5,0,0,0" Text="{Binding ActivationStatus}" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="Position Report Interval" />
+                            <Label Grid.Column="1" Text="{Binding PositionIntervalDetail}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                        </Grid>
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}" IsVisible="{Binding SsasStatusLabelVisibility}">
+                            <Label Text="Last SSAS Status" />
+                            <HorizontalStackLayout Grid.Column="1" HorizontalOptions="End">
+                                <Image Source="{Binding SsasStatusImageSource}" HeightRequest="15" />
+                                <Label Text="{Binding SsasStatus}" Margin="5,0,0,0" HorizontalTextAlignment="End" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                            <Label Text="Last Seen On" />
+                            <Label Grid.Column="1" Text="{Binding SelectedAssetTerminal.LastSeenOnFormated}" HorizontalTextAlignment="End" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Grid x:Name="frameTrackingNotAdded" IsVisible="False">
+                    <Label TextColor="Grey" Text="Tracking Service is NOT added to this asset."/>
+                </Grid>
+
+                
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid ColumnDefinitions="*,12,*" >
+            <Button Text="Notification Setting" Command="{Binding NotificationSettingCommand}" Grid.Column="0"/>
+            <Button Text="Map" Command="{Binding BtnMapClickedCommand}" Grid.Column="2"/>
+        </Grid>
+    </VerticalStackLayout>
+</ContentPage>

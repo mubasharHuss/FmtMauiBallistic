@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.NotificationsView"
+             xmlns:model="clr-namespace:FmtMauiBallistic.Models"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             x:DataType="vm:NotificationsViewModel"
+             Shell.TabBarIsVisible="False"
+             Title="{Binding NavbarString}"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Name="NotificationsPage">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Select all" Order="Secondary" Clicked="selectAll_Clicked" />
+        <ToolbarItem Text="Delete" Order="Secondary" Clicked="delete_Clicked" IsEnabled="{Binding IsSelectionMode}" />
+        <ToolbarItem Text="Cancel" Order="Secondary" Clicked="cancel_Clicked" IsEnabled="{Binding IsSelectionMode}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid>
+        <ActivityIndicator IsVisible="{Binding IsBusy}" IsRunning="{Binding IsBusy}" VerticalOptions="Center" Color="{StaticResource Primary}" />
+
+        <RefreshView IsRefreshing="{Binding IsRefresh}" Command="{Binding RefreshCommand}">
+            <CollectionView x:Name="notificationsCollectionView" ItemsSource="{Binding NotificationDateGroups}" Margin="6" SelectionMode="None" ItemSizingStrategy="MeasureAllItems">
+
+                <CollectionView.EmptyView>
+                    <Grid VerticalOptions="Center" HorizontalOptions="Center">
+                        <Label Style="{StaticResource FmtContentLabel}" Text="Empty" />
+                    </Grid>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="model:NotificationDateGroup">
+
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto" Padding="6,12,6,4">
+                                <Label Text="{Binding Date, StringFormat='{0:dd-MMM-yyyy}'}" FontSize="15" FontAttributes="Bold" />
+                                <Grid Grid.Column="1">
+                                    <CheckBox IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:NotificationsViewModel}}, Path=IsSelectionMode}" IsChecked="{Binding IsAllSelected, Mode=OneWay}" InputTransparent="True" />
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="DateCheckBox_Tapped" />
+                                    </Grid.GestureRecognizers>
+                                </Grid>
+                            </Grid>
+
+                            <CollectionView ItemsSource="{Binding Notifications}" SelectionMode="None" ItemSizingStrategy="MeasureAllItems">
+
+                                <CollectionView.ItemTemplate>
+                                    <DataTemplate x:DataType="model:NotificationItem">
+
+                                        <SwipeView>
+
+                                            <SwipeView.RightItems>
+                                                <SwipeItems Mode="Execute">
+                                                    <SwipeItem BackgroundColor="Red" CommandParameter="{Binding Notification}" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:NotificationsViewModel}}, Path=DeleteNotificaionCommand}">
+                                                        <SwipeItem.IconImageSource>
+                                                            <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconTrash}" Color="White" />
+                                                        </SwipeItem.IconImageSource>
+                                                    </SwipeItem>
+                                                </SwipeItems>
+                                            </SwipeView.RightItems>
+
+                                            <Border x:Name="FrmBackGroundColor" Padding="8" Style="{StaticResource FmtBorder}">
+                                                <Border.Behaviors>
+                                                    <toolkit:TouchBehavior LongPressCommand="{Binding Source={x:Reference NotificationsPage}, Path=BindingContext.EnterSelectionModeCommand}" LongPressCommandParameter="{Binding Source={x:Reference FrmBackGroundColor}, Path=BindingContext}"
+                                                                           ShouldMakeChildrenInputTransparent="False"/>
+                                                </Border.Behaviors>
+                                                <Grid ColumnDefinitions="35,*,30" RowDefinitions="Auto,Auto" RowSpacing="4">
+
+                                                    <Image Grid.Column="0" Grid.Row="1" HeightRequest="20" WidthRequest="20" VerticalOptions="Center">
+                                                        <Image.Source>
+                                                            <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconShip}" Color="{AppThemeBinding Dark={StaticResource WhiteBrush}, Light={StaticResource DarkGrey}}" />
+                                                        </Image.Source>
+                                                    </Image>
+
+                                                    <Grid Grid.ColumnSpan="3" Grid.Row="0" Margin="10,0">
+
+                                                        <Label Text="{Binding Notification.MessageType}" Style="{StaticResource FmtContentHeading}" HorizontalOptions="Start" />
+                                                        <Label Text="{Binding Notification.CreatedOn, StringFormat='{0:HH:mm}'}" HorizontalOptions="End" />
+
+                                                    </Grid>
+
+                                                    <Label Grid.Column="1" Grid.Row="1" Text="{Binding Notification.MessageBody}" />
+                                                    <CheckBox IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:NotificationsViewModel}}, Path=IsSelectionMode}" Grid.Column="2" Grid.RowSpan="2" IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalOptions="End" />
+
+                                                </Grid>
+                                            </Border>
+                                        </SwipeView>
+                                    </DataTemplate>
+                                </CollectionView.ItemTemplate>
+                            </CollectionView>
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

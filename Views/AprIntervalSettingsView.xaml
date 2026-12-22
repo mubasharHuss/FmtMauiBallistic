@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.AprIntervalSettingsView"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             x:DataType="vm:AprIntervalSettingsViewModel"
+             Shell.TabBarIsVisible="False"
+             Title="Apr Interval Settings">
+    
+    <VerticalStackLayout Style="{StaticResource PageMainVerticalStackLayout}">
+        
+        <Border StrokeThickness="1" BackgroundColor="{AppThemeBinding Dark={StaticResource CardDarkModeColor}, Light={StaticResource CardLightModeColor}}" StrokeShape="RoundRectangle 22">
+            <Grid Padding="20" ColumnDefinitions="80,*">
+                <Border WidthRequest="64" HeightRequest="64" StrokeThickness="0" BackgroundColor="{StaticResource WindowBackGroundLightModeColor}" StrokeShape="RoundRectangle 32" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label FontFamily="FAS" Text="{x:StaticResource IconShip}" FontSize="28" TextColor="{StaticResource TextLightModeColor}" HorizontalOptions="Center" VerticalOptions="Center"/>
+                </Border>
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="6" Margin="10,0,0,0">
+                    <Label Text="{Binding PositionReportFrequency.AssetName}" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource TextDarkModeColor}"/>
+                    <Label>
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="FMT Model:  " FontAttributes="Bold"  FontSize="12" TextColor="{StaticResource TextDarkModeColor}"/>
+                                <Span Text="{Binding PositionReportFrequency.FmtModel}" FontSize="16" TextColor="{StaticResource TextDarkModeColor}"/>                                
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label>
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Billing Plan:  " FontAttributes="Bold"  FontSize="12" TextColor="{StaticResource TextDarkModeColor}"/>
+                                <Span Text="{Binding PositionReportFrequency.BillingPlanName}"  FontSize="16" TextColor="{StaticResource TextDarkModeColor}"/>
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+        
+        <Grid x:Name="aprIntervalSettings">
+            <VerticalStackLayout Spacing="0">
+                <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                    <Label Text="Position Interval (min)" Style="{StaticResource FmtContentLabel}"/>
+                    <Picker Grid.Column="1" Title="APR Interval" Margin="0,-10,0,0" WidthRequest="80" HorizontalOptions="End" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"
+                        ItemsSource="{Binding TimeIntervalList}"
+                        ItemDisplayBinding="{Binding Key}"
+                        SelectedItem="{Binding SelectedTimeInterval, Mode=TwoWay}" />
+                </Grid>
+                <Grid Style="{StaticResource DefaultLabelValueGrid}" IsVisible="{Binding PositionReportFrequency.EnableAprDistanceControl}">
+                    <Label Text="Position Interval (dist)" Style="{StaticResource FmtContentLabel}"/>
+                    <Picker Grid.Column="1" Title="Distance (NM)" Margin="0,-10,0,0" WidthRequest="80" HorizontalOptions="End" TextColor="{AppThemeBinding Dark={StaticResource WindowBackGroundLightModeColor}, Light={StaticResource WindowBackGroundDarkModeColor}}"
+                        ItemsSource="{Binding DistanceIntervalList}"
+                        ItemDisplayBinding="{Binding Value}"
+                        SelectedItem="{Binding SelectedDistanceInterval, Mode=TwoWay}" />
+                </Grid>
+            </VerticalStackLayout>
+        </Grid>
+        <Button x:Name="btnUpdate" Text="Update" WidthRequest="80" Margin="0,0,10,10" HorizontalOptions="End" Command="{Binding UpdateSettingCommand}"/>
+        
+        <Border Margin="0,16,0,0" Padding="14" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" StrokeThickness="1" StrokeShape="RoundRectangle 14">
+            <HorizontalStackLayout Spacing="12">
+                <Border WidthRequest="36" HeightRequest="36" BackgroundColor="Transparent" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                    <Label Text="{x:StaticResource IconClock}" FontFamily="FAS"  FontSize="16" HorizontalOptions="Center" VerticalOptions="Center"/>
+                </Border>
+                <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                    <Label Text="Last Modified By" FontSize="12" TextColor="#667085"/>
+                    <Label FontSize="14" TextColor="#667085">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding PositionReportFrequency.LastModifiedBy}" FontAttributes="Bold"/>
+                                <Span Text=" on "/>
+                                <Span Text="{Binding PositionReportFrequency.LastModifiedOn, StringFormat='{0:dd MMM yyyy, hh:mm}'}" FontAttributes="Bold"/>
+                                <Span Text=" UTC "/>
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </VerticalStackLayout>
+            </HorizontalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentPage>

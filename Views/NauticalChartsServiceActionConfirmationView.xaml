@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.NauticalChartsServiceActionConfirmationView"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" 
+             Shell.TabBarIsVisible="False"
+             Title="Confirmation">
+
+    <VerticalStackLayout Style="{StaticResource PageMainVerticalStackLayout}">
+
+
+        <VerticalStackLayout Spacing="18"  x:Name="addOrEnableServiceLayout" IsVisible="{Binding ShowEnableAddOnServiceLayout}">
+
+            <Border StrokeThickness="0" BackgroundColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource CardDarkModeColor}}" StrokeShape="RoundRectangle 18" Padding="18">
+                <HorizontalStackLayout Spacing="16">
+                    <Border WidthRequest="58" HeightRequest="58" BackgroundColor="#E8F1FF" StrokeThickness="0" StrokeShape="RoundRectangle 29">
+                        <Label Text="✓" FontSize="28" TextColor="#2D6CDF" HorizontalOptions="Center" VerticalOptions="Center"/>
+                    </Border>
+
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label Text="Please review the details below" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource WindowBackGroundLightModeColor}"/>
+                        <Label WidthRequest="250" Text="Review the account information before completing the transaction." FontSize="13" TextColor="{StaticResource TextDarkModeColor}"/>
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Border>
+
+
+            <VerticalStackLayout>
+                <Label Margin="20,18,20,14" Text="Account Summary" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" FontSize="18" FontAttributes="Bold"/>
+
+                <Grid Padding="20,16" ColumnDefinitions="*,Auto">
+                    <Label Text="Current Account Balance" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}"/>
+                    <Label Grid.Column="1" Text="{Binding CurrentBalance}" FontSize="18" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}"/>
+                </Grid>
+
+                <Grid Padding="20,16" ColumnDefinitions="*,Auto">
+                    <Label Text="Required Units" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}"/>
+                    <Label Grid.Column="1" Text="{Binding RequiredBalance}" FontSize="18" FontAttributes="Bold" TextColor="#F59E0B"/>
+                </Grid>
+
+                <Grid Padding="20,16" ColumnDefinitions="*,Auto">
+                    <Label Text="Final Account Balance" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" FontAttributes="Bold" FontSize="16"/>
+                    <Label Grid.Column="1" Text="{Binding FinalBalance}" FontSize="22" FontAttributes="Bold" TextColor="{Binding FinalBalanceColor}"/>
+                </Grid>
+            </VerticalStackLayout>
+
+
+            <VerticalStackLayout>
+                <Label Margin="20,18,20,14"  Text="Service Details" FontSize="18" FontAttributes="Bold"/>
+
+                <Grid Padding="20,18" ColumnDefinitions="*,Auto">
+                    <Label Text="Service New Expiry Date" FontAttributes="Bold"/>
+                    <Label Grid.Column="1" Text="{Binding ServiceExpiresOn}" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}"/>
+                </Grid>
+            </VerticalStackLayout>
+
+            <Grid ColumnDefinitions="*,12,*" >
+                <Button x:Name="btnAddService" IsVisible="{Binding IsAddService}" Text="Continue" />
+                <Button x:Name="btnUpdateService" IsVisible="{Binding IsUpdateService}" Text="Continue" Grid.Column="2"/>
+                <Button Command="{Binding CancelDecisionCommand}" Style="{StaticResource SecondryDecisionButton}" Text="Cancel" Grid.Column="2"/>
+            </Grid>
+        </VerticalStackLayout>
+
+        <VerticalStackLayout x:Name="demoServiceLayout" IsVisible="{Binding ShowDemoServiceLayout}">
+            <Border StrokeShape="RoundRectangle 12" StrokeThickness="1" Padding="14,12" Stroke="{AppThemeBinding Dark={StaticResource CardDarkModeColor}, Light={StaticResource CardLightModeColor}}">
+                <Label Text="{Binding DemoConfirmationMessage}" FontAttributes="Bold"/>
+            </Border>
+            
+            <Grid ColumnDefinitions="*,12,*" Margin="0,20,0,0">
+                <Button Command="{Binding AddDemoCommand}" Text="Continue" />
+                <Button Command="{Binding CancelDecisionCommand}" Style="{StaticResource SecondryDecisionButton}" Text="Cancel" Grid.Column="2"/>
+            </Grid>
+        </VerticalStackLayout>
+
+        <VerticalStackLayout x:Name="disableServiceLayout" IsVisible="{Binding ShowDisableServiceLayout}">
+            <Border StrokeShape="RoundRectangle 12" StrokeThickness="1" Padding="14,12" Stroke="{AppThemeBinding Dark={StaticResource CardDarkModeColor}, Light={StaticResource CardLightModeColor}}">
+                <Label Text="This action is NOT reversible. The FMT Units which were deducted for this service shall NOT be reimbursed. Click 'Confirm' to continue."/>
+            </Border>            
+            <Grid ColumnDefinitions="*,12,*" Margin="0,20,0,0">
+                <Button Command="{Binding DisableServiceCommand}" Text="Continue"/>
+                <Button Command="{Binding CancelDecisionCommand}" Style="{StaticResource SecondryDecisionButton}" Text="Cancel" Grid.Column="2"/>
+            </Grid>
+        </VerticalStackLayout>
+
+        <VerticalStackLayout x:Name="lowBalanceLayout" IsVisible="{Binding ShowLowBalanceLayout}">
+            <Border StrokeShape="RoundRectangle 12" StrokeThickness="1" Padding="14,12" Stroke="{AppThemeBinding Dark={StaticResource CardDarkModeColor}, Light={StaticResource CardLightModeColor}}">
+                <VerticalStackLayout>
+                    <Label TextColor="{StaticResource WarningLabelColor}" FontAttributes="Bold" Text="Insufficient Balance"/>
+                    <Label Text="{Binding LowBalanceMessage}" Margin="0,10,0,0"/>
+                </VerticalStackLayout>
+            </Border>
+            <Grid RowSpacing="10" RowDefinitions="*,*,*" Margin="0,20,0,0" IsVisible="{Binding CanSellUnits}">
+                <Button Command="{Binding sellUnitsCommand}"  Text="Sell FMT Units" />
+                <Button Command="{Binding ReduceMonthsCommand}" Text="Reduce Number of Months" Grid.Row="1"/>
+                <Button Command="{Binding CancelDecisionCommand}" Style="{StaticResource SecondryDecisionButton}" Text="Cancel" Grid.Row="2"/>
+            </Grid>
+            <Grid ColumnDefinitions="*,12,*" Margin="0,20,0,0" IsVisible="{Binding CanNotSellUnits}">
+                <Button Command="{Binding ReduceMonthsCommand}" Text="Reduce no. of months"/>
+                <Button Command="{Binding CancelDecisionCommand}" Style="{StaticResource SecondryDecisionButton}" Text="Cancel" Grid.Column="2"/>
+            </Grid>
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentPage>

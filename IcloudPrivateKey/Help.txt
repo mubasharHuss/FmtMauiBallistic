@@ -1,0 +1,32 @@
+﻿---------------------------
+       Integration
+---------------------------
+https://appstoreconnect.apple.com/access/integrations/api
+1- goto Users and Access
+2- goto Integrations
+3- Create a API as Developer and Download File
+4- Open Visual studio -> Tools -> options -> Xamarine -> Add Account (https://appstoreconnect.apple.com/access/integrations/api)
+5- Open keychain -> login -> Mark all certificates(Created by API) as trusted
+6-
+
+
+
+---------------------------
+Helping Link
+---------------------------
+Youtube: https://www.youtube.com/watch?v=kpZi5xAvpZA&t=2s
+GitHub: https://github.com/dotnet/maui/issues/4397
+Apple Certifications: https://developer.apple.com/account/resources/certificates/list
+KeyChain: https://discussions.apple.com/thread/255761761?answerId=260758994022&sortBy=rank#260758994022
+
+
+---------------------------
+App-Specific Password
+---------------------------
+Name: Fmt Control Panel
+ID: alisherkasuri@gmail.com
+Password: ropk-sozl-jxfv-osif
+KeyChain: https://discussions.apple.com/thread/255761761?answerId=260758994022&sortBy=rank#260758994022
+
+
+https://learn.microsoft.com/en-us/dotnet/maui/ios/deployment/publish-app-store?view=net-maui-9.0   [Publish an iOS app for App Store distribution]

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.SellAirTimesView"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             xmlns:behaviors="clr-namespace:FmtMauiBallistic.Behaviors"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             xmlns:convert="clr-namespace:FmtMauiBallistic.Converters"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             Shell.TabBarIsVisible="False" 
+             HideSoftInputOnTapped="True"
+             Shell.FlyoutBehavior="Disabled"
+             x:DataType="vm:SellAirTimesViewModel"
+             Title="Sell Units (Air Time)"
+             xmlns:controls="clr-namespace:FmtMauiBallistic.Views.Controls">
+
+    <VerticalStackLayout Padding="16" Spacing="18">
+        <controls:StandardHeaderCard Header="{Binding Header}" />
+
+        <Grid x:Name="frameAssetDetail">
+            <VerticalStackLayout Spacing="0">
+                <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                    <Label Text="Units to sell" Margin="0,10,0,0" Style="{StaticResource FmtContentLabel}"/>
+                    <Border StrokeShape="RoundRectangle 8" Grid.Column="1" BackgroundColor="{AppThemeBinding Dark=#414141, Light={StaticResource White}}">
+                        <Controls:BorderlessEntry Text="{Binding NumberOfFmtUnitsToAdd.Value, Mode=TwoWay}" Margin="10,0,10,0"  Placeholder="Enter Units" Keyboard="Numeric" HeightRequest="40">
+                            <Entry.Behaviors>
+                                <behaviors:EventToCommandBehavior EventName="TextChanged" Command="{Binding ValidateNumberOFUnitsCommand}"/>
+                                <behaviors:EventToCommandBehavior EventName="Unfocused" Command="{Binding ValidateNumberOFUnitsCommand}"/>
+                            </Entry.Behaviors>
+                            <Entry.Triggers>
+                                <DataTrigger TargetType="Entry" Binding="{Binding NumberOfFmtUnitsToAdd.IsValid, Mode=TwoWay}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource ErrorColor}" />
+                                </DataTrigger>
+                            </Entry.Triggers>
+                        </Controls:BorderlessEntry>
+                    </Border>
+                </Grid>
+                <Grid Padding="18,14">
+                    <Label HorizontalOptions="End" Style="{StaticResource ValidationErrorLabelStyle}">
+                        <Label.Text>
+                            <Binding Path="NumberOfFmtUnitsToAdd.Errors">
+                                <Binding.Converter>
+                                    <convert:FirstValidationErrorConverter />
+                                </Binding.Converter>
+                            </Binding>
+                        </Label.Text>
+                        <Label.IsVisible>
+                            <Binding Path="NumberOfFmtUnitsToAdd.IsValid">
+                                <Binding.Converter>
+                                    <convert:BoolInverseConverter />
+                                </Binding.Converter>
+                            </Binding>
+                        </Label.IsVisible>
+                    </Label>
+                </Grid>
+
+                <Grid Padding="18,14" ColumnDefinitions="*,12,*">
+                    <Button Command="{Binding AddFmtUnitsCommand}" FontAttributes="Bold" Grid.Column="2" Margin="0,0,-10,0" Text="Continue"/>
+                </Grid>                
+            </VerticalStackLayout>
+        </Grid>
+
+     
+        <Controls:ActivityIndicatorContentView IsVisible="{Binding IsBusy}" BackgroundColor="Transparent"/>
+    </VerticalStackLayout>
+</ContentPage>

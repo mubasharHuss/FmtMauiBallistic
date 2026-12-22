@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="FmtMauiBallistic.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:local="clr-namespace:FmtMauiBallistic"
+       xmlns:views="clr-namespace:FmtMauiBallistic.Views"
+       xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+       xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+       Shell.FlyoutBehavior="Flyout"
+       xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+       x:DataType="vm:ShellViewModel"
+       Shell.TabBarIsVisible="False"
+       BackgroundColor="{AppThemeBinding Dark={StaticResource NavbackgroundDarkModeColor}, Light={StaticResource NavbackgroundLightModeColor}}"
+       Shell.TitleColor="{AppThemeBinding Dark={StaticResource NavTitleDarkModeColor}, Light={StaticResource NavTitleLightModeColor}}"
+       FlyoutBackground="{AppThemeBinding Dark={StaticResource ShellBackgroundDarkModeColor}, Light={StaticResource ShellBackgroundLightModeColor}}">
+
+    <!--#region StatusBarColor_Settings -->
+    <Shell.Behaviors>
+        <toolkit:StatusBarBehavior StatusBarColor="{AppThemeBinding Dark={StaticResource PrimaryDark}, Light={StaticResource Primary}}" StatusBarStyle="LightContent" />
+    </Shell.Behaviors>
+    <!--#endregion-->
+
+    <!--#region FlyoutHeaderTemplate -->
+    <Shell.FlyoutHeader>
+        <Controls:FlyoutHeaderControlView/>
+    </Shell.FlyoutHeader>
+    <!--#endregion-->
+
+    <!--#region App_Landing_Views -->
+    <ShellContent
+    Title="Loading"
+    Route="LoadingView"
+    ContentTemplate="{DataTemplate views:LoadingView}"
+    Shell.FlyoutItemIsVisible="False"
+    Shell.FlyoutBehavior="Disabled"
+    Shell.NavBarIsVisible="False" />
+
+    <ShellContent
+    Title="Login"
+    Route="LoginView"
+    ContentTemplate="{DataTemplate views:LoginView}"
+    Shell.FlyoutItemIsVisible="False"
+    Shell.FlyoutBehavior="Disabled"
+    Shell.NavBarIsVisible="False" />
+
+    <!--#endregion-->
+    <!--#region ShellContent_Route_Problem -->
+    <FlyoutItem FlyoutDisplayOptions="AsMultipleItems" x:Name="myFlyoutItems">
+
+        <ShellContent x:Name="homeView" Title="Home" ContentTemplate="{DataTemplate views:HomeView}" Route="HomeView">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconHouse}" 
+                       Color="{AppThemeBinding Dark={StaticResource ShellIconDarkModeColor}, Light={StaticResource ShellIconLightModeColor}}"/>
+            </ShellContent.Icon>
+        </ShellContent>
+
+        <ShellContent Title="My Account" ContentTemplate="{DataTemplate views:AccountDetailsView}" Route="AccountDetailsView">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconUser}" 
+               Color="{AppThemeBinding Dark={StaticResource ShellIconDarkModeColor}, Light={StaticResource ShellIconLightModeColor}}"/>
+            </ShellContent.Icon>
+        </ShellContent>
+
+        <ShellContent Title="Assets" ContentTemplate="{DataTemplate views:AssetListView}" Route="AssetListView">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconShip}" 
+               Color="{AppThemeBinding Dark={StaticResource ShellIconDarkModeColor}, Light={StaticResource ShellIconLightModeColor}}"/>
+            </ShellContent.Icon>
+        </ShellContent>
+
+        <ShellContent Title="Notifications" ContentTemplate="{DataTemplate views:NotificationsView}" Route="NotificationsView">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconBell}" 
+               Color="{AppThemeBinding Dark={StaticResource ShellIconDarkModeColor}, Light={StaticResource ShellIconLightModeColor}}"/>
+            </ShellContent.Icon>
+        </ShellContent>
+
+        <ShellContent Title="Settings" ContentTemplate="{DataTemplate views:SettingsView}" Route="SettingsView">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconGear}" 
+               Color="{AppThemeBinding Dark={StaticResource ShellIconDarkModeColor}, Light={StaticResource ShellIconLightModeColor}}"/>
+            </ShellContent.Icon>
+        </ShellContent>
+    </FlyoutItem>
+    <!--#endregion-->
+
+    <MenuItem Text="Terms of Use" Command="{Binding TermsOfUseCommand}" CommandParameter="https://falconmegasolutions.com/terms-of-use/">
+        <MenuItem.IconImageSource>
+            <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconRectangleList}" 
+                     Color="{AppThemeBinding Dark={StaticResource ShellIconDarkModeColor}, Light={StaticResource ShellIconLightModeColor}}"/>
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <Shell.FlyoutFooterTemplate>
+        <DataTemplate>
+            <Button Text="Logout" Clicked="LogoutButton_Clicked" StyleClass="MenuItemLogoutStyle" CornerRadius="0">
+                <Button.ImageSource>
+                    <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconCircleArrowLeft}" Size="20"/>
+                </Button.ImageSource>
+            </Button>
+        </DataTemplate>
+    </Shell.FlyoutFooterTemplate>
+</Shell>

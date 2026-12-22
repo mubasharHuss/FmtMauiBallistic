@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<VerticalStackLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:model="clr-namespace:FmtMauiBallistic.Models"
+             x:Class="FmtMauiBallistic.Views.Controls.FleetCollectionView"
+                x:Name="assetSearchResults">
+    <Border Style="{StaticResource FmtSearchbarBorder}">
+        <SearchBar x:Name="fleetSearch" TextChanged="OnTextChanged" Style="{StaticResource FmtDeafultSearchbar}"/>
+    </Border>
+    <ListView x:Name="fleetSearchResults" Style="{StaticResource FmtDefaultListView}" SelectionMode="Single" ItemSelected="onSelectAsset">
+        <ListView.ItemTemplate>
+            <DataTemplate x:DataType="model:AssetModel">
+                <ViewCell>
+                    <HorizontalStackLayout>
+                        <Label Text="{Binding AssetName}" Margin="10,10,10,0" FontSize="15"/>
+                        <Label Text="{Binding MobileID}" Margin="13"  FontSize="Small" TextColor="Grey"/>
+                    </HorizontalStackLayout>
+                </ViewCell>
+            </DataTemplate>
+        </ListView.ItemTemplate>
+    </ListView>
+</VerticalStackLayout>

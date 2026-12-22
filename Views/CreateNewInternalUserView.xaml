@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.CreateNewInternalUserView"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             Shell.TabBarIsVisible="False"
+             x:DataType="vm:CreateNewInternalUserViewModel"
+             Title="Create Internal User">
+    <ScrollView>
+        <VerticalStackLayout Style="{StaticResource PageMainVerticalStackLayout}">
+            <VerticalStackLayout>
+                <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                    <Label Text="Prefix" Style="{StaticResource FmtContentLabel}"/>
+                    <Picker x:Name="prefixList" Grid.Column="1" Margin="0,-10,0,0" SelectedItem="{Binding Prefix, Mode=TwoWay}" 
+        IsVisible="True" Visual="Default" IsEnabled="true">
+                        <Picker.ItemsSource>
+                            <x:Array Type="{x:Type x:String}">
+                                <x:String>Mr</x:String>
+                                <x:String>Captain</x:String>
+                                <x:String>Master</x:String>
+                                <x:String>Ms</x:String>
+                                <x:String>Miss</x:String>
+                                <x:String>Mrs</x:String>
+                                <x:String>Dr</x:String>
+                                <x:String>Prof</x:String>
+                                <x:String>Gov</x:String>
+                                <x:String>Coach</x:String>
+                                <x:String>Ofc</x:String>
+                                <x:String>Sir</x:String>
+                            </x:Array>
+                        </Picker.ItemsSource>
+                    </Picker>
+                </Grid>
+
+                <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                    <Label Text="First Name *" Style="{StaticResource FmtContentLabel}"/>
+                    <VerticalStackLayout Grid.Column="1" >
+                        <Editor x:Name="firstName" Text="{Binding AccountDetail.FirstName, Mode=OneWayToSource}"  Style="{StaticResource FmtContentValue}" Margin="0,-10,0,0"/>
+                        <Label IsVisible="False" x:Name="fN_requiredLabel" Text="Required" FontSize="12" TextColor="{StaticResource RemoveOrDeleteBtnColor}" Style="{StaticResource FmtContentValue}"/>
+                    </VerticalStackLayout>
+                </Grid>
+
+
+                <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                    <Label Text="Last Name *" Style="{StaticResource FmtContentLabel}"/>
+                    <VerticalStackLayout Grid.Column="1">
+                        <Editor x:Name="lastName" Text="{Binding AccountDetail.LastName, Mode=OneWayToSource}" Style="{StaticResource FmtContentValue}" Margin="0,-10,0,0"/>
+                        <Label IsVisible="False" x:Name="lN_requiredLabel" Text="Required" FontSize="12" TextColor="{StaticResource RemoveOrDeleteBtnColor}" Style="{StaticResource FmtContentValue}"/>
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                    <Label Text="Email Address *" Style="{StaticResource FmtContentLabel}"/>
+                    <VerticalStackLayout   Grid.Column="1" >
+                        <Editor x:Name="emailAddress" Text="{Binding AccountDetail.EmailAddress, Mode=OneWayToSource}" Style="{StaticResource FmtContentValue}" Margin="0,-10,0,0"/>
+                        <Label IsVisible="False" x:Name="em_requiredLabel" Text="Required" FontSize="12" TextColor="{StaticResource RemoveOrDeleteBtnColor}" Style="{StaticResource FmtContentValue}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+
+                <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                    <Label Text="Login ID *" Style="{StaticResource FmtContentLabel}"/>
+                    <VerticalStackLayout Grid.Column="1" >
+                        <Editor x:Name="loginId" Text="{Binding AccountDetail.UserName, Mode=OneWayToSource}" Style="{StaticResource FmtContentValue}" Margin="0,-10,0,0"/>
+                        <Label IsVisible="False" x:Name="id_requiredLabel" Text="Required" FontSize="12" TextColor="{StaticResource RemoveOrDeleteBtnColor}" Style="{StaticResource FmtContentValue}"/>
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                    <VerticalStackLayout>
+                        <Label Text="Password" Style="{StaticResource FmtContentLabel}"/>
+                        <Label Text="(Min 8 Chars)*" FontSize="12" Style="{StaticResource FmtContentValue}"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1">
+                        <HorizontalStackLayout>
+                            <VerticalStackLayout>
+                                <Entry x:Name="entryNewPass" Text="{Binding AccountDetail.Password, Mode=OneWayToSource}" Margin="0,0,0,0" 
+                    WidthRequest="180" IsPassword="{Binding HideNewEntryAsPassword}"  Style="{StaticResource FmtContentValue}" TextChanged="entryNewPass_TextChanged"/>
+                                <Label IsVisible="False" x:Name="pass_requiredLabel" Text="Required" FontSize="12" TextColor="{StaticResource RemoveOrDeleteBtnColor}" Style="{StaticResource FmtContentValue}" />
+                            </VerticalStackLayout>
+
+                            <Label Text="{Binding NewHideIcon}" FontFamily="FAR" FontSize="15" VerticalOptions="Center" Margin="0,-20,0,0">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ShowNewPasswordTappedCommand}" NumberOfTapsRequired="1"/>
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout x:Name="passwordScoreStack" IsVisible="False" Margin="5">
+                            <ProgressBar x:Name="pbStrength" Progress="0" HeightRequest="6" ProgressColor="{StaticResource RemoveOrDeleteBtnColor}" WidthRequest="100" />
+                            <Label x:Name="passwordScoreText"  Margin="10,-2,0,0"/>
+                            <Label x:Name="passwordScoreCount"  Margin="5,-2,0,0"/>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Grid>
+
+
+                <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                    <Label Text="Confirm Password *" Style="{StaticResource FmtContentLabel}"/>
+                    <HorizontalStackLayout Grid.Column="1">
+                        <VerticalStackLayout>
+                            <Entry x:Name="confirmNewPasswordEntry" Margin="0,0,0,0" 
+                WidthRequest="180" IsPassword="{Binding HideConfirmNewEntryAsPassword}" Style="{StaticResource FmtContentValue}" IsEnabled="False" TextChanged="confirmNewPasswordEntry_TextChanged"/>
+                            <Label IsVisible="False" x:Name="conPass_requiredLabel" Text="Required" FontSize="12" TextColor="{StaticResource RemoveOrDeleteBtnColor}" Style="{StaticResource FmtContentValue}" HorizontalOptions="End"/>
+                        </VerticalStackLayout>
+
+                        <Label Text="{Binding ConfirmNewHideIcon}"  FontFamily="FAR" FontSize="15" VerticalOptions="Center" Margin="0,-20,0,0">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ShowConfirmPasswordTappedCommand}" NumberOfTapsRequired="1"/>
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </HorizontalStackLayout>
+                </Grid>
+
+                <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                    <Label Text="User Type *" Style="{StaticResource FmtContentLabel}"/>
+                    <VerticalStackLayout Grid.Column="1" >
+                        <Picker x:Name="userTypeList" Grid.Column="1" Margin="0,-10,0,0" ItemsSource="{Binding AccountTypes}" ItemDisplayBinding="{Binding Value}" 
+            SelectedItem="{Binding SelectedAccountType}" IsVisible="True" Visual="Default" IsEnabled="true" SelectedIndex="0" SelectedIndexChanged="userTypeList_SelectedIndexChanged">
+                        </Picker>
+                    </VerticalStackLayout>
+                </Grid>
+
+
+                <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                    <Label Text="Login Email" Style="{StaticResource FmtContentLabel}"/>
+                    <Switch IsToggled="{Binding AccountDetail.ShouldSendLoginConfirmationEmail, Mode=OneWayToSource}" Grid.Column="1" Margin="0,-5,0,-12" HorizontalOptions="End"/>
+                </Grid>
+
+
+                <VerticalStackLayout>
+                    <Grid ColumnDefinitions="*,12,*">
+                        <Button Text="Save" x:Name="btnSave"  Clicked="btnSave_Clicked" Grid.Column="0"/>
+                        <Button Text="Cancel" x:Name="btnCancel" Clicked="btnCancel_Clicked" Grid.Column="2" Style="{StaticResource SecondryDecisionButton}"/>
+                    </Grid>
+
+                    <Label Margin="20,30,0,0" x:Name="tips" IsVisible="False"/>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

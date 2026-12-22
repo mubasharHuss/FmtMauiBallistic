@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.BillingSummaryView"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             x:DataType="vm:BillingSummaryViewModel"
+             Shell.TabBarIsVisible="False"
+             Shell.FlyoutBehavior="Disabled"
+             Title="Billing Summary"
+            Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}">
+
+    <VerticalStackLayout Style="{StaticResource PageMainVerticalStackLayout}">
+        
+        <VerticalStackLayout Grid.Row="0" HeightRequest="400">
+
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Company Name" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding BillingDetail.BillingUserProfile.CompanyName}" HorizontalTextAlignment="End"/>
+            </Grid>
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Account Type" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding BillingDetail.BillingUserProfile.AccountTypeDisplayName}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+            </Grid>
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label x:Name="totalCriticalLimitLabel" Text="Critical Limit" Style="{StaticResource FmtContentLabel}"/>
+                <Label x:Name="totalCriticalLimitValue" Grid.Column="1" Text="{Binding BillingDetail.BillingUserProfile.CriticalLimit}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+            </Grid>
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Last Month Closing Balance" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding BillingDetail.LastMonthBalance}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+            </Grid>
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Purchases + Refunds" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding BillingDetail.TotalCreditPurchasedOrEarned}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+            </Grid>
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label x:Name="soldOrUseLabel" Text="{Binding UnitsSoldOrUsageLabelTitle}" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding BillingDetail.UsageTillDate}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+            </Grid>
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Current Balance" TextColor="DodgerBlue" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding BillingDetail.CurrentBalance}" HorizontalTextAlignment="End" TextColor="DodgerBlue" Style="{StaticResource FmtContentValue}"/>
+            </Grid>
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Final Balance" TextColor="{Binding TextColorPerWarning}" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding BillingDetail.FinalBalance}" HorizontalTextAlignment="End" TextColor="{Binding TextColorPerWarning}" Style="{StaticResource FmtContentValue}"/>
+            </Grid>
+        </VerticalStackLayout>
+
+        <Label Margin="10,0,10,0" Text="{Binding BillingDetail.SumaryMessage}" TextColor="{Binding TextColorPerWarning}" Style="{StaticResource FmtContentValue}" IsVisible="{Binding ShowSummaryMessage}" />
+
+        <Button Style="{StaticResource EndOfDetailActionButtonForMainVerticalStackLayout}" Margin="0" Text="Units (Airtime) History"   Command="{Binding ShowAirtimeHistoryCommand}"/>
+       
+    </VerticalStackLayout>
+
+</ContentPage>

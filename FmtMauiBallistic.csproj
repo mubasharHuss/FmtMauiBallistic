@@ -1,0 +1,389 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net11.0-ios;net11.0-android</TargetFrameworks>
+		<!-- Uncomment to also build the tizen app. You will need to install tizen by following this: https://github.com/Samsung/Tizen.NET -->
+		<!-- <TargetFrameworks>$(TargetFrameworks);net8.0-tizen</TargetFrameworks> -->
+
+		<OutputType>Exe</OutputType>
+		<RootNamespace>FmtMauiBallistic</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<!-- Display name -->
+		<ApplicationTitle>FmtMauiBallistic</ApplicationTitle>
+
+		<!-- App Identifier -->
+		<ApplicationId>com.companyname.fmtmauiballistic</ApplicationId>
+
+		<!-- Versions -->
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">30.0</SupportedOSPlatformVersion>
+		<LangVersion>preview</LangVersion>
+		<Platforms>AnyCPU;ARM64</Platforms>
+		<PlatformTarget>AnyCPU</PlatformTarget>
+	</PropertyGroup>
+
+
+
+
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net11.0-android|AnyCPU'">
+		<DebugSymbols>true</DebugSymbols>
+		<DebugType>full</DebugType>
+		<AndroidIncludeDebugSymbols>true</AndroidIncludeDebugSymbols>
+		<PublishReadyToRun>false</PublishReadyToRun>
+		<AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+		<PublishTrimmed>false</PublishTrimmed>
+		<AndroidLinkMode>None</AndroidLinkMode>
+		<EmbedAssembliesIntoApk>True</EmbedAssembliesIntoApk>
+		<ApplicationId>com.falconmegasolutions.androidfmt</ApplicationId>
+		<ApplicationTitle>FMT Control Panel - Vessel Tracking</ApplicationTitle>
+		<AndroidKeyStore>False</AndroidKeyStore>
+		<GenerateAssemblyInfo>True</GenerateAssemblyInfo>
+	</PropertyGroup>
+
+
+
+
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net11.0-android|ARM64'">
+		<DebugSymbols>true</DebugSymbols>
+		<DebugType>portable</DebugType>
+		<AndroidIncludeDebugSymbols>true</AndroidIncludeDebugSymbols>
+		<PublishReadyToRun>false</PublishReadyToRun>
+		<AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+		<PublishTrimmed>false</PublishTrimmed>
+		<AndroidLinkMode>None</AndroidLinkMode>
+		<EmbedAssembliesIntoApk>True</EmbedAssembliesIntoApk>
+		<ApplicationId>com.falconmegasolutions.androidfmt</ApplicationId>
+		<ApplicationTitle>FMT Control Panel - Vessel Tracking</ApplicationTitle>
+		<AndroidKeyStore>False</AndroidKeyStore>
+		<GenerateAssemblyInfo>True</GenerateAssemblyInfo>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-android|AnyCPU'">
+		<ApplicationTitle>FMT Control Panel - Vessel Tracking</ApplicationTitle>
+		<Optimize>False</Optimize>
+		<DebugSymbols>false</DebugSymbols>
+		<DebugType>none</DebugType>
+		<PublishReadyToRun>false</PublishReadyToRun>
+		<AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+		<PublishTrimmed>false</PublishTrimmed>
+		<AndroidLinkMode>None</AndroidLinkMode>
+		<ApplicationId>com.falconmegasolutions.androidfmt</ApplicationId>
+		<AndroidKeyStore>False</AndroidKeyStore>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-android|ARM64'">
+		<ApplicationTitle>FMT Control Panel - Vessel Tracking</ApplicationTitle>
+		<Optimize>False</Optimize>
+		<DebugSymbols>false</DebugSymbols>
+		<DebugType>none</DebugType>
+		<PublishReadyToRun>false</PublishReadyToRun>
+		<AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+		<PublishTrimmed>false</PublishTrimmed>
+		<AndroidLinkMode>None</AndroidLinkMode>
+		<ApplicationId>com.falconmegasolutions.androidfmt</ApplicationId>
+		<AndroidKeyStore>False</AndroidKeyStore>
+	</PropertyGroup>
+
+
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net11.0-ios|AnyCPU'">
+		<MtouchDebug>true</MtouchDebug>
+		<MtouchUseLlvm>False</MtouchUseLlvm>
+		<MtouchLink>None</MtouchLink>
+	</PropertyGroup>
+
+
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net11.0-ios|ARM64'">
+		<MtouchDebug>true</MtouchDebug>
+		<MtouchUseLlvm>False</MtouchUseLlvm>
+		<MtouchLink>None</MtouchLink>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-ios|AnyCPU'">
+		<MtouchDebug>true</MtouchDebug>
+		<MtouchUseLlvm>true</MtouchUseLlvm>
+		<MtouchLink>SdkOnly</MtouchLink>
+		<OptimizePNGs>true</OptimizePNGs>
+		<MtouchInterpreter>all</MtouchInterpreter>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-ios|ARM64'">
+		<MtouchDebug>true</MtouchDebug>
+		<MtouchUseLlvm>true</MtouchUseLlvm>
+		<MtouchLink>SdkOnly</MtouchLink>
+		<OptimizePNGs>true</OptimizePNGs>
+		<MtouchInterpreter>all</MtouchInterpreter>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(TargetFramework)'=='net11.0-ios'">
+		<ApplicationId>com.falconmegasolutions.iosfmt</ApplicationId>
+		<ProvisioningType>automatic</ProvisioningType>
+		<CodesignKey>Apple Development: Created via API (H5P96GR332)</CodesignKey>
+		<CodesignProvision>VS: com.falconmegasolutions.iosfmt Development</CodesignProvision>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" ForegroundScale="0.60" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#ffffff" BaseSize="128,128" />
+		<MauiImage Include="Resources\Images\*" />
+		<MauiImage Update="Resources\Images\fmticon.png" Resize="True" BaseSize="300,185" />
+		<MauiFont Include="Resources\Fonts\*" />
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+	<ItemGroup>
+		<AndroidResource Remove="Resources\Scripts\**" />
+		<Compile Remove="Resources\Scripts\**" />
+		<EmbeddedResource Remove="Resources\Scripts\**" />
+		<MauiCss Remove="Resources\Scripts\**" />
+		<MauiXaml Remove="Resources\Scripts\**" />
+		<None Remove="Resources\Scripts\**" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<MauiCss Remove="Resources\Raw\wwwroot\styles\L.cascadeButtons.css" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<MauiImage Remove="Resources\Images\Delete.png" />
+		<MauiImage Remove="Resources\Images\green.png" />
+		<MauiImage Remove="Resources\Images\orangecircle.png" />
+		<MauiImage Remove="Resources\Images\panic_red.png" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Remove="Resources\Fonts\Brands-Regular-400.otf" />
+		<None Remove="Resources\Fonts\Free-Regular-400.otf" />
+		<None Remove="Resources\Fonts\Free-Solid-900.otf" />
+		<None Remove="Resources\Images\Delete.png" />
+		<None Remove="Resources\Images\fmticon.svg" />
+		<None Remove="Resources\Images\fmt_favicon.svg" />
+		<None Remove="Resources\Images\fmt_user_login.svg" />
+		<None Remove="Resources\Images\fmt_user_login_png.png" />
+		<None Remove="Resources\Splash\splash.svg" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<EmbeddedResource Include="Resources\Images\Delete.png" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<EmbeddedResource Include="Resources\Images\green.png" />
+		<EmbeddedResource Include="Resources\Images\orangecircle.png" />
+		<EmbeddedResource Include="Resources\Images\panic_red.png" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<MauiImage Include="Resources\AppIcon\fmt_favicon.svg" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="akgul.Maui.DataGrid" Version="4.0.6" />
+		<PackageReference Include="ClosedXML" Version="0.105.1" />
+		<PackageReference Include="CommunityToolkit.Maui" Version="17.0.0" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
+		<PackageReference Include="Microsoft.Maui.Controls.Build.Tasks" Version="11.0.20" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
+		<PackageReference Include="MonkeyCache.FileStore" Version="2.1.1" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+		<PackageReference Include="Plugin.LocalNotification" Version="13.0.0" />
+		<PackageReference Include="Plugin.Maui.BottomSheet" Version="10.0.7" />
+		<PackageReference Include="sqlite-net-pcl" Version="1.11.285" />
+		<PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+		<PackageReference Include="System.Drawing.Common" Version="11.0.1" />
+		<PackageReference Include="System.Formats.Nrbf" Version="11.0.1" />
+		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.17.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\FalconMegaSolutions.BaseStandard\FalconMegaSolutions.BaseStandard.csproj" />
+		<ProjectReference Include="..\..\FalconMegaSolutions.Security\FalconMegaSolutions.Security.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Update="Views\AddNewFmtNotificationView.xaml.cs">
+			<DependentUpon>AddNewFmtNotificationView.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Views\AccountDetailsView.xaml.cs">
+			<DependentUpon>AccountDetailsView.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Views\Controls\FlyoutHeaderControlView.xaml.cs">
+			<DependentUpon>FlyoutHeaderControlView.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Views\CustomerDetailView.xaml.cs">
+			<DependentUpon>CustomerDetailView.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Views\CustomersListView.xaml.cs">
+			<DependentUpon>CustomersListView.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Views\AssetListView.xaml.cs">
+			<DependentUpon>AssetListView.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Views\HomeView.xaml.cs">
+			<DependentUpon>HomeView.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Views\MapView.xaml.cs">
+			<DependentUpon>MapView.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Views\LoadingView.xaml.cs">
+			<DependentUpon>LoadingView.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Views\LoginView.xaml.cs">
+			<DependentUpon>LoginView.xaml</DependentUpon>
+		</Compile>
+		<Compile Update="Views\ChangeFmtNotificationStatusView.xaml.cs">
+			<DependentUpon>ChangeFmtNotificationStatusView.xaml</DependentUpon>
+		</Compile>
+	</ItemGroup>
+
+	<ItemGroup>
+		<MauiXaml Update="Resources\Styles\Icons.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\AddNewFmtNotificationView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\AisManageAssetServiceView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\AisView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\AprIntervalSettingsView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\AssetDetailView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\AccountDetailsView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\BillingAirtimeHistoryView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\BillingSummaryView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\ChangePasswordView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\Controls\ActivityIndicatorContentView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\Controls\AssetStandardHeaderCard.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\Controls\FleetCollectionView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\Controls\StandardHeaderCard.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\Controls\TabBar.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\CreateNewInternalUserView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\CustomerDetailView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\CustomersListView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\AssetListView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\EditAccountDetailsView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\FmtNotificationView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\HomeView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\IdpVmailView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\LoadingView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\LoginView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\LogoutView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\ManageUserPermissionsView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\MapBottomSheet.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\MapViewBottomSheet.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\NauticalChartsAssetServiceView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\NauticalChartsBillingProfileServiceView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\NauticalChartsCustomersListView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\NauticalChartsServiceActionConfirmationView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\NauticalChartView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\NotificationsView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\PollCurrentPositionView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\PollPowerStatusView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\PositionsFilterPopUpView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\PowerAlertSettingView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\SellAirTimesView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\SettingsView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\SsasView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\ChangeFmtNotificationStatusView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\VmailDetailView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\VmailListView.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+	</ItemGroup>
+
+
+	<ProjectExtensions>
+		<VisualStudio>
+			<UserProperties XamarinHotReloadDebuggerTimeoutExceptionFmtMauiBallisticHideInfoBar="True" />
+		</VisualStudio>
+	</ProjectExtensions>
+</Project>

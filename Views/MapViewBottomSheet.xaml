@@ -1,0 +1,26 @@
+<bottomsheet:BottomSheet 
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+                         xmlns:bottomsheet="clr-namespace:Plugin.Maui.BottomSheet;assembly=Plugin.Maui.BottomSheet"
+             xmlns:model="clr-namespace:FmtMauiBallistic.Models"
+             x:DataType="vm:MapViewBottomSheetViewModel"
+             x:Class="FmtMauiBallistic.Views.MapViewBottomSheet">
+    <bottomsheet:BottomSheet.Content>
+        <bottomsheet:BottomSheetContent>
+            <VerticalStackLayout Spacing="5">
+                <Grid x:Name="pollControls" ColumnSpacing="15" HorizontalOptions="Center">
+                    <Label Text="Poll Interval (seconds):" VerticalOptions="Center" HorizontalOptions="End" />
+                </Grid>
+            </VerticalStackLayout>
+        </bottomsheet:BottomSheetContent>
+
+    </bottomsheet:BottomSheet.Content>
+    <bottomsheet:BottomSheet.BottomSheetStyle>
+        <bottomsheet:BottomSheetStyle>
+            <bottomsheet:BottomSheetStyle.HeaderStyle>
+                <bottomsheet:BottomSheetHeaderStyle TitleTextColor="Blue" TitleTextFontSize="18" TitleTextFontAttributes="Bold"/>
+            </bottomsheet:BottomSheetStyle.HeaderStyle>
+        </bottomsheet:BottomSheetStyle>
+    </bottomsheet:BottomSheet.BottomSheetStyle>
+</bottomsheet:BottomSheet>

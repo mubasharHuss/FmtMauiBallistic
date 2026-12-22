@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.VmailDetailView"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             Shell.TabBarIsVisible="False"
+             x:DataType="vm:VmailDetailViewModel"
+             Title="Sat V-Mail">
+    <VerticalStackLayout Style="{StaticResource PageMainVerticalStackLayout}" Spacing="0">
+        <Controls:ActivityIndicatorContentView IsVisible="{Binding IsBusy}"/>
+
+        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="{x:StaticResource IconShip}" FontFamily="FAS" FontSize="22"/>
+                <Label Text="Asset Name" Style="{StaticResource FmtContentHeading}"/>
+            </HorizontalStackLayout>
+
+            <Label Grid.Column="1" Text="{Binding AssetInternetVmailAddressSettings.AssetName}" Style="{StaticResource FmtContentValue}" HorizontalOptions="End"/>
+        </Grid>
+
+        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="{x:StaticResource IconEnvelope}" FontFamily="FAS" FontSize="22" Grid.RowSpan="2" Grid.Column="0"/>
+                <Label Grid.Row="0" Grid.Column="1" Text="V-Mail Address" Style="{StaticResource FmtContentHeading}"/>
+            </HorizontalStackLayout>
+
+            <Label Grid.Column="1" Text="{Binding AssetInternetVmailAddressSettings.InternetEmailAddress}" Style="{StaticResource FmtContentValue}" HorizontalOptions="End"/>
+        </Grid>
+        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="{x:StaticResource IconEnvelopeOpenText}" FontFamily="FAS" FontSize="22" Grid.RowSpan="2" Grid.Column="0"/>
+                <Label Grid.Row="0" Grid.Column="1" Text="From Vessel Text Limit" Style="{StaticResource FmtContentHeading}"/>
+            </HorizontalStackLayout>
+
+            <HorizontalStackLayout  Grid.Column="1" HorizontalOptions="End" >
+                <Label Text="{Binding AssetInternetVmailAddressSettings.FromVesselBodyTextLimit}" Style="{StaticResource FmtContentValue}"/>
+                <Label Text=" Characters" Style="{StaticResource FmtContentValue}"/>
+            </HorizontalStackLayout>
+        </Grid>
+
+        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="{x:StaticResource IconHtml5}" FontFamily="FAB" FontSize="22" Grid.Column="0"/>
+                <Label Text="Is Html Allowed" Style="{StaticResource FmtContentHeading}"/>
+            </HorizontalStackLayout>
+
+            <Switch Grid.Column="1" Margin="0,-10,0,0"  IsToggled="{Binding AssetInternetVmailAddressSettings.IsHtmlMessagesAllowed}" IsEnabled="False" HorizontalOptions="End"/>
+        </Grid>
+
+        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="{x:StaticResource IconGlobe}" FontFamily="FAS" FontSize="22" Grid.Column="0"/>
+                <Label Text="Shore to Vessel Email" Style="{StaticResource FmtContentHeading}"/>
+            </HorizontalStackLayout>
+
+            <Switch Grid.Column="1" Margin="0,-10,0,0"  IsToggled="{Binding AssetInternetVmailAddressSettings.ShoreToVesselEnable}" IsEnabled="False" HorizontalOptions="End"/>
+        </Grid>
+
+        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="{x:StaticResource IconCircle}" FontFamily="FAS" FontSize="22"/>
+                <Label Text="Is Active" Style="{StaticResource FmtContentHeading}"/>
+            </HorizontalStackLayout>
+
+            <Switch Grid.Column="1" Margin="0,-10,0,0"  IsToggled="{Binding AssetInternetVmailAddressSettings.IsActive}" IsEnabled="False" HorizontalOptions="End"/>
+        </Grid>
+
+        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="{x:StaticResource IconLaptop}" FontFamily="FAS" FontSize="22" Grid.Column="0" />
+                <Label Text="Is demo" Style="{StaticResource FmtContentHeading}"/>
+            </HorizontalStackLayout>
+
+            <Switch Grid.Column="1" Margin="0,-10,0,0" IsToggled="{Binding AssetInternetVmailAddressSettings.IsOnDemo}" IsEnabled="False" HorizontalOptions="End"/>
+        </Grid>
+
+        <Grid Style="{StaticResource DefaultLabelValueGrid}">
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="{x:StaticResource IconStopwatch}" FontFamily="FAS" FontSize="22"/>
+                <Label Text="Expire On" Style="{StaticResource FmtContentHeading}" HorizontalOptions="End"/>
+            </HorizontalStackLayout>
+
+            <Label Grid.Column="1" Text="{Binding AssetInternetVmailAddressSettings.EmailExpiryStr}" Style="{StaticResource FmtContentValue}" HorizontalOptions="End"/>
+        </Grid>
+
+        <Border Margin="0,16,0,0" Padding="14" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" StrokeThickness="1" StrokeShape="RoundRectangle 14">
+            <HorizontalStackLayout Spacing="12">
+                <Border WidthRequest="36" HeightRequest="36" BackgroundColor="Transparent" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                    <Label Text="{x:StaticResource IconClock}" FontFamily="FAS"  FontSize="16" HorizontalOptions="Center" VerticalOptions="Center"/>
+                </Border>
+                <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                    <Label Text="Created By" FontSize="12" TextColor="#667085"/>
+                    <Label FontSize="14" TextColor="#667085">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding AssetInternetVmailAddressSettings.CreatedBy}"/>
+                                <Span Text=" on "/>
+                                <Span Text="{Binding AssetInternetVmailAddressSettings.CreatedOnStr, StringFormat='{0:dd MMM yyyy, hh:mm}'}" FontAttributes="Bold"/>
+                                <Span Text=" UTC "/>
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </VerticalStackLayout>
+            </HorizontalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentPage>

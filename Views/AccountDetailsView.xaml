@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" 
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" 
+             x:Class="FmtMauiBallistic.Views.AccountDetailsView" 
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel" 
+             xmlns:model="clr-namespace:FmtMauiBallistic.Models" 
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls" 
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" 
+             Shell.TabBarIsVisible="False"
+             x:DataType="vm:AccountDetailsViewModel"
+             Title="Account Details"
+             xmlns:controls="clr-namespace:FmtMauiBallistic.Views.Controls">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem x:Name="editToolbarIcon" Command="{Binding EditAccountDetailCommand}">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource x:Name="editIcon" FontFamily="FAS" Glyph='{StaticResource IconPencil}' Color="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" Size="20"/>
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+    <Grid>
+        <Controls:ActivityIndicatorContentView IsVisible="{Binding IsBusy}"/>
+        
+        <VerticalStackLayout Style="{StaticResource PageMainVerticalStackLayout}">
+            <Border Stroke="#DADADA" StrokeShape="RoundRectangle 12" StrokeThickness="1">
+                <Grid ColumnDefinitions="*,*">
+                    <Button x:Name="btnAccountDetail" Clicked="btnAccountDetail_Clicked"  Text="Account Detail" CornerRadius="0" TextColor="{StaticResource TextDarkModeColor}"/>
+                    <Button x:Name="btnInternalUsers" Clicked="btnInternalUsers_Clicked"  Text="Internal Users" CornerRadius="0" Grid.Column="1" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"
+                        BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"/>
+                </Grid>
+            </Border>
+            
+            <controls:StandardHeaderCard x:Name="userDetailCard" Header="{Binding Header}" />
+
+            <VerticalStackLayout x:Name="frameAccountDetail">
+                <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                    <Label Text="Email Address" Style="{StaticResource FmtContentLabel}"/>
+                    <Label Grid.Column="1" Text="{Binding CompanyProfile.Email}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                </Grid>
+
+                <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                    <Label Text="Login Email" Style="{StaticResource FmtContentLabel}"/>
+                    <Label Grid.Column="1" Text="{Binding CompanyProfile.ShouldSendLoginConfirmationEmail}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+
+                </Grid>
+                <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                    <Label Text="Last Login" Style="{StaticResource FmtContentLabel}"/>
+                    <Switch IsToggled="{Binding CompanyProfile.ShouldSendLoginConfirmationEmail}" IsEnabled="False" Grid.Column="1" HorizontalOptions="End" />
+                </Grid>
+
+
+                <Border Margin="0,16,0,0" Padding="14" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" StrokeThickness="1" StrokeShape="RoundRectangle 14">
+                    <HorizontalStackLayout Spacing="12">
+                        <Border WidthRequest="36" HeightRequest="36" BackgroundColor="Transparent" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                            <Label Text="{x:StaticResource IconClock}" FontFamily="FAS"  FontSize="16" HorizontalOptions="Center" VerticalOptions="Center"/>
+                        </Border>
+                        <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                            <Label Text="Last Modified By" FontSize="12" TextColor="#667085"/>
+                            <Label FontSize="14" TextColor="#667085">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{Binding SelectedCustomer.CreatedByOnStr}" FontAttributes="Bold"/>
+                                        <Span Text=" on "/>
+                                        <Span Text="{Binding SelectedCustomer.CreatedOn, StringFormat='{0:dd MMM yyyy, hh:mm}'}" FontAttributes="Bold"/>
+                                        <Span Text=" UTC "/>
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <Border x:Name="internalUsersGrid" StrokeThickness="0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12"/>
+                </Border.StrokeShape>
+                <CollectionView ItemsSource="{Binding InternalUsersCollection}" SelectionMode="None" HeightRequest="700" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="model:FmtUserAccountDetailModel">
+                            <Border StrokeThickness="0"  Margin="0,0,0,4" StrokeShape="RoundRectangle 5" BackgroundColor="{AppThemeBinding Light={StaticResource CollectionViewItemColorLightMode}, Dark={StaticResource CollectionViewItemColorDarkMode}}">
+                                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" Padding="10">
+                                    <Image Grid.RowSpan="4" WidthRequest="24" VerticalOptions="Center" Margin="10,0,10,0">
+                                        <Image.Source>
+                                            <FontImageSource FontFamily="FAS"
+                                             Glyph="{StaticResource IconUser}"
+                                             Color="{AppThemeBinding Dark=white, Light=Black}"
+                                             Size="20"/>
+                                        </Image.Source>
+                                    </Image>
+                                    <Label Grid.Column="1"
+                                            Text="{Binding FullNameString}"
+                                            FontAttributes="Bold"
+                                            Style="{StaticResource FmtContentLabel}"
+                                            FontSize="15"
+                                            Margin="15,0,0,0"/>
+
+                                        <Label Grid.Column="1"
+                                            Grid.Row="1"
+                                            Text="Locked"
+                                            TextColor="Red"
+                                            FontSize="12"
+                                            IsVisible="{Binding IsLocked}" Margin="15,0,0,0"/>
+
+                                        <Label Grid.Column="1"
+                                            Grid.Row="2"
+                                            FontSize="13"
+                                            Style="{StaticResource FmtContentValue}"
+                                            Text="{Binding UserName, StringFormat='Login: {0}'}" Margin="15,0,0,0"/>
+
+                                        <Label Grid.Column="1"
+                                            Grid.Row="3"
+                                            FontSize="13"
+                                            Style="{StaticResource FmtContentValue}"
+                                            LineBreakMode="TailTruncation"
+                                            Text="{Binding EmailAddress}" Margin="15,0,0,0"/>
+
+                                        <Grid Grid.Column="1"
+                                            Grid.Row="4"
+                                            ColumnDefinitions="Auto,Auto,Auto,Auto"
+                                            ColumnSpacing="10"
+                                            Margin="10,8,0,0">
+
+                                        <Label Text="Edit" 
+                                            Style="{StaticResource FmtLink}" Margin="5,15,0,0">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnEditTapped"/>
+                                            </Label.GestureRecognizers>
+                                        </Label>
+
+                                        <Label Grid.Column="1"
+                                            Text="Password" Style="{StaticResource FmtLink}" Margin="0,15,0,0">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnChangePasswordTapped"/>
+                                            </Label.GestureRecognizers>
+                                        </Label>
+
+                                        <Label Grid.Column="2"
+                                            Text="Permissions"
+                                            Style="{StaticResource FmtLink}" Margin="0,15,0,0"
+                                            IsVisible="{Binding IsNeededToBeManagedByOtherUsers}">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnManagePermissionsTapped"/>
+                                            </Label.GestureRecognizers>
+                                        </Label>
+
+                                        <Label Grid.Column="3"
+                                            Text="Delete"
+                                            TextColor="{StaticResource RemoveOrDeleteBtnColor}" Margin="0,15,0,0">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnDeleteTapped"/>
+                                            </Label.GestureRecognizers>
+                                        </Label>
+
+                                    </Grid>
+
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Border>
+        </VerticalStackLayout>
+        <Button x:Name="btnAddNewInternalUser" CornerRadius="50" FontSize="18" VerticalOptions="End" HorizontalOptions="End" HeightRequest="50" WidthRequest="50" Margin="0,-25,25,0" Clicked="btnAddNewInternalUser_Clicked">
+            <Button.ImageSource>
+                <FontImageSource FontFamily="FAS" Glyph='{StaticResource IconPlus}' Color="{StaticResource TextDarkModeColor}" Size="20"/>
+            </Button.ImageSource>
+        </Button>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.AisView"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"     
+             xmlns:model="clr-namespace:FmtMauiBallistic.Data"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             Shell.TabBarIsVisible="False"
+             Title="AIS Service">
+    <Grid Margin="0" Padding="0" >
+        <Controls:ActivityIndicatorContentView IsVisible="{Binding IsBusy}"/>
+        <Grid RowDefinitions="*,50" Margin="0" Padding="0">
+            <Controls:ActivityIndicatorContentView Grid.RowSpan="2" IsVisible="False"/>
+
+            <Label Text="Visit www.falconmegatrack.com" FontSize="16" FontAttributes="Bold"
+    VerticalOptions="Center" 
+    HorizontalOptions="Center" />
+
+            <Controls:TabBar Grid.Row="1"/>
+        </Grid>
+        <!--<Grid IsVisible="False">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <HorizontalStackLayout Grid.Row="0" HeightRequest="50" Margin="0,0,0,0">
+                <Button x:Name="btn_EnableService" BorderColor="Black" BorderWidth="1" Text="{Binding EnabledServiceCount}" Clicked="Btn_EnabledServiceClicked"  VerticalOptions="Center" HorizontalOptions="Center"  IsEnabled="False" CornerRadius="0" Margin="10,0,0,0"/>
+                <Button x:Name="btn_ExpiredService" BorderColor="Black" BorderWidth="1" Text="{Binding ExpiredServiceCount}" Clicked="Btn_ExpiredServiceClicked" VerticalOptions="Center" HorizontalOptions="Center"  CornerRadius="0" Margin="5,0,0,0"/>
+                <Button x:Name="btn_DisabledService" BorderColor="Black" BorderWidth="1" Text="{Binding DisabledServiceCount}" Clicked="Btn_DisabledServiceClicked" VerticalOptions="Center" HorizontalOptions="Center"   CornerRadius="0" Margin="5,0,0,0"/>
+            </HorizontalStackLayout>
+
+            <Border Grid.Row="1" Style="{StaticResource FmtSearchbarBorder}" Margin="10,10,10,10" >
+                <SearchBar x:Name="searchBar"
+                Placeholder="Search AIS Assets" 
+                TextChanged="searchBar_TextChanged" 
+                Style="{StaticResource FmtDeafultSearchbar}"/>
+            </Border>
+
+            <ListView Grid.Row="2" x:Name="listView_ServiceAssets" Style="{StaticResource FmtDefaultListView}" ItemsSource="{Binding AssetsFound}" Margin="0,10,0,0" 
+            RefreshCommand="{Binding RefreshGetAssetsCommand}" IsRefreshing="{Binding ShouldShowRefreshing}" SelectionMode="Single" ItemSelected="OnItemTappedAssetChanged"
+            CachingStrategy="RetainElement">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <ViewCell>
+                            <Grid ColumnDefinitions="50, *">
+                                <Image Grid.Column="0" WidthRequest="25">
+                                    <Image.Source>
+                                        <FontImageSource FontFamily="FAS"  Glyph='{StaticResource IconShip}' Color="{AppThemeBinding Dark={StaticResource White}, Light={StaticResource Black}}" Size="10"/>
+                                    </Image.Source>
+                                </Image>
+                                <Grid Grid.Column="1">
+                                    <Label Text="{Binding AssetName}" Grid.Row="1" TextColor="{AppThemeBinding Dark={StaticResource White}, Light={StaticResource Black}}" VerticalOptions="Center"/>
+                                </Grid>
+                            </Grid>
+                        </ViewCell>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <Button Grid.Row="3" x:Name="addServiceBtn" BorderColor="Black" Text="Add Ais Service"  VerticalOptions="Center" HorizontalOptions="Center" Margin="0,30,0,0" Command="{Binding ManageServiceClickedCommand}" />
+
+        </Grid>-->
+    </Grid>
+</ContentPage>

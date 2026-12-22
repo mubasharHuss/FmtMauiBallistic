@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<StackLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.Controls.FlyoutHeaderControlView"
+             BackgroundColor="{AppThemeBinding Dark={StaticResource NavbackgroundDarkModeColor}, Light={StaticResource NavbackgroundLightModeColor}}"
+             Padding="20,20,0,0" HeightRequest="130">
+    <Frame CornerRadius="18" HeightRequest="38" WidthRequest="38" Padding="1" HasShadow="True" VerticalOptions="Start" HorizontalOptions="Start"
+           BackgroundColor="{AppThemeBinding Dark={StaticResource IconLightModeColor}, Light={StaticResource IconDarkModeColor}}">
+        <Frame.GestureRecognizers>
+            <TapGestureRecognizer Tapped="btnUserProfile_Pressed" NumberOfTapsRequired="1"/>
+        </Frame.GestureRecognizers>
+        <Label Text="{StaticResource IconUser}" FontFamily="FAS" FontSize="20" HorizontalOptions="Center"
+            VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+    </Frame>
+    <Label x:Name="loggedInUserFirstAndLastName" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}" FontAttributes="Bold" FontSize="16" Margin="0,10,0,0"/>
+
+    <HorizontalStackLayout Spacing="10">
+        <Label x:Name="loggedInUserName" ClassId="loggedInUserName" class="loggedInUserName" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+        <Label Text="-" TextColor="{StaticResource Gray300}" FontAttributes="Bold"/>
+        <Label x:Name="loggedUserRole" TextColor="{StaticResource Gray300}"/>
+    </HorizontalStackLayout>
+
+    <!--<HorizontalStackLayout Spacing="20" Margin="0,20,0,0">
+            <HorizontalStackLayout>
+                <Label Text="28" TextColor="{StaticResource White}" FontAttributes="Bold"/>
+                <Label Text=" Customers" TextColor="{StaticResource Gray300}"/>
+            </HorizontalStackLayout>
+            <HorizontalStackLayout>
+                <Label Text="12" TextColor="{StaticResource White}" FontAttributes="Bold"/>
+                <Label Text=" Resellers" TextColor="{StaticResource Gray300}"/>
+            </HorizontalStackLayout>
+        </HorizontalStackLayout>-->
+</StackLayout>

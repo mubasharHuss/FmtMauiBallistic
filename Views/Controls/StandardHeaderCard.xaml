@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.Controls.StandardHeaderCard"
+             x:Name="This">
+
+    <Border StrokeThickness="1" BindingContext="{x:Reference This}" BackgroundColor="{AppThemeBinding Dark={StaticResource CardDarkModeColor}, Light={StaticResource CardLightModeColor}}" StrokeShape="RoundRectangle 22">
+        <Grid Padding="20" ColumnDefinitions="80,*">
+            <Border IsVisible="{Binding Header.IconGlyphIsVisible}" WidthRequest="64" HeightRequest="64" StrokeThickness="0" BackgroundColor="{StaticResource WindowBackGroundLightModeColor}" StrokeShape="RoundRectangle 32" HorizontalOptions="Center" VerticalOptions="Center">
+                <Label FontFamily="FAS" Text="{Binding Header.IconGlyph}" FontSize="28" TextColor="{StaticResource WindowBackGroundDarkModeColor}" HorizontalOptions="Center" VerticalOptions="Center"/>
+            </Border>
+
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="6" Margin="10,0,0,-10">
+                <Label IsVisible="{Binding Header.HeadingIsVisible}" >
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="{Binding Header.Heading}" FontSize="{Binding Header.HeadingFontSize}" FontAttributes="Bold" TextColor="{StaticResource WindowBackGroundLightModeColor}"/>
+                            <Span Text="{Binding Header.HeadingSuffix}" FontSize="{Binding Header.HeadingSuffixFontSize}" TextColor="{StaticResource WindowBackGroundLightModeColor}"/>
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+                <Label IsVisible="{Binding Header.PrimaryLabelIsVisible}" >
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="{Binding Header.PrimaryLabel}" FontSize="{Binding Header.PrimaryLabelFontSize}" FontAttributes="Bold" TextColor="{StaticResource WindowBackGroundLightModeColor}"/>
+                            <Span Text="{Binding Header.PrimaryLabelSuffix}" FontAttributes="Italic" FontSize="{Binding Header.PrimaryLabelSuffixFontSize}" TextColor="{StaticResource WindowBackGroundLightModeColor}"/>
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+                <HorizontalStackLayout>
+                    <Label IsVisible="{Binding Header.SecondaryLabelIsVisible}" Text="{Binding Header.SecondaryLabel}" FontSize="{Binding Header.SecondaryLabelFontSize}" TextColor="{Binding Header.SecondaryLabelColor}"/>
+                    <Image
+                        Source="{Binding Header.SecondaryLabelSuffixImage}"
+                        WidthRequest="14"
+                        HeightRequest="14"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        Margin="5,2,0,0">
+                        <Image.Triggers>
+                            <DataTrigger
+                                TargetType="Image"
+                                Binding="{Binding Header.SecondaryLabelSuffixImage}"
+                                Value="{x:Null}">
+                                <Setter Property="IsVisible" Value="False"/>
+                            </DataTrigger>
+                        </Image.Triggers>
+                    </Image>
+                </HorizontalStackLayout>
+
+
+                <Label IsVisible="{Binding Header.TirtiaryLabelIsVisible}" Text="{Binding Header.TirtiaryLabel}" FontSize="{Binding Header.TirtiaryLabelFontSize}" TextColor="{StaticResource WindowBackGroundLightModeColor}"/>
+               
+            </VerticalStackLayout>
+        </Grid>
+    </Border>
+</ContentView>

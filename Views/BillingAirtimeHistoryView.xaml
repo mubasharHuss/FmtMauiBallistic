@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.BillingAirtimeHistoryView"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:model="clr-namespace:FmtMauiBallistic.Models"
+             Title="Billing (Airtime Units) History"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             x:DataType="vm:BillingAirtimeHistoryViewModel"
+             Shell.TabBarIsVisible="False"
+             xmlns:local="clr-namespace:FmtMauiBallistic.Resources.Styles"
+             xmlns:selector="clr-namespace:FmtMauiBallistic.Selectors"
+             BackgroundColor="{AppThemeBinding Light={StaticResource WindowBackGroundLightModeColor}, Dark={StaticResource WindowBackGroundDarkModeColor}}">
+
+    <Grid RowDefinitions="Auto,*" BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}">
+        <VerticalStackLayout Grid.Row="0" Padding="15,10" Spacing="12" BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}">
+            <Border Stroke="#DADADA" StrokeShape="RoundRectangle 12" StrokeThickness="1">
+                <Grid ColumnDefinitions="*,*">
+                    <Button x:Name="btnSummary" Text="Summary" Clicked="SummaryButtonClicked" CornerRadius="0" BackgroundColor="{AppThemeBinding Dark={StaticResource ButtonDarkModeColor}, Light={StaticResource ButtonLightModeColor}}" TextColor="{StaticResource TextDarkModeColor}"/>
+                    <Button x:Name="btnDetail"
+                        Grid.Column="1" Text="Detail" Clicked="DeatilButtonClicked" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}" CornerRadius="0"
+                        BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"/>
+                </Grid>
+            </Border>
+            <Border Padding="15" Margin="0,0,0,0" BackgroundColor="{AppThemeBinding Dark={StaticResource CardDarkModeColor}, Light={StaticResource CardLightModeColor}}" StrokeThickness="0" StrokeShape="RoundRectangle 16">
+                <Grid ColumnDefinitions="*,*,Auto" RowDefinitions="*,Auto">
+                    <VerticalStackLayout Grid.Column="0" Grid.Row="0">
+                        <Label Text="Current Balance" TextColor="{StaticResource TextDarkModeColor}" FontSize="13"/>
+                        <Label Text="{Binding TotalCurrentBalance}" TextColor="{StaticResource TextDarkModeColor}" FontSize="28" FontAttributes="Bold"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Grid.Row="0">
+
+                        <HorizontalStackLayout HorizontalOptions="End">
+                            <Grid Margin="10">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ExportToExcelCommand}" />
+                                </Grid.GestureRecognizers>
+                                <Label x:Name="IconShare" Text="{x:StaticResource IconShareNodes}" IsVisible="True" TextColor="{StaticResource TextDarkModeColor}" FontFamily="FAS" FontSize="16" VerticalOptions="Center" HorizontalOptions="End"/>
+                            </Grid>
+                        </HorizontalStackLayout>
+
+
+                        <local:StyledPicker UnderlineColor="white" Title="This Month" TitleColor="White" TextColor="{StaticResource TextDarkModeColor}" HorizontalOptions="End" VerticalOptions="End" 
+                                            SelectedIndexChanged="StyledPicker_SelectedIndexChanged">
+                            <local:StyledPicker.Items>
+                                <x:String>This Month</x:String>
+                                <x:String>Last Month</x:String>
+                                <x:String>Date Range</x:String>
+                            </local:StyledPicker.Items>
+                        </local:StyledPicker>
+                    </VerticalStackLayout>
+                    
+                    <HorizontalStackLayout IsVisible="False" x:Name="dateRangeStack" Grid.Column="0"  Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,5,0" HorizontalOptions="End">
+                        <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Margin="0,0,10,0">
+                            <Label Text="From: " HorizontalOptions="Start" VerticalOptions="Center" TextColor="{StaticResource TextDarkModeColor}" Margin="0,0,5,0"/>
+                            <local:StyledDatePicker UnderlineColor="{StaticResource TextDarkModeColor}" TextColor="{StaticResource TextDarkModeColor}" x:Name="fromDatePicker" HorizontalOptions="Start" VerticalOptions="Center" Format="dd-MMM-yyyy" />
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Margin="0,0,10,0">
+                            <Label Text="To: " HorizontalOptions="Start" VerticalOptions="Center" TextColor="{StaticResource TextDarkModeColor}" Margin="0,0,5,0"/>
+                            <local:StyledDatePicker UnderlineColor="white" TextColor="{StaticResource TextDarkModeColor}" x:Name="toDatePicker" HorizontalOptions="Start" VerticalOptions="Center" Format="dd-MMM-yyyy"/>
+                        </HorizontalStackLayout>
+
+                        <Grid x:Name="gridIconRefresh">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="GetDateRangeHistory" />
+                            </Grid.GestureRecognizers>
+                            <Label Text="{x:StaticResource IconCircleArrowRight}" TextColor="{StaticResource TextDarkModeColor}" FontFamily="FAS" FontSize="18" VerticalOptions="Center" FontAttributes="Bold" Margin="0,0,2,0"/>
+                        </Grid>
+
+                    </HorizontalStackLayout>
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+        <Border x:Name="SummaryCollectionView" Grid.Row="1" Margin="15,0" StrokeThickness="0" >
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="12"/>
+            </Border.StrokeShape>
+            <CollectionView x:Name="SummaryListCollection" IsVisible="{Binding ShowTransactionList}" ItemsSource="{Binding TransactionList}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="model:BillingHistoryModel">
+                        <Border Margin="0,0,0,4" Padding="0"  StrokeThickness="0" BackgroundColor="{AppThemeBinding Light={StaticResource CollectionViewItemColorLightMode}, Dark={StaticResource CollectionViewItemColorDarkMode}}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="5,5,5,5"/>
+                            </Border.StrokeShape>
+                            <toolkit:Expander ExpandedChanged="Expander_ExpandedChanged">
+                                <toolkit:Expander.Header>
+                                    <Grid Padding="15" ColumnDefinitions="Auto,*,Auto">
+                                        <Label Text="{x:StaticResource IconShip}" FontFamily="FAS" FontSize="25" HorizontalOptions="Center" VerticalOptions="Center" Grid.Column="0"/>
+                                        <Label Grid.Column="1" Text="{Binding AssetName}"  FontSize="12" FontAttributes="Bold" HorizontalOptions="Start" VerticalOptions="Center" Margin="10"/>
+                                        <HorizontalStackLayout Grid.Column="2">
+                                            <Label Text="{Binding TotalUnitBalance}" FontAttributes="Bold" VerticalOptions="Center" Margin="0,0,10,0"/>
+                                            <Label x:Name="IconCaret" Text="{x:StaticResource IconCaretDown}" FontFamily="FAS" FontSize="12" VerticalOptions="Center"/>
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </toolkit:Expander.Header>
+                                <VerticalStackLayout Padding="15,0,15,15" Spacing="10">
+                                    <CollectionView ItemsSource="{Binding Transactions}" SelectionMode="None">
+                                        <CollectionView.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <Label Text="{Binding TransactionType}" FontSize="12" />
+                                                    <Label Grid.Column="1" Text="{Binding TransactionUnits}" FontSize="12" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </CollectionView.ItemTemplate>
+                                    </CollectionView>
+                                </VerticalStackLayout>
+                            </toolkit:Expander>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </Border>
+        
+        <CollectionView x:Name="DetailCollectionView" IsVisible="{Binding ShowDetailList}" Grid.Row="1" Margin="15,0" ItemsSource="{Binding AllTransactionsForDetail}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="model:BillingTransactonModel">
+                    <VerticalStackLayout>
+                        <toolkit:Expander ExpandedChanged="Expander_ExpandedChanged" IsExpanded="True">
+                            <toolkit:Expander.Header>
+                                <HorizontalStackLayout>
+                                    <Label Text="{Binding TransactionDate, StringFormat='{0:dd-MMM-yyyy}'}" VerticalOptions="Center" HorizontalOptions="Start"/>
+                                    <Label x:Name="IconCaret" Text="{x:StaticResource IconCaretUp}" FontFamily="FAS" FontSize="16" VerticalOptions="Center" HorizontalOptions="End" Margin="10"/>
+                                </HorizontalStackLayout>
+                            </toolkit:Expander.Header>
+                            <CollectionView x:Name="DetailCollectionView" BackgroundColor="Transparent" IsVisible="{Binding ShowDetailList}" Grid.Row="1" Margin="0,10,0,10" ItemsSource="{Binding TrasactionDetailList}" ItemTemplate="{StaticResource ZebraRowSelector}"/>
+                        </toolkit:Expander>
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Label Grid.Row="1" HorizontalOptions="Center" x:Name="noTransactionLabel" IsVisible="{Binding ShowNoTransactionMessage}"/>
+
+        <Grid Grid.Row="1"  BackgroundColor="Transparent" 
+            IsVisible="{Binding IsIndicatorBusy}"
+              WidthRequest="200"
+              HeightRequest="200">
+            <ActivityIndicator IsRunning="{Binding IsIndicatorBusy}" 
+                 Color="Gray" 
+                 HorizontalOptions="Center" 
+                 VerticalOptions="Start"/>
+        </Grid>
+    </Grid>   
+
+    <ContentPage.Resources>
+        <DataTemplate x:Key="EvenRowTemplate" x:DataType="model:TransactionDetail">
+            <Border Margin="0,0,0,5" Padding="5" Stroke="#E5E5E5" StrokeShape="RoundRectangle 5" StrokeThickness="0" Background="{Binding ItemBackGroundColor}">
+                <Grid ColumnDefinitions="Auto,Auto,*">
+                    <Label Text="{Binding AssetName}" Grid.Column="0" FontSize="12" FontAttributes="Bold" Margin="0,0,10,0"/>
+                    <Label Text="{Binding CreditItemType}" Grid.Column="1" FontSize="12"  Margin="0,0,10,0"/>
+                    <Label Text="{Binding Units}" Grid.Column="2" FontSize="12" HorizontalOptions="End"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="OddRowTemplate" x:DataType="model:TransactionDetail">
+            <Border Margin="0,0,0,5" Padding="5" Stroke="#E5E5E5" StrokeShape="RoundRectangle 5" StrokeThickness="0" Background="{Binding ItemBackGroundColor}">
+                <Grid ColumnDefinitions="Auto,Auto,*">
+                    <Label Text="{Binding AssetName}" Grid.Column="0" FontSize="12" FontAttributes="Bold" Margin="0,0,10,0"/>
+                    <Label Text="{Binding CreditItemType}" Grid.Column="1" FontSize="12"  Margin="0,0,10,0"/>
+                    <Label Text="{Binding Units}" Grid.Column="2" FontSize="12" HorizontalOptions="End"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <selector:ZebraListTemplateSelector x:Key="ZebraRowSelector"
+                              EvenTemplate="{StaticResource EvenRowTemplate}"
+                              OddTemplate="{StaticResource OddRowTemplate}" />
+    </ContentPage.Resources>
+</ContentPage>

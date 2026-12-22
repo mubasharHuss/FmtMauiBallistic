@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.CustomersListView"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             xmlns:model="clr-namespace:FmtMauiBallistic.Models"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:converters="clr-namespace:FmtMauiBallistic.Converters"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             Shell.TabBarIsVisible="False"
+             Shell.FlyoutBehavior="Disabled"
+             x:DataType="vm:CustomersListViewModel"
+             Title="{Binding PageTitle}">
+    <Grid>
+        <Controls:ActivityIndicatorContentView IsVisible="{Binding IsBusy}"/>
+        <Grid RowDefinitions="50,*">
+
+            <Border Grid.Row="0" Style="{StaticResource FmtSearchbarBorder}" Margin="10,10,10,0">
+                <SearchBar x:Name="searchBar" 
+                           Placeholder="{Binding SearchbarPlaceholder}" 
+                           TextChanged="searchBar_TextChanged" 
+                           Style="{StaticResource FmtDeafultSearchbar}"/>
+            </Border>
+
+            <RefreshView Grid.Row="1" Command="{Binding RefreshGetBillableUsersCommand}" IsRefreshing="{Binding ShouldShowRefreshing}">
+                <CollectionView x:Name="collectionView_CustomerList"
+                                ItemsSource="{Binding BillingUsers}" 
+                                SelectionMode="Single" 
+                                SelectedItem="{Binding SelectedBillingUser, Mode=TwoWay}" 
+                                Margin="10">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="model:FmtBillingUserProfileModel">
+                            <Border StrokeThickness="0" Background="{AppThemeBinding Dark=#1E1E1E, Light=White}" Padding="8" Margin="0,1" StrokeShape="RoundRectangle 12">
+
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup Name="CommonStates">
+                                        <VisualState Name="Normal">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="Transparent" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState Name="Selected">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="Transparent" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+
+                                <Grid ColumnDefinitions="50,*" ColumnSpacing="10">
+                                    <Border Grid.Column="0" Style="{StaticResource ListItemIconBorder}">
+
+                                        <Label Text="{x:StaticResource IconUser}"
+                                               FontFamily="FAS"
+                                               FontSize="14"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center"/>
+                                    </Border>
+                                    <Grid Grid.Column="1" RowDefinitions="Auto,Auto">
+                                        <Label Text="{Binding UserName}" FontSize="16" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding CompanyName}" Grid.Row="1" FontSize="13" Opacity="0.7" TextColor="{AppThemeBinding Dark=LightGray, Light=Gray}"/>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Spacing="10" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Image Source="empty.png" WidthRequest="120" Opacity="0.6"/>
+                            <Label Text="No Users Found" FontSize="18" FontAttributes="Bold" HorizontalTextAlignment="Center"/>
+                            <Label Text="Try refreshing or check your filters" FontSize="13" Opacity="0.7" HorizontalTextAlignment="Center"/>
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+                </CollectionView>
+            </RefreshView>
+        </Grid>
+    </Grid>
+</ContentPage>

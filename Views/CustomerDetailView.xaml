@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.CustomerDetailView"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             x:DataType="vm:CustomerDetailViewModel"
+             Shell.TabBarIsVisible="False"
+             Title="Customer Detail"
+             xmlns:controls="clr-namespace:FmtMauiBallistic.Views.Controls">
+
+
+    <VerticalStackLayout Style="{StaticResource PageMainVerticalStackLayout}">
+
+        <Border Stroke="#DADADA" StrokeShape="RoundRectangle 12" StrokeThickness="1">
+            <Grid ColumnDefinitions="*,*,*">
+                <Button x:Name="btnLoginDetail" IsEnabled="true" Clicked="btnLoginDetail_Clicked"  Text="Lgoin Detail" CornerRadius="0" TextColor="{StaticResource TextDarkModeColor}"/>
+                <Button x:Name="btnBillingProfile" Clicked="btnBillingProfile_Clicked"  Text="Profile" CornerRadius="0" Grid.Column="1" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"
+                        BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"/>
+                <Button x:Name="btnBillingSummary" Clicked="btnBillingSummary_Clicked" Command="{Binding BtnSummaryClickedCommand}" Grid.Column="2" Text="Billing" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}" CornerRadius="0"
+              BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"/>
+            </Grid>
+        </Border>
+
+        <controls:StandardHeaderCard Header="{Binding Header}" />
+
+        <VerticalStackLayout x:Name="frameLoginDetail" Spacing="0">
+
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Prefix" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding SelectedCustomer.Prefix}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+            </Grid>
+
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="First Name" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding SelectedCustomer.FirstName}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+            </Grid>
+
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Last Name" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding SelectedCustomer.LastName}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+            </Grid>
+
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Email Address" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding SelectedCustomer.Email}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+            </Grid>
+
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Login ID" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding SelectedCustomer.LoginID}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+            </Grid>
+
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Account Manager" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding SelectedCustomer.AccountManager}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+            </Grid>
+
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Login Confirmation Email" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding SelectedCustomer.ShouldSendLoginConfirmationEmail}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+            </Grid>
+
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Last Login" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding SelectedCustomer.LastLogin}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+            </Grid>
+
+            <Border Margin="0,16,0,0" Padding="14" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" StrokeThickness="1" StrokeShape="RoundRectangle 14">
+                <HorizontalStackLayout Spacing="12">
+                    <Border WidthRequest="36" HeightRequest="36" BackgroundColor="Transparent" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                        <Label Text="{x:StaticResource IconClock}" FontFamily="FAS"  FontSize="16" HorizontalOptions="Center" VerticalOptions="Center"/>
+                    </Border>
+                    <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                        <Label Text="Last Modified By" FontSize="12" TextColor="#667085"/>
+                        <Label FontSize="14" TextColor="#667085">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{Binding SelectedCustomer.CreatedBy}" FontAttributes="Bold"/>
+                                    <Span Text=" on "/>
+                                    <Span Text="{Binding SelectedCustomer.CreatedOn, StringFormat='{0:dd MMM yyyy, hh:mm}'}" FontAttributes="Bold"/>
+                                    <Span Text=" UTC "/>
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+
+        <Grid x:Name="frameBillingProfile">
+            <ScrollView  HeightRequest="500">
+                <VerticalStackLayout Spacing="0" >
+                    <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                        <Label Text="Account Manager" Style="{StaticResource FmtContentLabel}"/>
+                        <Label Grid.Column="1" Text="{Binding SelectedCustomer.AccountManager}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                    </Grid>
+
+                    <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                        <Label Text="Login ID" Style="{StaticResource FmtContentLabel}"/>
+                        <Label Grid.Column="1" Text="{Binding SelectedCustomer.LoginID}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                    </Grid>
+
+                    <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                        <Label Text="Address Line 1" Style="{StaticResource FmtContentLabel}"/>
+                        <Label Grid.Column="1" Text="{Binding UserProfile.AddressLine1}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                    </Grid>
+
+                    <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                        <Label Text="Address Line 2" Style="{StaticResource FmtContentLabel}"/>
+                        <Label Grid.Column="1" Text="{Binding UserProfile.AddressLine2}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                    </Grid>
+
+                    <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                        <Label Text="City" Style="{StaticResource FmtContentLabel}"/>
+                        <Label Grid.Column="1" Text="{Binding UserProfile.City}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                    </Grid>
+
+                    <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                        <Label Text="State" Style="{StaticResource FmtContentLabel}"/>
+                        <Label Grid.Column="1" Text="{Binding UserProfile.State}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                    </Grid>
+
+                    <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                        <Label Text="Country" Style="{StaticResource FmtContentLabel}"/>
+                        <Label Grid.Column="1" Text="{Binding UserProfile.Country}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                    </Grid>
+
+                    <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                        <Label Text="Customer Websote" Style="{StaticResource FmtContentLabel}"/>
+                        <Label Grid.Column="1" Text="{Binding SelectedCustomer.LastLogin}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                    </Grid>
+                    <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                        <Label Text="Zip" Style="{StaticResource FmtContentLabel}"/>
+                        <Label Grid.Column="1" Text="{Binding SelectedCustomer.LastLogin}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                    </Grid>
+                    <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                        <Label Text="Critical Limit" Style="{StaticResource FmtContentLabel}"/>
+                        <Label Grid.Column="1" Text="{Binding UserProfile.CriticalLimit}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
+                    </Grid>
+
+                    <Border Margin="0,16,0,0" Padding="14" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" StrokeThickness="1" StrokeShape="RoundRectangle 14">
+                        <HorizontalStackLayout Spacing="12">
+                            <Border WidthRequest="36" HeightRequest="36" BackgroundColor="Transparent" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                                <Label Text="{x:StaticResource IconClock}" FontFamily="FAS"  FontSize="16" HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Border>
+                            <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                                <Label Text="Last Modified By" FontSize="12" TextColor="#667085"/>
+                                <Label FontSize="14" TextColor="#667085">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding UserProfile.CreatedBy}" FontAttributes="Bold"/>
+                                            <Span Text=" on "/>
+                                            <Span Text="{Binding UserProfile.CreatedOn, StringFormat='{0:dd MMM yyyy, hh:mm}'}" FontAttributes="Bold"/>
+                                            <Span Text=" UTC "/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+
+        <Grid Grid.Row="1"  BackgroundColor="Transparent" IsVisible="{Binding IsIndicatorBusy}" WidthRequest="200" HeightRequest="200">
+            <ActivityIndicator IsRunning="{Binding IsIndicatorBusy}" Color="Gray" HorizontalOptions="Center" VerticalOptions="Start"/>
+        </Grid>
+    </VerticalStackLayout>
+
+</ContentPage>

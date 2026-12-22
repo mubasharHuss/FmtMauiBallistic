@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.EditAccountDetailsView"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             x:DataType="vm:EditAccountDetailsViewModel"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             Shell.TabBarIsVisible="False"
+             Title="Edit">
+    <VerticalStackLayout Style="{StaticResource PageMainVerticalStackLayout}">
+        <VerticalStackLayout>
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Prefix" Style="{StaticResource FmtContentLabel}"/>
+                <Picker x:Name="prefixList" Grid.Column="1" Margin="0,-10,0,0" SelectedItem="{Binding Prefix, Mode=TwoWay}" 
+         IsVisible="True" Visual="Default" IsEnabled="true">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>Mr</x:String>
+                            <x:String>Captain</x:String>
+                            <x:String>Master</x:String>
+                            <x:String>Ms</x:String>
+                            <x:String>Miss</x:String>
+                            <x:String>Mrs</x:String>
+                            <x:String>Dr</x:String>
+                            <x:String>Prof</x:String>
+                            <x:String>Gov</x:String>
+                            <x:String>Coach</x:String>
+                            <x:String>Ofc</x:String>
+                            <x:String>Sir</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
+            </Grid>
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="First Name *" Style="{StaticResource FmtContentLabel}"/>
+                <VerticalStackLayout Grid.Column="1" >
+                    <Editor x:Name="firstName" Text="{Binding FirstName, Mode=TwoWay}"  Style="{StaticResource FmtContentValue}" Focused="Editor_Focused" Unfocused="Editor_Unfocused" Margin="0,-10,0,0"/>
+                    <Label IsVisible="False" x:Name="fN_requiredLabel" Text="Required" FontSize="12" TextColor="DarkRed" Style="{StaticResource FmtContentValue}" HorizontalOptions="End"/>
+                </VerticalStackLayout>
+            </Grid>
+
+
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Last Name *" Style="{StaticResource FmtContentLabel}"/>
+                <VerticalStackLayout Grid.Column="1" >
+                    <Editor x:Name="lastName" Text="{Binding LastName, Mode=TwoWay}" Style="{StaticResource FmtContentValue}" Focused="Editor_Focused" Unfocused="Editor_Unfocused" Margin="0,-10,0,0"/>
+                    <Label IsVisible="False" x:Name="lN_requiredLabel" Text="Required" FontSize="12" TextColor="DarkRed" Style="{StaticResource FmtContentValue}" HorizontalOptions="End"/>
+                </VerticalStackLayout>
+            </Grid>
+
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Email Address *" Style="{StaticResource FmtContentLabel}"/>
+                <VerticalStackLayout   Grid.Column="1" >
+                    <Editor x:Name="emailAddress" Text="{Binding EmailAddress, Mode=TwoWay}" Grid.Row="4"  Grid.Column="1" Style="{StaticResource FmtContentValue}" Focused="Editor_Focused" Unfocused="Editor_Unfocused" Margin="0,-10,0,0"/>
+                    <Label IsVisible="False" x:Name="em_requiredLabel" Text="Required" FontSize="12" TextColor="DarkRed" Style="{StaticResource FmtContentValue}" HorizontalOptions="End"/>
+                </VerticalStackLayout>
+            </Grid>
+
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Login ID" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding LoginID}" HorizontalTextAlignment="End"/>
+            </Grid>
+
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="User Type" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding UserTypeDetail}" HorizontalTextAlignment="End"/>
+            </Grid>
+
+            <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                <Label Text="Send Login Email" Style="{StaticResource FmtContentLabel}"/>
+                <Switch IsToggled="{Binding ShouldSendLoginEmail, Mode=TwoWay}" Grid.Column="1" Margin="-10,-12,0,-12" HorizontalOptions="End"/>
+            </Grid>
+        </VerticalStackLayout>
+               
+        <Grid ColumnDefinitions="*,12,*">
+            <Button Text="Save" x:Name="btnSave"  Clicked="btnSave_Clicked" Grid.Column="0"/>
+            <Button Text="Cancel" x:Name="btnCancel" Clicked="btnCancel_Clicked" Grid.Column="2" Style="{StaticResource SecondryDecisionButton}"/>
+        </Grid>
+    </VerticalStackLayout>
+</ContentPage>

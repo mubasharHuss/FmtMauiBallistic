@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.PowerAlertSettingView"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"     
+             xmlns:model="clr-namespace:FmtMauiBallistic.Data"
+             Title="Power Alert Setting"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             Shell.TabBarIsVisible="False"
+             x:DataType="vm:PowerAlertSettingViewModel">
+    <VerticalStackLayout Padding="16" Spacing="7">
+        <VerticalStackLayout  IsVisible="{Binding Setting.IsPowerAlertSettingApplicable}" x:Name="frameAssetDetail">
+            <Grid Padding="18, 14">
+                <Label Text="Asset Name" Style="{StaticResource FmtContentLabel}"/>
+                <Label Text="{Binding Setting.AssetName}"  Grid.Column="1" Style="{StaticResource FmtContentValue}" HorizontalOptions="End"/>
+            </Grid>
+            <Grid Padding="18, 14">
+                <Label Text="Power Alerts" Style="{StaticResource FmtContentLabel}" Margin="0,0,0,0"/>
+                <Switch x:Name="toggleEnableAlert" OnColor="DodgerBlue" IsToggled="{Binding Setting.EnablePowerAlerts}" Margin="0,-15,0,0" Toggled="toggleEnableAlert_Toggled"  Grid.Column="1" HorizontalOptions="End"/>
+            </Grid>
+            <Grid Padding="18, 14">
+                <Label x:Name="labelRepeatAlert" Text="Low Power Alerts" Style="{StaticResource FmtContentLabel}"/>
+                <Switch x:Name="toggleRepeatAlert" OnColor="DodgerBlue" IsToggled="{Binding Setting.RepeatPowerFailureAlerts}" Margin="0,-15,0,0" Toggled="toggleRepeatAlert_Toggled"  Grid.Column="1" HorizontalOptions="End"/>
+            </Grid>
+            <Grid Padding="18, 14">
+                <Label x:Name="labelAlertDuration" Text="Low Power Alert Duration" Style="{StaticResource FmtContentLabel}" Margin="0,0,0,0"/>
+                <HorizontalStackLayout x:Name="lowPowerAlertDuraitonHorizontalStackLayout" Grid.Column="1" VerticalOptions="Center"  HorizontalOptions="End">
+
+                    <Grid RowDefinitions="*" ColumnDefinitions="*,*,*">
+                        <Picker x:Name="noOfMonthsList" Grid.Row="0" Grid.Column="1" Margin="15,-15,0,0" SelectedItem="{Binding SelectedHours, Mode=TwoWay}" 
+                            IsVisible="True" Visual="Default" IsEnabled="true" WidthRequest="50">
+                            <Picker.ItemsSource>
+                                <x:Array Type="{x:Type x:String}">
+                                    <x:String>1</x:String>
+                                    <x:String>2</x:String>
+                                    <x:String>3</x:String>
+                                    <x:String>6</x:String>
+                                    <x:String>12</x:String>
+                                    <x:String>24</x:String>
+                                </x:Array>
+                            </Picker.ItemsSource>
+                        </Picker>
+                        <Label Text="Hour(s)" Grid.Row="0" Grid.Column="2"  Style="{StaticResource FmtContentLabel}" Margin="10,0,0,0"/>
+                    </Grid>
+                </HorizontalStackLayout>
+            </Grid>
+            
+            <Button x:Name="btnUpdateSetting" Grid.Row="4" Grid.Column="1" IsEnabled="True" Text="Update" BorderColor="Black" VerticalOptions="Center" HorizontalOptions="End" Margin="-140,20,0,0" 
+                 Clicked="btnUpdateSetting_Clicked"/>           
+
+            <Border Margin="0,16,0,0" Padding="14" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" StrokeThickness="1" StrokeShape="RoundRectangle 14">
+                <HorizontalStackLayout Spacing="12">
+                    <Border WidthRequest="36" HeightRequest="36" BackgroundColor="Transparent" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                        <Label Text="{x:StaticResource IconClock}" FontFamily="FAS"  FontSize="16" HorizontalOptions="Center" VerticalOptions="Center"/>
+                    </Border>
+                    <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                        <Label Text="Last Modified By" FontSize="12" TextColor="#667085"/>
+                        <Label FontSize="14" TextColor="#667085" Text="{Binding Setting.LastUpdatedDetail}"/>
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Border>
+            <VerticalStackLayout/>
+        </VerticalStackLayout>
+        <VerticalStackLayout IsVisible="{Binding ShouldShowNotApplicableMessage}">
+            <Label Margin="10,10,10,0" Text="{Binding Setting.Message}"/>
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentPage>

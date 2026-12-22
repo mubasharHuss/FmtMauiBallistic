@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             xmlns:model="clr-namespace:FmtMauiBallistic.Data"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             x:Class="FmtMauiBallistic.Views.FmtNotificationView"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             Shell.TabBarIsVisible="False"
+             Title="Notification Settings">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Add" Priority="1" Order="Primary" Clicked="addNewFmtNotification_Clicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconPlus}" Size="24" Color="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark= {StaticResource TextDarkModeColor}}"/>
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+    <Grid>
+        <Controls:ActivityIndicatorContentView IsVisible="{Binding IsBusy}"/>
+        <Grid Margin="5,6,5,0">
+            <CollectionView x:Name="notificationsCollectionView" Grid.Row="0" ItemsSource="{Binding NotificationSettingsModel.NotificationSettings}" HorizontalOptions="Center">
+                <CollectionView.EmptyView>
+                    <Grid VerticalOptions="Center" HorizontalOptions="Center" IsVisible="{Binding IsNotificationSettingsListEmpty}">
+                        <Label Text="Empty" FontSize="24"/>
+                    </Grid>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="6"/>
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <SwipeView>
+                            <SwipeView.RightItems>
+                                <SwipeItems Mode="Reveal">
+                                    <SwipeItem CommandParameter="{Binding .}" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FmtNotificationViewModel}}, Path=EditFmtNotificaionCommand}">
+                                        <SwipeItem.IconImageSource>
+                                            <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconPenToSquare}" Size="50" Color="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}" />
+                                        </SwipeItem.IconImageSource>
+                                    </SwipeItem>
+                                    <SwipeItem CommandParameter="{Binding .}" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FmtNotificationViewModel}}, Path=DeleteFmtNotificaionCommand}">
+                                        <SwipeItem.IconImageSource>
+                                            <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconTrash}" Size="50" Color="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}" />
+                                        </SwipeItem.IconImageSource>
+                                    </SwipeItem>
+                                </SwipeItems>
+                            </SwipeView.RightItems>
+                            <Border Padding="8,5" Style="{StaticResource FmtBorder}">
+                                <Grid RowDefinitions="*,*,*,*,*,*">
+                                    <HorizontalStackLayout Grid.Row="0">
+                                        <Label Text="RECIPIENT" FontAttributes="Bold" Margin="0,0,10,0"/>
+                                        <Label Text="{Binding ToUserName}" Margin="0,0,10,0"/>
+                                        <Label Text="−" Margin="0,0,10,0"/>
+                                        <Label Text="{Binding Designation}" FontAttributes="Italic" HorizontalOptions="End"/>
+                                    </HorizontalStackLayout>
+
+                                    <HorizontalStackLayout Grid.Row="1">
+                                        <Label Text="REPORT FORMAT" FontAttributes="Bold" Margin="0,0,10,0"/>
+                                        <Label Text="{Binding ReportFormatDisplayName}"/>
+                                    </HorizontalStackLayout>
+
+                                    <HorizontalStackLayout Grid.Row="2">
+                                        <Label Text="REPORT TYPES" FontAttributes="Bold" Margin="0,0,10,0"/>
+                                        <Label Text="{Binding ReportTypesDisplayNames}"/>
+                                    </HorizontalStackLayout>
+
+                                    <HorizontalStackLayout Grid.Row="3">
+                                        <Label Text="DESTINATION" FontAttributes="Bold" Margin="0,0,10,0"/>
+                                        <Label Text="{Binding EmailAddress}"/>
+                                        <Label Text="{Binding CountryCode}"/>
+                                        <Label Text="{Binding MobileNumber}"/>
+                                    </HorizontalStackLayout>
+
+                                    <HorizontalStackLayout Grid.Row="4">
+                                        <Label Text="STATUS" FontAttributes="Bold" Margin="0,0,10,0"/>
+                                        <Label Text="{Binding EmailSendingStatus}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsActive, Mode=OneWay}" Value="False">
+                                                    <Setter Property="TextColor" Value="{StaticResource ErrorColor}" />
+                                                    <Setter Property="FontAttributes" Value="Bold" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </HorizontalStackLayout>
+
+                                    <HorizontalStackLayout HorizontalOptions="End" Grid.Row="5">
+                                        <Label Text="Status" Margin="0,0,10,0" Style="{StaticResource FmtLink}">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer CommandParameter="{Binding .}" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FmtNotificationViewModel}}, Path=ChangeFmtNotificaionStatusCommand}"/>
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                        <Label Text="Edit" Margin="0,0,10,0" Style="{StaticResource FmtLink}">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer CommandParameter="{Binding .}" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FmtNotificationViewModel}}, Path=EditFmtNotificaionCommand}"/>
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                        <Label Text="Delete"  Style="{StaticResource FmtLink}">
+                                            <Label.GestureRecognizers>
+                                                <TapGestureRecognizer CommandParameter="{Binding .}" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FmtNotificationViewModel}}, Path=DeleteFmtNotificaionCommand}"/>
+                                            </Label.GestureRecognizers>
+                                        </Label>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </Border>
+                        </SwipeView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!--<Frame HeightRequest="50" WidthRequest="50" CornerRadius="30" Padding="0" VerticalOptions="End" HorizontalOptions="Start" Margin="10,0,0,20" HasShadow="True">
+                <Frame.GestureRecognizers>
+                    <TapGestureRecognizer NumberOfTapsRequired="1" Command="{Binding AddNewFmtNotificationTappedCommand}" />
+                </Frame.GestureRecognizers>
+                <Label Text="{x:StaticResource IconPlus}"
+            FontFamily="FAS" VerticalOptions="Center" FontSize="20" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}" FontAttributes="Bold" HorizontalOptions="Center"/>
+            </Frame>-->
+        </Grid>
+    </Grid>
+    <ContentPage.MenuBarItems>
+        <MenuBarItem Text="File">
+            <MenuFlyoutItem Text="Open"/>
+            <MenuFlyoutItem Text="Save"/>
+            <MenuFlyoutItem Text="Exit"/>
+        </MenuBarItem>
+        <MenuBarItem Text="Edit">
+            <MenuFlyoutSubItem Text="Rotate">
+            </MenuFlyoutSubItem>
+            <MenuFlyoutItem Text="Zoom"/>
+            <MenuFlyoutItem Text="Reset"/>
+        </MenuBarItem>
+    </ContentPage.MenuBarItems>
+</ContentPage>

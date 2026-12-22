@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.MapView"
+             xmlns:controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             xmlns:model="clr-namespace:FmtMauiBallistic.Models"
+             xmlns:bottomsheet="http://pluginmauibottomsheet.com"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"     
+             Shell.FlyoutBehavior="Disabled"
+             Shell.TabBarIsVisible="False"
+             Title="Map">
+    <Grid RowDefinitions="Auto,*">
+
+        <controls:ActivityIndicatorContentView 
+            Grid.RowSpan="2" 
+            x:Name="activityIndicator" 
+            IsVisible="{Binding IsBusy}" />
+
+        <Grid Grid.Row="0" ZIndex="2" Padding="10,5">
+            <SearchBar x:Name="assetSearchBar"
+                       Placeholder="Search Fleet"
+                       TextChanged="onChangeTextInSearchBar"
+                       Focused="assetSearchBar_Focused"
+                       IsSpellCheckEnabled="False"
+                       Style="{StaticResource FmtDeafultSearchbar}" />
+        </Grid>
+
+        <Border x:Name="assetSearchResults_Frame" 
+                MinimumHeightRequest="200" 
+                MaximumHeightRequest="300" 
+                Margin="10,10,10,0" 
+                VerticalOptions="Start" 
+                ZIndex="3"
+                Opacity="0.9"
+                Grid.Row="1"
+                Style="{StaticResource FmtBorder}">
+
+            <CollectionView x:Name="assetSearchResults"
+                            SelectionMode="Single"
+                            SelectionChanged="assetSearchResults_SelectedItem"
+                            ItemsLayout="VerticalList"
+                            ItemSizingStrategy="MeasureAllItems">
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+
+                        <Grid Padding="10,5" ColumnDefinitions="*,Auto">
+                            <Label Text="{Binding AssetName}" 
+                                   FontSize="15" 
+                                   VerticalOptions="Center" />
+
+                            <Label Text="{Binding MobileID}"
+                                   Grid.Column="1"
+                                   FontSize="Small"
+                                   Margin="15,0,0,0"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Dark={StaticResource LightGrey}, Light={StaticResource DarkGrey}}" />
+
+                            <BoxView Grid.ColumnSpan="2"
+                                     HeightRequest="0.5"
+                                     VerticalOptions="End"
+                                     BackgroundColor="#DDDDDD"/>
+                        </Grid>
+
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Border>
+
+        <HybridWebView x:Name="hybridWebView"
+                       Grid.Row="1"
+                       ZIndex="1"
+                       BackgroundColor="Transparent" />
+
+        <bottomsheet:BottomSheet x:Name="mapviewBottomSheet" 
+                                 Grid.Row="1"
+                                 Padding="10" 
+                                 CornerRadius="20"
+                                 HasHandle="True"
+                                 IsCancelable="True"
+                                 IsDraggable="True"
+                                 ZIndex="-1"
+                                 IsModal="True"
+                                 ShowHeader="True"
+                                 States="Peek,Medium,Large"
+                                 CurrentState="Medium">
+
+            <bottomsheet:BottomSheet.Content>
+                <bottomsheet:BottomSheetContent>
+                    <VerticalStackLayout Spacing="5">
+                        <Grid x:Name="pollControls" ColumnSpacing="15" HorizontalOptions="Center">
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0"
+                                    HeightRequest="50"
+                                    WidthRequest="50"
+                                    CornerRadius="25"
+                                    BackgroundColor="{StaticResource LightGrey}"
+                                    Clicked="PollPositionView_Tapped">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="FAS" 
+                                                     Glyph="{StaticResource IconMapLocation}" 
+                                                     Color="{StaticResource DarkGrey}" Size="25" />
+                                </Button.ImageSource>
+                            </Button>
+
+                            <Button Grid.Column="1"
+                                    HeightRequest="50"
+                                    WidthRequest="50"
+                                    CornerRadius="25"
+                                    BackgroundColor="{StaticResource LightGrey}"
+                                    Clicked="PollPowerView_Tapped">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="FAS" 
+                                                     Glyph="{StaticResource IconPlugCircleExclamation}" 
+                                                     Color="{StaticResource DarkGrey}" Size="25" />
+                                </Button.ImageSource>
+                            </Button>
+
+                            <Button Grid.Column="2"
+                                    HeightRequest="50"
+                                    WidthRequest="50"
+                                    CornerRadius="25"
+                                    BackgroundColor="{StaticResource LightGrey}"
+                                    Clicked="ResetSsasView_Tapped">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="FAS" 
+                                                     Glyph="{StaticResource IconTriangleExclamation}" 
+                                                     Color="{StaticResource DarkGrey}" Size="25" />
+                                </Button.ImageSource>
+                            </Button>
+
+                            <Button Grid.Column="3"
+                                    HeightRequest="50"
+                                    WidthRequest="50"
+                                    CornerRadius="25"
+                                    BackgroundColor="{StaticResource LightGrey}"
+                                    Clicked="GotoHomeView_Tapped">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="FAS" 
+                                                     Glyph="{StaticResource IconHouse}" 
+                                                     Color="{StaticResource DarkGrey}" Size="25" />
+                                </Button.ImageSource>
+                            </Button>
+                        </Grid>
+
+                        <Grid RowDefinitions="Auto,*" MinimumHeightRequest="200" MaximumHeightRequest="700">
+
+                            <Grid Grid.Row="0" ColumnDefinitions="2*,1*,1*,2.5*" BackgroundColor="#EAEAEA" Padding="5">
+                                <Label Text="Asset Name" FontAttributes="Bold" Grid.Column="0"/>
+                                <Label Text="Network" FontAttributes="Bold" Grid.Column="1" HorizontalTextAlignment="Center"/>
+                                <Label Text="Status" FontAttributes="Bold" Grid.Column="2" HorizontalTextAlignment="Center"/>
+                                <Label Text="Received On" FontAttributes="Bold" Grid.Column="3" HorizontalTextAlignment="End"/>
+                            </Grid>
+
+                            <CollectionView x:Name="locationHistoryList_BottomSheet"
+                                            Grid.Row="1"
+                                            SelectionMode="Single"
+                                            ItemsUpdatingScrollMode="KeepScrollOffset">
+
+                                <CollectionView.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="2*,1*,1*,2.5*">
+                                            <VisualStateManager.VisualStateGroups>
+                                                <VisualStateGroup Name="CommonStates">
+                                                    <VisualState Name="Normal">
+                                                        <VisualState.Setters>
+                                                            <Setter Property="BackgroundColor" Value="Transparent"/>
+                                                        </VisualState.Setters>
+                                                    </VisualState>
+                                                    <VisualState Name="Selected">
+                                                        <VisualState.Setters>
+                                                            <Setter Property="BackgroundColor" Value="#D6EFFF"/>
+                                                        </VisualState.Setters>
+                                                    </VisualState>
+                                                </VisualStateGroup>
+                                            </VisualStateManager.VisualStateGroups>
+
+                                            <Label Text="{Binding AssetName}" Grid.Column="0"/>
+                                            <Label Text="{Binding NetworkTypeDisplayName}" Grid.Column="1" HorizontalTextAlignment="Center"/>
+                                            <Label Text="{Binding PositionMessageTypeName}" Grid.Column="2" HorizontalTextAlignment="Center"/>
+                                            <Label Text="{Binding ReceiveUTCString, StringFormat='{dd-MMM-yyyy HH:mm}'}" Grid.Column="3" HorizontalTextAlignment="End"/>
+                                            <BoxView Grid.ColumnSpan="4" HeightRequest="0.5" VerticalOptions="End" BackgroundColor="#CCCCCC"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </CollectionView.ItemTemplate>
+                            </CollectionView>
+                        </Grid>
+                    </VerticalStackLayout>
+                </bottomsheet:BottomSheetContent>
+
+            </bottomsheet:BottomSheet.Content>
+            <bottomsheet:BottomSheet.BottomSheetStyle>
+                <bottomsheet:BottomSheetStyle>
+                    <bottomsheet:BottomSheetStyle.HeaderStyle>
+                        <bottomsheet:BottomSheetHeaderStyle TitleTextColor="Blue" TitleTextFontSize="18" TitleTextFontAttributes="Bold"/>
+                    </bottomsheet:BottomSheetStyle.HeaderStyle>
+                </bottomsheet:BottomSheetStyle>
+            </bottomsheet:BottomSheet.BottomSheetStyle>
+        </bottomsheet:BottomSheet>
+
+    </Grid>
+</ContentPage>

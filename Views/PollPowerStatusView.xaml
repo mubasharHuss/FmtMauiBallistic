@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.PollPowerStatusView"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             Shell.TabBarIsVisible="False"
+             Title="Poll Power Status">
+    <Grid RowDefinitions="40,*,50">
+        <Label Grid.Row="0" x:Name="lableAssetName" VerticalOptions="Center" HorizontalOptions="Center" Style="{StaticResource FmtContentHeading}" Margin="0,12,0,0"
+               TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+        <Grid Grid.Row="1" VerticalOptions="Center" HorizontalOptions="Center">
+            <Label Text="{x:StaticResource IconPlugCircleExclamation}"
+               FontFamily="FAS" FontSize="25" VerticalOptions="Center" FontAttributes="Bold" HorizontalOptions="Center" ZIndex="2"/>
+            <Border x:Name="progressBar" Stroke="{StaticResource DarkGrey}" IsVisible="False" StrokeThickness="5" StrokeDashArray="35,20" StrokeLineCap="Round" BackgroundColor="Transparent" 
+                HeightRequest="140" WidthRequest="140">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="75"/>
+                </Border.StrokeShape>
+            </Border>
+            <Ellipse x:Name="EG_1" HeightRequest="100" ZIndex="1" WidthRequest="100" Fill="{StaticResource DarkGrey}" HorizontalOptions="Center" VerticalOptions="Center" />
+            <Ellipse x:Name="EG_2" HeightRequest="125" WidthRequest="125" Fill="{StaticResource LightGrey}" HorizontalOptions="Center" VerticalOptions="Center" >
+                <Ellipse.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="onClickPollCurrentPowerStatus" NumberOfTapsRequired="1"/>
+                </Ellipse.GestureRecognizers>
+            </Ellipse>
+            <StackLayout Margin="50,200,50,0" VerticalOptions="End">
+                <Label x:Name="pollPositionStatusLable"/>
+            </StackLayout>
+        </Grid>
+        <Controls:TabBar Grid.Row="2" VerticalOptions="End"/>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.NauticalChartsAssetServiceView"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"     
+             xmlns:model="clr-namespace:FmtMauiBallistic.Data"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             Shell.TabBarIsVisible="False"
+             Title="Manage Asset Service"
+             x:DataType="vm:NauticalChartsAssetServiceViewModel">
+
+    <VerticalStackLayout Margin="20,20,0,0">
+        <Grid x:Name="activeAssetDetail" IsVisible="{Binding IsAssetActive}" RowDefinitions="*,*,*,*,*" ColumnDefinitions="0.75*,*">
+            <Label Text="Asset Name" Grid.Row="0" Grid.Column="0" Style="{StaticResource FmtContentLabel}" Margin="0,0,0,0"/>
+            <Label Text="{Binding ServiceDetail.AssetName}" Grid.Row="0"  Grid.Column="1" Style="{StaticResource FmtContentValue}" Margin="0,0,0,0"/>
+
+            <Label Text="Status" Grid.Row="1" Grid.Column="0" Style="{StaticResource FmtContentLabel}" Margin="0,10,0,0"/>
+            <Label Text="{Binding ServiceStatus}" TextColor="{Binding StatusLabelColor}" FontAttributes="Bold" Grid.Row="1"  Grid.Column="1" Style="{StaticResource FmtContentValue}" Margin="0,10,0,0"/>
+
+            <Label Text="{Binding StatusChangedOnLabel}" Grid.Row="2" Grid.Column="0" Style="{StaticResource FmtContentLabel}" Margin="0,10,0,0"/>
+            <Label Text="{Binding ServiceStatusChangeOnStr}" Grid.Row="2"  Grid.Column="1" Style="{StaticResource FmtContentValue}" Margin="0,10,0,0"/>
+
+            <Label Text="Expiry Date" Grid.Row="3" Grid.Column="0" Style="{StaticResource FmtContentLabel}" Margin="0,10,0,0"/>
+            <Label Text="{Binding ServiceExpiresOnDatetimeStr}" Grid.Row="3"  Grid.Column="1" Style="{StaticResource FmtContentValue}" Margin="0,10,0,0"/>
+
+            <Button Grid.Row="4" Grid.Column="1" IsVisible="True" IsEnabled="True" Text="{Binding BtnEnableOrDisableText}" BorderColor="Black" VerticalOptions="Center" HorizontalOptions="Center" Margin="-140,20,0,0" 
+                    Command="{Binding EnableOrDisableServiceClickedCommand}"/>
+        </Grid>
+        <VerticalStackLayout x:Name="deactiveAssetDetail" IsVisible="{Binding IsAssetNotActiveOrError}">
+            <Label Text="{Binding UnsuccessfulMessage}"/>
+            <HorizontalStackLayout Margin="0,10,15,0" HorizontalOptions="End">
+                    <Button Command="{Binding GotoAssetDetailCommand}" HeightRequest="40" WidthRequest="130" Text="Asset Detail" HorizontalOptions="End"/>
+                    <Button Command="{Binding CancelDecisionCommand}" BackgroundColor="DarkGray" HeightRequest="40" WidthRequest="95" HorizontalOptions="End" Text="Cancel" Margin="5,0,0,0"/>
+                </HorizontalStackLayout>                    
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+    
+</ContentPage>

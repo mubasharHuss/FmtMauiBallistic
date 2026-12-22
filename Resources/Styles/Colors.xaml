@@ -1,0 +1,139 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary 
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
+
+    <Color x:Key="Primary">Black</Color>
+    <Color x:Key="PrimaryDark">#494949</Color>
+    <Color x:Key="PrimaryDarkText">#303030</Color>
+
+    <Color x:Key="Secondary">#DFD8F7</Color>
+    <Color x:Key="SecondaryDark">#242424</Color>
+    <Color x:Key="SecondaryDarkText">#9880e5</Color>
+
+    <Color x:Key="Tertiary">#2B0B98</Color>
+
+    <!-- Shell Color Scheme -->
+    <Color x:Key="ShellBackgroundDarkModeColor">#1a1b1b</Color>
+    <Color x:Key="ShellBackgroundLightModeColor">#F8F9F9</Color>
+
+    <Color x:Key="ShellIconDarkModeColor">#F8F9F9</Color>
+    <Color x:Key="ShellIconLightModeColor">#303030</Color>
+
+    <Color x:Key="NavbackgroundDarkModeColor">#1a1b1b</Color>
+    <Color x:Key="NavbackgroundLightModeColor">#f5f5f5</Color>
+
+    <Color x:Key="NavTitleDarkModeColor">#F8F9F9</Color>
+    <Color x:Key="NavTitleLightModeColor">#494949</Color>
+
+    <!-- Window BackGround Color -->
+    <Color x:Key="WindowBackGroundLightModeColor">#f5f5f5</Color>
+    <Color x:Key="WindowBackGroundDarkModeColor">#1a1b1b</Color>
+
+
+    <!-- Text Heading Color -->
+    <Color x:Key="TextHeadingDarkModeColor">#f5f5f5</Color>
+    <Color x:Key="TextHeadingLightModeColor">#303030</Color>
+    <Color x:Key="WarningLabelColor">IndianRed</Color>
+
+    <!-- Text Color -->
+    <Color x:Key="TextDarkModeColor">#F4F6F7</Color>
+    <Color x:Key="TextLightModeColor">#303030</Color>
+    <Color x:Key="BadHighlightTextColor">IndianRed</Color>
+    <Color x:Key="GoodHighlightTextColor">#228B22</Color>
+    <Color x:Key="WarningHighlightWarningTextColor">#ff5700</Color>
+    <Color x:Key="NoteTextColor">#667085</Color>
+
+    <!-- Icon Color -->
+    <Color x:Key="IconDarkModeColor">#F8F9F9</Color>
+    <Color x:Key="IconLightModeColor">Black</Color>
+
+    <!-- Icon Color -->
+    <Color x:Key="ContentIconDarkModeColor">#F8F9F9</Color>
+    <Color x:Key="ContentIconLightModeColor">#7f8b97</Color>
+
+    <!-- Icon Color -->
+    <Color x:Key="TextFieldDarkModeColor">#F8F9F9</Color>
+    <Color x:Key="TextFieldLightModeColor">#F8F9F9</Color>
+
+    <!-- Button Color -->
+    <Color x:Key="ButtonLightModeColor">#1E88E5</Color>
+    <Color x:Key="ButtonDarkModeColor">#667085</Color>
+    <Color x:Key="RemoveOrDeleteBtnColor">IndianRed</Color>
+
+    <!---CollectionView List Item Color-->
+    <Color x:Key="CollectionViewItemColorDarkMode">#313540</Color>
+    <Color x:Key="CollectionViewItemColorLightMode">#F8F9F9</Color>
+    
+    
+    <!-- Zebra List Color -->
+    <Color x:Key="ListEvenItemColorDarkMode">#313540</Color>
+    <Color x:Key="ListOddItemColorDarkMode">#313540</Color>
+
+    <Color x:Key="ListEvenItemColorLightMode">#F8F9F9</Color>
+    <Color x:Key="ListOddItemColorLightMode">#F8F9F9</Color>
+    
+    <!---Service not added warning color-->
+    <Color x:Key="WarningCardBackgroundColor">#FFF9EF</Color>
+    <Color x:Key="WarningCardTextColor">#ff5700</Color>
+
+    <!-- Card Color -->
+    <Color x:Key="CardLightModeColor">#ff5700</Color>
+    <Color x:Key="CardDarkModeColor">#667085</Color>
+    
+    
+    <!-- Border -->
+    <Color x:Key="BorderLightModeColor">#F8F9F9</Color>
+    <Color x:Key="BorderDarkModeColor">#313540</Color>
+
+    <Color x:Key="ListIconBorderLightModeColor">#E3F2FD</Color>
+    <Color x:Key="ListIconBorderDarkModeColor">#2C3E50</Color>
+
+    <Color x:Key="White">White</Color>
+    <Color x:Key="Red">#d10101</Color>
+    <Color x:Key="WarningRed">#800000</Color>
+    <Color x:Key="Yellow">#f7c310</Color>
+    <Color x:Key="Black">Black</Color>
+    <Color x:Key="Magenta">#D600AA</Color>
+    <Color x:Key="MidnightBlue">#190649</Color>
+    <Color x:Key="OffBlack">#494949</Color>
+
+    <Color x:Key="Gray100">#E1E1E1</Color>
+    <Color x:Key="Gray200">#C8C8C8</Color>
+    <Color x:Key="Gray300">#ACACAC</Color>
+    <Color x:Key="Gray400">#919191</Color>
+    <Color x:Key="Gray500">#6E6E6E</Color>
+    <Color x:Key="Gray600">#404040</Color>
+    <Color x:Key="Gray900">#212121</Color>
+    <Color x:Key="Gray950">#141414</Color>
+
+    <!--FMT Custom Colors-->
+    <Color x:Key="DarkGrey">#666c73</Color>
+    <Color x:Key="LightGrey">#cacaca</Color>
+    <Color x:Key="skyBlue">#71cdfc</Color>
+    <Color x:Key="LightBlue">#37a5dd</Color>
+    <Color x:Key="Purple">#3a005d</Color>
+    <Color x:Key="LightPurple">#8452a1</Color>
+    <Color x:Key="Orange">#ff5700</Color>
+    <Color x:Key="FmtFooter">#353535</Color>
+    <Color x:Key="ErrorColor">#ff5252</Color>
+    <Color x:Key="BlackColor">#000000</Color>
+
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
+    <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
+    <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
+    <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}"/>
+    <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}"/>
+
+    <SolidColorBrush x:Key="Gray100Brush" Color="{StaticResource Gray100}"/>
+    <SolidColorBrush x:Key="Gray200Brush" Color="{StaticResource Gray200}"/>
+    <SolidColorBrush x:Key="Gray300Brush" Color="{StaticResource Gray300}"/>
+    <SolidColorBrush x:Key="Gray400Brush" Color="{StaticResource Gray400}"/>
+    <SolidColorBrush x:Key="Gray500Brush" Color="{StaticResource Gray500}"/>
+    <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
+    <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
+    <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+</ResourceDictionary>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.ChangeFmtNotificationStatusView"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             Shell.TabBarIsVisible="False"
+             x:DataType="vm:ChangeFmtNotificationStatusViewModel"
+             Title="Update Notification Status">
+    <Grid>
+        <Controls:ActivityIndicatorContentView IsVisible="{Binding IsBusy}"/>
+
+        <VerticalStackLayout Margin="10">
+            <Label Text="Change Notification Status" Style="{StaticResource FmtContentLabel}" Padding="0"/>
+            <Picker Title="Select Notification Status" SelectedItem="{Binding ActiveNotificationStatus}">
+                <Picker.Items>
+                    <x:String>Active</x:String>
+                    <x:String>Freeze</x:String>
+                </Picker.Items>
+            </Picker>
+            
+            <Label Text="Comment" Style="{StaticResource FmtContentLabel}" Padding="0"/>
+            <Editor Text="{Binding ChangeNotificationStatusComment}"/>
+          
+            <Button Text="Submit" Command="{Binding ChangeNotificationButtonPresedCommand}" WidthRequest="120" HeightRequest="40" HorizontalOptions="Start"/>
+        </VerticalStackLayout>
+
+    </Grid>
+</ContentPage>

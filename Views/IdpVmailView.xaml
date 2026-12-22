@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.IdpVmailView"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             Shell.TabBarIsVisible="False"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             x:DataType="vm:IdpVmailViewModel"
+             Title="IDP V-Mail"
+             xmlns:model="clr-namespace:FmtMauiBallistic.Models"
+             HideSoftInputOnTapped="True">
+
+    <ScrollView>
+        <VerticalStackLayout Style="{StaticResource PageMainVerticalStackLayout}" Spacing="0">
+            
+            <Label Style="{StaticResource FmtContentHeading}" Text="Settings" FontSize="16"/>
+            
+            <Border Margin="0,16,0,0" Padding="14" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" StrokeThickness="1" StrokeShape="RoundRectangle 14">
+                <VerticalStackLayout>
+                    <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                        <Label Text="IDP V-Mail Address*" Style="{StaticResource FmtContentLabel}"/>
+
+                        <VerticalStackLayout Grid.Column="1" Margin="0,-15,0,0" >
+                            <Editor x:Name="txtAddress" Text="{Binding setting.IdpVmailAddress}"/>
+                            <Label Text="@idpvmail.com" HorizontalOptions="End" Style="{StaticResource FmtContentCaption}"/>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                        <Label Text="IDP Char Max Limit*" Style="{StaticResource FmtContentLabel}"/>
+                        <Editor Keyboard="Numeric" x:Name="txtCharLimit" Grid.Column="1" Text="{Binding setting.OfficeIdpVmailCharacterLimit}" Margin="0,-15,0,0"/>
+                    </Grid>
+
+                    <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                        <Label Text="IDP V-Mail Service" Style="{StaticResource FmtContentLabel}"/>
+                        <Switch x:Name="toggleIsIdpVmailServiceEnabled" OnColor="DodgerBlue" IsToggled="{Binding setting.IsIdpVmailSeriveEnable}" Margin="0,-15,0,0"  Grid.Column="1" HorizontalOptions="End"/>
+                    </Grid>
+
+                    <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                        <Label Text="IDP Shore to Vessel" Style="{StaticResource FmtContentLabel}"/>
+                        <Switch x:Name="toggleIsIdpShoreToVesselEnabled" OnColor="DodgerBlue" IsToggled="{Binding setting.IsOfficeToVesselIidpVmailEnable}" Margin="0,-15,0,0"  Grid.Column="1" HorizontalOptions="End"/>
+                    </Grid>
+
+                    <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                        <Label Text="Shore to Vessel Limit" Style="{StaticResource FmtContentLabel}"/>
+                        <Editor Keyboard="Numeric" x:Name="txtMessageLimit" Text="{Binding setting.IdpShoreToVesselMessageLimit}" Grid.Column="1" Margin="0,-15,0,0"/>
+                    </Grid>
+
+                    <Border Margin="0,16,0,0" Padding="14" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" StrokeThickness="1" StrokeShape="RoundRectangle 14">
+                        <HorizontalStackLayout Spacing="12">
+                            <Border WidthRequest="36" HeightRequest="36" BackgroundColor="Transparent" StrokeThickness="1" StrokeShape="RoundRectangle 18">
+                                <Label Text="{x:StaticResource IconClock}" FontFamily="FAS"  FontSize="16" HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Border>
+                            <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                                <Label Text="Last Modified By" FontSize="12" TextColor="#667085"/>
+                                <Label FontSize="14" TextColor="#667085" Text="{Binding setting.ModifiedBy}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding setting.ModifiedBy}" FontAttributes="Bold"/>
+                                            <Span Text=" on "/>
+                                            <Span Text="{Binding setting.ModifiedOn, StringFormat='{0:dd MMM yyyy, hh:mm}'}" FontAttributes="Bold"/>
+                                            <Span Text=" UTC "/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
+                    </Border>
+
+                    <Button x:Name="btnSave" Clicked="btnSave_Clicked" Text="Save" Margin="0,10,0,0"/>
+
+                </VerticalStackLayout>
+            </Border>   
+            
+            
+            
+
+            <Label Style="{StaticResource FmtContentHeading}" Text="V-Mail Auto Cc Addresses" Margin="0,10,0,0" FontSize="16"/>
+
+            <Border Margin="0,16,0,0" Padding="10" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" StrokeThickness="1" StrokeShape="RoundRectangle 14">
+                <VerticalStackLayout Spacing="12">
+                    <Label x:Name="noAddressLabel" IsVisible="{Binding isAutoCcAdressesNullOrEmpty}" Text="No auto CC email address found this V-Mail address." Style="{StaticResource FmtContentCaption}"/>
+
+                    <VerticalStackLayout IsVisible="{Binding isAutoCcAdressesPopulated}" Spacing="0">
+                        <Grid Padding="0,0,5,0" ColumnDefinitions="2*,1*,1*,15" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}">
+                            <Label Text="Address" FontAttributes="Bold" VerticalOptions="Center"/>
+                            <Label Grid.Column="1" Text="Created By" FontAttributes="Bold" VerticalOptions="Center"/>
+                            <Label Grid.Column="2" Text="Created On" FontAttributes="Bold" HorizontalOptions="Start" VerticalOptions="Center"/>
+                            <Label Grid.Column="3" Text="" />
+                        </Grid>
+                        <CollectionView x:Name="autoCcAddressList" ItemsSource="{Binding CcList}" SelectionMode="None">
+
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="model:VmailAutoCcAddressesModel">
+                                    <Border StrokeThickness="0" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}">
+                                        <Grid Padding="0,0,5,0" ColumnDefinitions="2*,1*,1*,15" MinimumHeightRequest="55">
+                                            <Label Text="{Binding AutoCCEmailAddress}" VerticalOptions="Center" LineBreakMode="WordWrap"/>
+                                            <Label Grid.Column="1" Text="{Binding CreatedBy}" FontSize="13" LineBreakMode="TailTruncation" VerticalOptions="Center"/>
+                                            <Label Grid.Column="2" Text="{Binding CreatedOn, StringFormat='{0:dd MMM yyyy}'}" FontSize="13" VerticalOptions="Center" HorizontalOptions="Start"/>
+                                            <Label Grid.Column="3" x:Name="deleteAutoCcAddress" Text="{x:StaticResource IconTrashCan}" FontFamily="FAS" FontSize="15" TextColor="{StaticResource WarningRed}" VerticalOptions="Center" HorizontalOptions="Start" Margin="0,0,0,0">
+                                                <Label.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="deleteAutoCcAddress_Tapped" CommandParameter="{Binding .}"/>
+                                                </Label.GestureRecognizers>
+                                            </Label>
+                                        </Grid>
+                                    </Border>
+
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                    </VerticalStackLayout>
+
+                    <Editor x:Name="editorNewAutoCcAddress" TextChanged="editorNewAutoCcAddress_TextChanged" Placeholder="Enter New Address for Auto Cc" PlaceholderColor="Gray"/>
+                    <Button x:Name="btnAddAddress" IsEnabled="False" Clicked="btnAddAddress_Clicked" Text="Add New Auto Cc Address" Style="{StaticResource SecondryDecisionButton}"/>
+
+                </VerticalStackLayout>
+            </Border>
+
+            
+        </VerticalStackLayout>
+    </ScrollView>
+    
+</ContentPage>

@@ -1,0 +1,78 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.NauticalChartView"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"     
+             xmlns:model="clr-namespace:FmtMauiBallistic.Models"
+             x:DataType="vm:NauticalChartsViewModel"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             Shell.TabBarIsVisible="False"
+             Title="Nautical Charts Service"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
+
+    <Grid ColumnDefinitions="*">
+        <Controls:ActivityIndicatorContentView IsVisible="{Binding IsBusy}" Grid.Column="0"/>
+        <VerticalStackLayout Style="{StaticResource PageMainVerticalStackLayout}" Grid.Column="0">            
+
+            <Border Stroke="#DADADA" StrokeShape="RoundRectangle 12" StrokeThickness="1">
+                <Grid ColumnDefinitions="*,*,*">
+                    <Button x:Name="btn_EnableService" IsEnabled="true" Clicked="Btn_EnabledServiceClicked"  Text="{Binding EnabledServiceCount}" CornerRadius="0" TextColor="{StaticResource TextDarkModeColor}"/>
+                    <Button x:Name="btn_ExpiredService" Clicked="Btn_ExpiredServiceClicked"  Text="{Binding ExpiredServiceCount}" CornerRadius="0" Grid.Column="1" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"
+            BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"/>
+                    <Button x:Name="btn_DisabledService" Clicked="Btn_DisabledServiceClicked" Command="{Binding BtnSummaryClickedCommand}" Grid.Column="2" Text="{Binding DisabledServiceCount}" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}" CornerRadius="0"
+                    BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource FmtSearchbarBorder}">
+                <SearchBar x:Name="searchBar" Placeholder="Search Assets" TextChanged="searchBar_TextChanged" Style="{StaticResource FmtDeafultSearchbar}"/>
+            </Border>
+
+            <RefreshView HeightRequest="580" IsVisible="true" Command="{Binding RefreshGetAssetsCommand}" IsRefreshing="{Binding ShouldShowRefreshing}">
+                <CollectionView x:Name="collectionView_NauticalChartsAssets" ItemsSource="{Binding AssetsFound}" SelectionMode="Single" SelectedItem="{Binding SelectedAsset, Mode=TwoWay}" Margin="10">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="model:AssetModel">
+                            <Border StrokeThickness="0" BackgroundColor="{AppThemeBinding Light={StaticResource CollectionViewItemColorLightMode}, Dark={StaticResource CollectionViewItemColorDarkMode}}" Padding="8" Margin="0,1" StrokeShape="RoundRectangle 12">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup Name="CommonStates">
+                                        <VisualState Name="Normal">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="Transparent" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState Name="Selected">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="Transparent" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                                <Grid ColumnDefinitions="50,*" ColumnSpacing="10">
+                                    <Border Grid.Column="0" WidthRequest="28" HeightRequest="28" StrokeShape="RoundRectangle 14" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+                                        HorizontalOptions="Center" VerticalOptions="Center">
+                                        <Label Text="{x:StaticResource IconShip}" FontFamily="FAS" FontSize="14" HorizontalOptions="Center" VerticalOptions="Center"/>
+                                    </Border>
+                                    <Grid Grid.Column="1" RowDefinitions="Auto,Auto">
+                                        <Label Text="{Binding AssetName}" FontSize="16" FontAttributes="Bold" LineBreakMode="TailTruncation"/>
+                                        <Label Text="{Binding MobileID}" Grid.Row="1" FontSize="13" Opacity="0.7" TextColor="{AppThemeBinding Dark=LightGray, Light=Gray}"/>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Spacing="10" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Image Source="empty.png" WidthRequest="120" Opacity="0.6"/>
+                            <Label x:Name="emptyListText" Text="No asset found!" FontSize="18" FontAttributes="Bold" HorizontalTextAlignment="Center"/>
+                            <Label Text="{Binding EmptyFilteredAssetListDescription}" FontSize="13" Opacity="0.7" HorizontalTextAlignment="Center"/>
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+                </CollectionView>
+            </RefreshView>
+            
+            <Button x:Name="addServiceBtn" Text="Add Nautical Charts Service" IsVisible="{Binding IsNotCustomer}"  Command="{Binding ManageServiceClickedCommand}"/>
+            
+        </VerticalStackLayout>
+    </Grid>    
+</ContentPage>

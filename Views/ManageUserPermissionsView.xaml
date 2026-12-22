@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.ManageUserPermissionsView"
+              xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+              xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+              Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+              Shell.TabBarIsVisible="False"
+             x:DataType="vm:ManageUserPermissionsViewModel"
+             Title="Manage User Permissions">
+    <VerticalStackLayout Padding="16" Spacing="7">
+
+        <Grid Padding="18,14">
+            <Label Text="First Name" Style="{StaticResource FmtContentLabel}" Margin="0,0,0,0"/>
+            <Label Text="{Binding Setting.FirstName}"   Grid.Column="1" Style="{StaticResource FmtContentValue}" Margin="0,0,0,0" HorizontalOptions="End"/>
+        </Grid>
+        <Grid Padding="18,14">
+            <Label Text="Login ID" Style="{StaticResource FmtContentLabel}"/>
+            <Label Text="{Binding Setting.UserName}" Grid.Column="1" Style="{StaticResource FmtContentValue}" HorizontalOptions="End"/>
+        </Grid>
+        <Grid Padding="18,14">
+            <Label Text="Account Type"  Style="{StaticResource FmtContentLabel}"/>
+            <Label Text="{Binding Setting.RoleDisplayName}" Grid.Column="1" Style="{StaticResource FmtContentValue}" HorizontalOptions="End"/>
+        </Grid>
+        <Grid Padding="18,14">
+            <Label Text="Email Address" Style="{StaticResource FmtContentLabel}"/>
+            <Label Text="{Binding Setting.Email}" Grid.Column="1" Style="{StaticResource FmtContentValue}"  Margin="0, 0,0,0" HorizontalOptions="End"/>
+        </Grid>
+
+        <VerticalStackLayout Grid.Row="5" Grid.ColumnSpan="4" Padding="18, 14">
+            <Grid RowDefinitions="*,*,*,*,*,*,*,*" ColumnDefinitions="0.5*,*" RowSpacing="10">
+                <Label Text="Set APR Interval" Grid.Row="0" Grid.Column="0"/>
+                <CheckBox Grid.Row="0" Grid.Column="1" IsChecked="{Binding Setting.CanSetAPRIntervals, Mode=TwoWay}" HorizontalOptions="End" />
+
+                <Label Text="Poll Current Position" Grid.Row="1" Grid.Column="0"/>
+                <CheckBox Grid.Row="1" Grid.Column="1" IsChecked="{Binding Setting.CanPollCurrentPosition, Mode=TwoWay}" HorizontalOptions="End" />
+
+                <Label Text="Poll Power Status" Grid.Row="2" Grid.Column="0"/>
+                <CheckBox Grid.Row="2" Grid.Column="1" IsChecked="{Binding Setting.CanPollPowerStatus, Mode=TwoWay}" HorizontalOptions="End" />
+
+                <Label Text="Manage Power Alert Setting" Grid.Row="3" Grid.Column="0"/>
+                <CheckBox Grid.Row="3" Grid.Column="1" IsChecked="{Binding Setting.CanManagePowerSettings, Mode=TwoWay}" HorizontalOptions="End" />
+
+                <Label Text="Manage SSAS" Grid.Row="4" Grid.Column="0"/>
+                <CheckBox Grid.Row="4" Grid.Column="1" IsChecked="{Binding Setting.CanManageSSAS, Mode=TwoWay}"  HorizontalOptions="End"/>
+
+                <Label Text="Manage Notifications" Grid.Row="5" Grid.Column="0"/>
+                <CheckBox Grid.Row="5" Grid.Column="1" IsChecked="{Binding Setting.CanManageNotificationSettingOfAsset, Mode=TwoWay}" HorizontalOptions="End" />
+
+                <Label Text="Manage V-Mail Setting" Grid.Row="6" Grid.Column="0"/>
+                <CheckBox Grid.Row="6" Grid.Column="1" IsChecked="{Binding Setting.CanManageVmailSettings, Mode=TwoWay}" HorizontalOptions="End" />
+
+                <Label Text="Manage Internal Users" Grid.Row="7" Grid.Column="0"/>
+                <CheckBox Grid.Row="7" Grid.Column="1" IsChecked="{Binding Setting.CanManageInternalUsers, Mode=TwoWay}" HorizontalOptions="End" />
+            </Grid>
+        </VerticalStackLayout>
+
+        <Grid ColumnDefinitions="*,12,*" Margin="0,30,0,0">
+            <Button Text="Save" x:Name="btnSave"  Clicked="btnSave_Clicked" Grid.Column="0"/>
+            <Button Text="Cancel" x:Name="btnCancel" Clicked="btnCancel_Clicked" Grid.Column="2" Style="{StaticResource SecondryDecisionButton}"/>
+        </Grid>
+    </VerticalStackLayout>
+</ContentPage>

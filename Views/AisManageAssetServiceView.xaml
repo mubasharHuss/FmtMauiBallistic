@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.AisManageAssetServiceView"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel" 
+             x:DataType="vm:AisManageAssetServiceViewModel"
+             xmlns:model="clr-namespace:FmtMauiBallistic.Models"
+             xmlns:data ="clr-namespace:FmtMauiBallistic.Data"
+             
+             
+             Title="Manage Ais Service"
+             Shell.FlyoutBehavior="Disabled"
+             Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="auto, *">
+        <Controls:ActivityIndicatorContentView Grid.RowSpan="3" x:Name="activityIndicator" />
+        <VerticalStackLayout Grid.Row="1" Margin="20">
+            <Label x:Name="statusLabel" Grid.Row="0" Text="{Binding StatusLabel}"/>
+            <HorizontalStackLayout Grid.Row="1">
+                <Grid RowDefinitions="*,*" ColumnDefinitions="*,*,*" ZIndex="1">
+                    <Label x:Name="durationLabel" Text="{Binding DurationLabel}" Grid.Row="0" Grid.Column="0" Margin="20,25,20,0"  Style="{StaticResource FmtContentLabel}"/>
+                    <Picker x:Name="noOfMonthsList" Grid.Row="0" Grid.Column="1" Margin="25,10,0,0" SelectedItem="{Binding SelectedNoOfMonths, Mode=TwoWay}" 
+                            IsVisible="True" Visual="Default" IsEnabled="true" SelectedIndexChanged="noOfMonthsList_SelectedIndexChanged">
+                        <Picker.ItemsSource>
+                            <x:Array Type="{x:Type x:String}">
+                                <x:String>3</x:String>
+                                <x:String>4</x:String>
+                                <x:String>5</x:String>
+                                <x:String>6</x:String>
+                                <x:String>7</x:String>
+                                <x:String>8</x:String>
+                                <x:String>9</x:String>
+                                <x:String>10</x:String>
+                                <x:String>11</x:String>
+                                <x:String>12</x:String>
+                            </x:Array>
+                        </Picker.ItemsSource>
+                    </Picker>
+                    <Label Text="Months" Grid.Row="0" Grid.Column="2"  Style="{StaticResource FmtContentLabel}" Margin="10,25,0,0"/>
+                </Grid>
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+
+        <HorizontalStackLayout x:Name="actionControlHorizontalStackLayout" MaximumHeightRequest="100" IsVisible="{Binding IsAssetListPopulated}" Grid.Row="2" Grid.Column="0" Margin="25,-500,0,0">
+            <Button x:Name="btnEnableOrUpdateService" IsEnabled="True" Text="{Binding BtnAddOrUpdateText}" Clicked="btnEnableOrUpdateService_Clicked" Grid.Row="0" Grid.Column="0" VerticalOptions="Center" HorizontalOptions="Center"  CornerRadius="0" Margin="0,0,0,0"/>
+            <Button x:Name="btnEnableDemo" IsVisible="{Binding IsNotAdded}" Clicked="btnEnableDemo_Clicked" Grid.Row="0" Grid.Column="1" Text="Enable Demo" VerticalOptions="Center" HorizontalOptions="Center"  CornerRadius="0" Margin="5,0,0,0"/>
+            <Button x:Name="btnDisableService" IsVisible="{Binding IsDisableActionApplicable}" Clicked="btnDisableService_Clicked" Grid.Row="0" Grid.Column="2" Text="Disable" VerticalOptions="Center" HorizontalOptions="Center"  CornerRadius="0" Margin="5,0,0,0"/>
+        </HorizontalStackLayout>
+
+        <VerticalStackLayout x:Name="stackNotes" Grid.Row="3" Margin="25,200,0,0">
+            <Label x:Name="unitsCostNote" ZIndex="1"/>
+            
+        </VerticalStackLayout>
+
+        <VerticalStackLayout x:Name="chooseRecipientsVerticalStackLayout" IsVisible="{Binding IsAssetListPopulated}" Grid.Row="4" Grid.Column="0" Margin="25,250,20,0">
+            <Label FontAttributes="Bold" Text="Following Recipients will receive notification of action completion"  Margin="0,0,0,0"/>
+
+            <CollectionView x:Name="tableRecipients"  WidthRequest="350" Margin="-18,10,0,0" ItemsSource="{Binding ServiceDetail.AssetNotificationRecipientDetail.AssetNotificationRecipients}" EmptyView="No Recipient Found!"> 
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:Name="tableSelectionRecipients">
+                        <Grid ColumnDefinitions="*, *, *,*" RowDefinitions="Auto">
+
+                            <Label Text="{Binding ToUserName}" LineBreakMode="TailTruncation" VerticalOptions="Center" Grid.Row="0" Grid.Column="0" Margin="30,0,40,0" WidthRequest="80"/>
+                            <Label Text="{Binding EmailAddress}" MinimumWidthRequest="300" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" VerticalOptions="Center"/>
+                            <Switch Grid.Row="0" Grid.Column="3" IsToggled="True" Margin="20,0,0,0"/>
+                        </Grid>
+
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Label x:Name="labelNoRecipients" Text="No Recipients Found" FontAttributes="Italic" Margin="0,10,0,0"/>
+
+        </VerticalStackLayout>
+
+    </Grid>
+</ContentPage>

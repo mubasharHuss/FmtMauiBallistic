@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.VmailListView"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             xmlns:model="clr-namespace:FmtMauiBallistic.Models"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             Shell.TabBarIsVisible="False"
+             x:DataType="vm:VmailListViewModel"
+             Title="V-Mail Accounts">
+    <Grid>
+        <Controls:ActivityIndicatorContentView  IsVisible="{Binding IsBusy}"/>
+        <Grid RowDefinitions="50,*">
+
+            <Border Grid.Row="0" Style="{StaticResource FmtSearchbarBorder}" Margin="10,10,10,0">
+                <SearchBar x:Name="searchBar"
+                           Placeholder="Search V-Mail Account" 
+                           TextChanged="searchBar_TextChanged" 
+                           Style="{StaticResource FmtDeafultSearchbar}"/>
+            </Border>
+
+            <CollectionView Grid.Row="1" ItemsSource="{Binding AssetInternetVmailAddressesList}" x:Name="collectionView_Vmail" IsGrouped="True" SelectionMode="None" Margin="12,8" ItemSizingStrategy="MeasureAllItems" ItemsUpdatingScrollMode="KeepScrollOffset">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.EmptyView>
+                    <Label Text="No V-Mail Address Found" HorizontalOptions="Center" VerticalOptions="Center" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="model:FmtInternetVmailModel">
+                        <Border Padding="8" Margin="0,1" BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource WindowBackGroundDarkModeColor}}" StrokeThickness="0" StrokeShape="RoundRectangle 18">
+                            <Grid ColumnDefinitions="50,*" ColumnSpacing="10">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:VmailListViewModel}}, Path=VmailCollectionViewItemTappedCommand}" CommandParameter="{Binding .}" />
+                                </Grid.GestureRecognizers>
+                                <Border Grid.Column="0" Style="{StaticResource ListItemIconBorder}">
+                                    <Label Text="{x:StaticResource IconShip}" FontFamily="FAS" FontSize="14" HorizontalOptions="Center" VerticalOptions="Center"/>
+                                </Border>
+                                <Grid Grid.Column="1" RowDefinitions="Auto,Auto">
+                                    <Label Text="{Binding AssetName}" FontSize="16" FontAttributes="Bold" LineBreakMode="TailTruncation"/>
+                                    <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="24,*" ColumnSpacing="8" VerticalOptions="Start">
+                                        <Image Grid.Column="0" HeightRequest="15" WidthRequest="15" VerticalOptions="Center">
+                                            <Image.Source>
+                                                <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconEnvelope}" Color="{AppThemeBinding Light={StaticResource ButtonLightModeColor}, Dark={StaticResource ButtonDarkModeColor}}" />
+                                            </Image.Source>
+                                        </Image>
+                                        <Label Grid.Column="1" Text="{Binding InternetEmailAddress}" FontSize="13" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+    </Grid>
+</ContentPage>

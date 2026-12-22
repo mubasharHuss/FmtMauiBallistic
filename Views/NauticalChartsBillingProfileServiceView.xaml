@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.NauticalChartsBillingProfileServiceView"
+             Title="Manage Billing Profile Service"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             Shell.TabBarIsVisible="False"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"             
+             x:DataType="vm:NauticalChartsBillingProfileServiceViewModel"
+             xmlns:model="clr-namespace:FmtMauiBallistic.Models"
+             xmlns:controls="clr-namespace:FmtMauiBallistic.Views.Controls">
+
+    <VerticalStackLayout Style="{StaticResource PageMainVerticalStackLayout}">
+
+        <VerticalStackLayout x:Name="serviceDetailVerticalStackLayout" IsVisible="{Binding IsAssetListPopulated}">
+            <Border StrokeShape="RoundRectangle 12" StrokeThickness="1" Padding="14,12" IsVisible="{Binding ShowNotEnabledDetail}" BackgroundColor="{StaticResource WarningCardBackgroundColor}">
+                <Grid Padding="15" ColumnDefinitions="Auto,*">
+
+                    <Label FontFamily="FAS" Grid.Column="0" Text="{x:StaticResource IconCircleExclamation}" TextColor="{StaticResource WarningHighlightWarningTextColor}" FontSize="28" HorizontalOptions="Center" VerticalOptions="Center"/>
+
+                    <Grid Grid.Column="1" Margin="20,0,0,0">
+                        <Label IsVisible="{Binding IsNotAdded}" TextColor="{StaticResource WarningHighlightWarningTextColor}"  x:Name="NotAddedServiceLabel" Text="{Binding CurrentServiceDetailMessage}" LineBreakMode="WordWrap"/>
+                        <Label IsVisible="{Binding IsExpired}" TextColor="{StaticResource WarningHighlightWarningTextColor}" x:Name="expiredServiceLabel" Text="{Binding CurrentServiceDetailMessage}" LineBreakMode="WordWrap"/>
+                        <Label IsVisible="{Binding IsDisabled}" TextColor="{StaticResource WarningHighlightWarningTextColor}" x:Name="disabledServiceLabel" Text="{Binding CurrentServiceDetailMessage}" LineBreakMode="WordWrap"/>
+                    </Grid>
+                    
+                </Grid>
+            </Border>
+
+            <controls:StandardHeaderCard Header="{Binding Header}" IsVisible="{Binding IsEnabled}"/>
+
+            <VerticalStackLayout x:Name="propertiesGrid" IsVisible="{Binding IsEnabled}">                          
+                <Grid Style="{StaticResource DefaultLabelValueGrid}" IsVisible="{Binding ServiceDetail.IsServiceOnDemo}">
+                    <Label Text="Demo Asset" Style="{StaticResource FmtContentLabel}"/>
+                    <Label Text="{Binding ServiceDetail.AssetName}"  Grid.Column="1" Style="{StaticResource FmtContentValue}" HorizontalOptions="End"/>
+                </Grid>
+                <Grid Style="{StaticResource DefaultLabelValueGrid}">
+                    <Label Text="Expires On" Style="{StaticResource FmtContentLabel}" FontSize="16"/>
+                    <Label Text="{Binding ServiceExpiresOnStr}" Grid.Column="1" Style="{StaticResource FmtContentValue}" HorizontalOptions="End" FontSize="16"/>
+                </Grid>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Spacing="8" x:Name="actionVerticalStackLayout" IsVisible="{Binding IsAssetListPopulated}">
+            <Label x:Name="labelAddDuration" FontAttributes="Bold" FontSize="16" Margin="5,4"/>
+            <Border StrokeShape="RoundRectangle 10">
+                <Picker Margin="20,4" Title="Select Duration" SelectedItem="{Binding SelectedNoOfMonths, Mode=TwoWay}" x:Name="noOfMonthsList" IsEnabled="true" SelectedIndexChanged="noOfMonthsList_SelectedIndexChanged">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>3</x:String>
+                            <x:String>4</x:String>
+                            <x:String>5</x:String>
+                            <x:String>6</x:String>
+                            <x:String>7</x:String>
+                            <x:String>8</x:String>
+                            <x:String>9</x:String>
+                            <x:String>10</x:String>
+                            <x:String>11</x:String>
+                            <x:String>12</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
+            </Border>
+
+            <Label x:Name="unitsCostNote" Margin="12,4"/>
+        </VerticalStackLayout>
+
+        <Grid x:Name="actionControlHorizontalStackLayout" IsVisible="{Binding IsAssetListPopulated}" ColumnDefinitions ="*,12,*" >
+
+            <Button x:Name="btnEnableOrUpdateService" IsEnabled="True" Text="{Binding BtnAddOrUpdateText}"  Clicked="btnEnableOrUpdateService_Clicked" Grid.Column="0"/>
+            <Button x:Name="btnEnableDemo" IsVisible="{Binding IsNotAdded}" Style="{StaticResource SecondryDecisionButton}" Clicked="btnEnableDemo_Clicked"  Grid.Column="2" Text="Enable Demo" />
+            <Button x:Name="btnDisableService" Style="{StaticResource SecondryDecisionButton}" IsVisible="{Binding IsDisableActionApplicable}" Clicked="btnDisableService_Clicked" Grid.Column="2" Text="❌ Disable" VerticalOptions="Center"/>
+
+        </Grid>
+
+        <VerticalStackLayout Spacing="10" x:Name="selectDemoAssetVerticalStackLayout" IsVisible="True">
+            <Label Text="Select Asset For Demo" FontAttributes="Bold" FontSize="16" Margin="5,4"/>
+            
+            <Border StrokeShape="RoundRectangle 10" x:Name="pickerDemoAssetSelectGrid">
+                <Picker  Margin="20,4" Title="Asset For Demo" x:Name="demoAssetPicker" ItemsSource="{Binding AssetsForDemoList}" ItemDisplayBinding="{Binding AssetName}" SelectedIndexChanged="Picker_SelectedIndexChanged"/>
+            </Border>
+            <Label x:Name="demoServiceNote" Text="This would be a one time demo of 14 days only." Margin="12,4"/>
+            <Grid x:Name="demoAssetGrid" ColumnDefinitions ="*,12,*">
+                <Button x:Name="btnConfirmDemo" Text="Enable Demo" Grid.Column="0" Clicked="btnConfirmDemo_Clicked"/>
+                <Button x:Name="btnCancelDemoEnable" Style="{StaticResource SecondryDecisionButton}" Text="Cancel" Grid.Column="2" Clicked="btnCancelDemoEnable_Clicked"/>
+            </Grid>
+        </VerticalStackLayout>        
+
+        <VerticalStackLayout Spacing="10" x:Name="chooseRecipientsVerticalStackLayout" IsVisible="{Binding IsAssetListPopulated}">
+            <Label Text="Action Notification Recipients" FontAttributes="Bold" FontSize="16" Margin="5,4"/>
+
+            <Border StrokeShape="RoundRectangle 12">
+                <VerticalStackLayout>
+                    <Grid BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" Padding="15,10" ColumnDefinitions="2*,3*,Auto">
+                        <Label Text="Name" FontAttributes="Bold"/>
+                        <Label Grid.Column="1" Text="Address" FontAttributes="Bold"/>
+                        <Label Grid.Column="2" Text="Notify" FontAttributes="Bold"/>
+                    </Grid>
+
+                    <CollectionView x:Name="rexipientsCollectionView" ItemsSource="{Binding AllRecipientList}"  SelectionMode="None">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="model:AssetNotificationRecipientModel">
+                                <Grid Padding="15,12" ColumnDefinitions="2*,3*,Auto">
+                                    <Label Text="{Binding ToUserName}" VerticalOptions="Center"/>
+                                    <Label Grid.Column="1" Text="{Binding EmailAddress}" FontSize="13" LineBreakMode="TailTruncation" VerticalOptions="Center"/>
+                                    <Switch AutomationId="{Binding NotificationSettingIndex}" Toggled="Switch_Toggled" IsToggled="True" Grid.Column="2" VerticalOptions="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Label x:Name="labelNoRecipients" Text="No Recipients Found" FontAttributes="Italic" Margin="12,4"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Margin="5,4" FontSize="12" TextColor="{StaticResource NoteTextColor}" LineBreakMode="WordWrap" Text="Recipients with notifications enabled will receive an email informing them about this action."/>
+        </VerticalStackLayout>        
+
+        <VerticalStackLayout IsVisible="{Binding ShouldShowNoAssetMessage}" Margin="0,20,0,0">
+            <Label Text="No active asset found under this customer's account. Please activate an asset." Margin="35,20,20,0"/>
+        </VerticalStackLayout>
+    </VerticalStackLayout>     
+        
+    
+</ContentPage>

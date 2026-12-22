@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FmtMauiBallistic.Views.SettingsView"
+             xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
+             xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
+             Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
+             Shell.TabBarIsVisible="False"
+             x:DataType="vm:SettingsViewModel"
+             Title="Settings">
+    <Grid RowDefinitions="*,50" Margin="0" Padding="0">
+        <Controls:ActivityIndicatorContentView Grid.RowSpan="2" IsVisible="False"/>
+        <TableView Intent="Menu">
+            <TableRoot>
+                <TableSection>
+                    <TextCell Text="App Version" Detail="{Binding Version}"/>
+                    <TextCell Detail="Check for Update" Command="{Binding CheckForUpdatesCommand}"/>
+                </TableSection>
+                <TableSection>
+                    <ViewCell>
+                        <StackLayout Margin="15,0,5,0">
+                            <Label Text="Auto Delete Notifications Days" Style="{StaticResource FmtContentValue}"/>
+                            <Picker x:Name="pickerAutoDeletNotifications" SelectedIndexChanged="onChangedNotificationsIndex" Title="Select Days to Delete Notifications" Margin="-3,-5,0,0">
+                                <Picker.Items>
+                                    <x:String>1</x:String>
+                                    <x:String>2</x:String>
+                                    <x:String>3</x:String>
+                                    <x:String>4</x:String>
+                                    <x:String>5</x:String>
+                                    <x:String>6</x:String>
+                                    <x:String>7</x:String>
+                                    <x:String>8</x:String>
+                                    <x:String>9</x:String>
+                                    <x:String>10</x:String>
+                                </Picker.Items>
+                            </Picker>
+                        </StackLayout>
+                    </ViewCell>
+                </TableSection>
+            </TableRoot>
+        </TableView>
+        <Button HeightRequest="50" WidthRequest="100" Text="Save" Clicked="updateNumberOfDaysToDeleteNotifications"/>
+    </Grid>
+</ContentPage>
