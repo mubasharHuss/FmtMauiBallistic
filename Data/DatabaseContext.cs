@@ -17,12 +17,41 @@ namespace FmtMauiBallistic.Data
 
         }
 
+        private static class TableState<TTable>
+        {
+            internal static readonly SemaphoreSlim Gate = new(1, 1);
+            internal static volatile bool Initialized;
+        }
+
         private async Task CreateTableIfNotExists<TTable>() where TTable : class, new()
         {
-            if (_connection != null)
+            if (_connection == null || TableState<TTable>.Initialized)
+                return;
+
+            await TableState<TTable>.Gate.WaitAsync();
+            try
             {
-                await _connection.CreateTableAsync<TTable>();
+                if (!TableState<TTable>.Initialized)
+                {
+                    await _connection.CreateTableAsync<TTable>();
+                    TableState<TTable>.Initialized = true;
+                }
             }
+            finally
+            {
+                TableState<TTable>.Gate.Release();
+            }
+        }
+
+        internal async Task<bool> MarkAllNotificationsReadAsync()
+        {
+            if (_connection == null)
+                return false;
+
+            await CreateTableIfNotExists<Models.NotificationsModel>();
+            await _connection.ExecuteAsync(
+                "UPDATE NotificationsModel SET IsRead = 1 WHERE IsRead = 0");
+            return true;
         }
 
         private async Task<AsyncTableQuery<TTable>?> GetTableAsync<TTable>() where TTable : class, new()

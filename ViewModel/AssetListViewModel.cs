@@ -53,9 +53,7 @@ namespace FmtMauiBallistic.ViewModel
             if (!IsBusy)
             {
                 ShouldShowRefreshing = true;
-                SearchbarAssetSearch = string.Empty;
-                await GetFleetAsync();
-                ShouldShowRefreshing = false;
+                await GetFleetAsync(forceRefresh: true);
             }
             else
             {
@@ -63,39 +61,34 @@ namespace FmtMauiBallistic.ViewModel
             }
         }
 
-        public async Task GetFleetAsync()
+        public Task GetFleetAsync() => GetFleetAsync(forceRefresh: false);
+
+        private async Task GetFleetAsync(bool forceRefresh)
         {
             try
             {
                 IsBusy = true;
 
-                AssetList.Clear();
-                tempAssetList.Clear();
-
-                using (IAssetGateway gw = new AssetService())
+                using var gw = new AssetService();
+                var assets = await gw.GetAssetsHavingAssociatedServiceAsync(
+                    (short)_fmtAssetsListType, forceRefresh);
+                if (assets == null)
                 {
-                    var assets = await gw.GetAssetsHavingAssociatedServiceAsync((short)_fmtAssetsListType);
-                    if (assets?.Count > 0)
-                    {
-                        foreach (var a in assets)
-                        {
-                            var item = new AssetModel
-                            {
-                                AssetGuid = a.AssetGuid,
-                                AssetName = a.AssetName,
-                                MobileID = a.MobileID
-                            };
-                            AssetList.Add(item);
-                            tempAssetList.Add(item);
-                        }
-
-                        UpdateCountLabel(AssetList.Count);
-                    }
-                    else
-                    {
-                        CountLabel = "No record found";
-                    }
+                    await Shell.Current.DisplayAlertAsync("Fleet", "Unable to load assets. Please try again.", "OK");
+                    return;
                 }
+
+                var items = assets.Select(a => new AssetModel
+                {
+                    AssetGuid = a.AssetGuid,
+                    AssetName = a.AssetName,
+                    MobileID = a.MobileID
+                }).ToList();
+
+                tempAssetList = new ObservableCollection<AssetModel>(items);
+                GetAssetSearchResult(SearchbarAssetSearch);
+                if (items.Count == 0)
+                    CountLabel = "No record found";
             }
             catch (Exception ex)
             {
@@ -109,27 +102,17 @@ namespace FmtMauiBallistic.ViewModel
         }
 
 
-        public void GetAssetSearchResult(string search)
+        public void GetAssetSearchResult(string? search)
         {
-            try
-            {
-                search = search.Trim().ToLower();
-                var filtered = tempAssetList.Where(a =>
-                    (!string.IsNullOrEmpty(a.AssetName) && a.AssetName.ToLower().Contains(search)) ||
-                    (!string.IsNullOrEmpty(a.MobileID) && a.MobileID.ToLower().Contains(search))
-                ).ToList();
+            SearchbarAssetSearch = search ?? string.Empty;
+            var query = SearchbarAssetSearch.Trim();
+            var filtered = tempAssetList.Where(a =>
+                query.Length == 0 ||
+                a.AssetName?.Contains(query, StringComparison.OrdinalIgnoreCase) == true ||
+                a.MobileID?.Contains(query, StringComparison.OrdinalIgnoreCase) == true);
 
-                AssetList.Clear();
-
-                foreach (var item in filtered)
-                    AssetList.Add(item);
-
-                UpdateCountLabel(AssetList.Count);
-            }
-            catch (Exception ex)
-            {
-                Shell.Current.DisplayAlertAsync("Error", ex.Message, "OK");
-            }
+            AssetList = new ObservableCollection<AssetModel>(filtered);
+            UpdateCountLabel(AssetList.Count);
         }
 
         private void UpdateCountLabel(int count)

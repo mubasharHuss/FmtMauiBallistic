@@ -26,15 +26,18 @@ namespace FmtMauiBallistic.Services
             return assetList;
         }
 
-        public async Task<List<AssetBase>?> GetAssetsHavingAssociatedServiceAsync(int assetsListType)
+        public Task<List<AssetBase>?> GetAssetsHavingAssociatedServiceAsync(int assetsListType) =>
+            GetAssetsHavingAssociatedServiceAsync(assetsListType, false);
+
+        public async Task<List<AssetBase>?> GetAssetsHavingAssociatedServiceAsync(int assetsListType, bool forceRefresh)
         {
-            var assetList = new List<AssetBase>();
+            List<AssetBase>? assetList = null;
             try
             {
                 string url = $"{urlInitials}/getassetshavingassociatedserviceasync/{assetsListType}";
                 using (IinternetApiCallService gw = new InternetApiCallService())
                 {
-                    assetList = await gw.GetDataFromInternetApiOrCasheAsync<List<AssetBase>>(url).ConfigureAwait(false);
+                    assetList = await gw.GetDataFromInternetApiOrCasheAsync<List<AssetBase>>(url, forceRefresh).ConfigureAwait(false);
                 }
             }
             catch (Exception ex)
