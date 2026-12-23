@@ -8,7 +8,20 @@
              xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"     
              Shell.FlyoutBehavior="Disabled"
              Shell.TabBarIsVisible="False"
-             Shell.NavBarIsVisible="False" BackgroundColor="White" Title="Fleet map">
+             Shell.NavBarIsVisible="True"
+             Shell.BackgroundColor="{AppThemeBinding Light={StaticResource NavbackgroundLightModeColor}, Dark={StaticResource NavbackgroundDarkModeColor}}"
+             Shell.TitleColor="{AppThemeBinding Light={StaticResource NavTitleLightModeColor}, Dark={StaticResource NavTitleDarkModeColor}}"
+             Shell.ForegroundColor="{AppThemeBinding Light={StaticResource ShellIconLightModeColor}, Dark={StaticResource ShellIconDarkModeColor}}"
+             SafeAreaEdges="Container"
+             Title="Fleet map">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Refresh" Clicked="RefreshMap_Clicked">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconArrowsRotate}" Size="21"
+                                 Color="{AppThemeBinding Light={StaticResource ShellIconLightModeColor}, Dark={StaticResource ShellIconDarkModeColor}}" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
     <Grid>
         <controls:ActivityIndicatorContentView x:Name="activityIndicator" ZIndex="5" IsVisible="False" />
         <HybridWebView x:Name="hybridWebView"

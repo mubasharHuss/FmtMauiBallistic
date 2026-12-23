@@ -324,10 +324,18 @@ public partial class MapView : ContentPage
         return true;
     }
 
-    public Task MapBackAsync() => MainThread.InvokeOnMainThreadAsync(async () =>
+    private async void RefreshMap_Clicked(object sender, EventArgs e)
     {
-        await Shell.Current.Navigation.PopAsync();
-    });
+        try
+        {
+            await hybridWebView.EvaluateJavaScriptAsync("window.refreshFleet?.(); true;");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+            await ShowAlertAsync("Fleet map", "Unable to refresh the map. Please reopen it.");
+        }
+    }
 
     public Task MapHomeAsync() => MainThread.InvokeOnMainThreadAsync(() =>
         Shell.Current.Navigation.PushAsync(new HomeView(new ViewModel.HomeViewModel())));

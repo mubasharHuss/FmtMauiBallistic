@@ -98,7 +98,6 @@ async function getPositionsList(type) {
     try {
         report = type;
         el('mapStatus').hidden = true;
-        el('refresh').disabled = true;
         const method = [null, 'GetAllAssetsPositionListAsync', 'GetAssetPositionsListAsync',
             'GetAssetPositionsListDateWiseAsync'][type];
         const result = await call(method);
@@ -120,7 +119,6 @@ async function getPositionsList(type) {
         return { result: 0, operationName: 'error' };
     } finally {
         busy = false;
-        el('refresh').disabled = false;
     }
 }
 
@@ -261,16 +259,10 @@ function dismissPanels() {
     if (panel) changePanel('');
 }
 
-function redrawFleet() {
-    if (report === 1) draw();
-}
-
 async function start() {
     try {
         map = await window.initFmtMap('map');
         if (!map) throw Error('Map unavailable');
-        map.off('zoomend', redrawFleet);
-        map.on('zoomend', redrawFleet);
         map.off('click', dismissPanels).on('click', dismissPanels);
         const fleet = await call('GetFleetAsync');
         assets = fleet.assets;
@@ -279,13 +271,13 @@ async function start() {
 }
 
 query.onfocus = query.oninput = search;
-el('back').onclick = () => {
-    if (!el('results').hidden) dismiss();
-    else if (panel) changePanel('');
-    else call('MapBackAsync');
-};
 el('clear').onclick = () => select(all);
-el('refresh').onclick = () => !map || !assets.length ? start() : getPositionsList(report);
+window.refreshFleet = () => {
+    if (busy) return;
+    if (!map || !assets.length) return start();
+    dismiss();
+    return getPositionsList(report);
+};
 el('layers').onclick = () => { dismiss(); changePanel(panel === 'layers' ? '' : 'layers'); };
 el('center').onclick = fit;
 el('filter').onclick = () => {

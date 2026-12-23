@@ -104,6 +104,7 @@ function FmtLeafletMap() {
         if (!document.getElementById('fmt-basemap-filters')) {
             document.head.insertAdjacentHTML('beforeend',
                 '<style id="fmt-basemap-filters">' +
+                '.light-map .leaflet-tile{filter:grayscale(100%) brightness(1) contrast(1.25)}' +
                 '.dark-map .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.85)}' +
                 '.seamark-layer .leaflet-tile{filter:saturate(1.6) hue-rotate(12deg)}' +
                 '</style>');
@@ -299,45 +300,57 @@ function FmtLeafletMap() {
         if (vesselRoute) { vesselRoute.remove(); vesselRoute = null; }
     };
 
+    function darkenColor(hex, amount = 30) {
+        hex = hex.replace('#', '');
+        const c = i => Math.max(0, parseInt(hex.substring(i, i + 2), 16) - amount)
+            .toString(16).padStart(2, '0');
+        return `#${c(0)}${c(2)}${c(4)}`;
+    }
+
+    function isAlert(p) {
+        // An alert overrides its transport, including AIS.
+        return Number(p.PositionMessageType) === 3 || p.IsAlert === true ||
+            /\balert\b/i.test(p.PositionMessageTypeName || p.PositionMessageType);
+    }
+
+    function getVesselMarkerImage(p, small) {
+        const ais = Number(p.NetworkType) === 5 || /\bAIS\b/i.test(p.NetworkTypeDisplayName || p.NetworkType);
+        const color = isAlert(p) ? '#FA2020' : ais ? '#FFFC12' : '#08963E';
+        if (small) {
+            return `<svg width="100%" height="100%" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid meet">
+              <path fill="${color}" stroke="${darkenColor(color, 40)}" fill-opacity="0.8" stroke-width="18" stroke-linejoin="round" transform="rotate(315 600 600)"
+                d="m249.6 417.088 319.744 43.072 39.168 310.272L845.12 178.88 249.6 417.088zm-129.024 47.168a32 32 0 0 1-7.68-61.44l777.792-311.04a32 32 0 0 1 41.6 41.6l-310.336 775.68a32 32 0 0 1-61.44-7.808L512 516.992l-391.424-52.736z"/></svg>`;
+        }
+        return `<svg width="100%" height="100%" viewBox="0 0 23 23" preserveAspectRatio="xMidYMid meet"><path d="M11.437 17.608 3.354 22.828l8.336 -21.536 8.337 21.536L11.944 17.608l-0.253 -0.163 -0.254 0.163Z" fill="${color}" stroke="${darkenColor(color, 40)}"></path></svg>`;
+    }
+
     this.drawPositions = function (positions, fleet) {
         this.clearVesselImgMarkerLayer();
         _lastVesselPositions = positions;
-        const groups = new Map();
         const path = [];
-        positions.forEach((p, index) => {
+        vesselMarkerLayer = L.featureGroup();
+        positions.forEach(p => {
             if (p.Latitude == null || p.Longitude == null || Math.abs(p.Latitude) > 90 ||
                 Math.abs(p.Longitude) > 180 || !Number.isFinite(+p.Latitude + +p.Longitude)) return;
             const point = L.latLng(+p.Latitude, +p.Longitude);
+            const latest = !fleet && path.length === 0;
             path.push(point);
-            const pixel = mapobj.project(point);
-            const cell = fleet && mapobj.getZoom() < 18
-                ? Math.floor(pixel.x / 38) + ':' + Math.floor(pixel.y / 38) : index;
-            if (!groups.has(cell)) groups.set(cell, []);
-            groups.get(cell).push({ p, point, index });
-        });
-        vesselMarkerLayer = L.featureGroup();
-        for (const group of groups.values()) {
-            const { p, point, index } = group[0];
-            const cluster = group.length > 1;
-            const latest = !fleet && index === 0;
-            const size = cluster ? 38 : latest ? 52 : 26;
-            const html = cluster ? group.length : !fleet && !latest ? '<span class="waypoint"></span>' :
-                `<svg viewBox="0 0 32 32" style="transform:rotate(${Number(p.CourseOverGround) || 0}deg)">
-                  <path d="M16 2 L27 29 L16 23 L5 29 Z" fill="currentColor" stroke="white" stroke-width="${latest ? 2 : 1}"/></svg>
-                  ${latest ? '<b>' + esc(p.AssetName) + '</b>' : ''}`;
-            const icon = L.divIcon({ html, iconSize: [size, size],
-                className: 'pin ' + (cluster ? 'cluster' : (latest ? 'latest ' : '') + fleetStatus(p)) });
-            const marker = L.marker(point, { icon, title: cluster ? group.length + ' vessels' : String(p.AssetName || ''),
-                zIndexOffset: latest ? 1000 : 0 }).addTo(vesselMarkerLayer);
+            const history = !fleet && !latest;
+            const size = history ? 21 : 23;
+            const angle = Number(p.CourseOverGround) || 0;
+            const html = `<div style="transform:rotate(${angle}deg)">${getVesselMarkerImage(p, history)}</div>`
+                + (latest ? '<b>' + esc(p.AssetName) + '</b>' : '');
+            const icon = L.divIcon({ html, iconSize: [size, size], className: 'pin' });
+            const marker = L.marker(point, { icon, title: String(p.AssetName || ''),
+                zIndexOffset: latest || (fleet && isAlert(p)) ? 1000 : 0 }).addTo(vesselMarkerLayer);
             marker.ReturnMessageIndex = p.ReturnMessageIndex ?? -1;
             marker.ShouldShowRouteStatistics = latest;
             marker.on('click', () => {
-                if (cluster) mapobj.fitBounds(group.map(item => item.point), { padding: [30, 30] });
-                else if (!fleet || !selectMarker(p)) openMarkerPopup(marker, point);
+                if (!fleet || !selectMarker(p)) openMarkerPopup(marker, point);
             });
-        }
+        });
         if (!fleet && path.length > 1)
-            vesselRoute = L.polyline(path, { color: '#00766e', weight: 3, interactive: false }).addTo(mapobj);
+            vesselRoute = L.polyline(path, { color: '#999999', weight: 2, opacity: .7, interactive: false }).addTo(mapobj);
         vesselMarkerLayer.addTo(mapobj);
         if (!_vesselsVisible) this.toggleVessels(false);
     };
