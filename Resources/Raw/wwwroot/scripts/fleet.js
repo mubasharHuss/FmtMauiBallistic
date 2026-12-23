@@ -208,7 +208,10 @@ function render() {
     else if (report !== 1) body = vessel();
     else body = `<h2>Fleet overview<button data-action="collapse" aria-label="Toggle overview">
         <i class="fas fa-chevron-${collapsed ? 'up' : 'down'}"></i></button></h2>
-        ${collapsed ? '' : '<div class="legend">' + legend() + '</div>'}`;
+        ${collapsed ? '' : `<div class="legend">
+            <button data-action="all" aria-label="Show all assets">
+                <i class="fas fa-ship" aria-hidden="true"></i> All assets (${assets.length})
+            </button></div>`}`;
     sheet.innerHTML = '<button class="handle" data-action="collapse" aria-label="Toggle panel"></button>' +
         (collapsed && report !== 1 && !panel ? '' : body);
     sheet.scrollTop = 0;
@@ -228,8 +231,8 @@ sheet.onclick = event => {
     if (base) {
         fmtMap.setBaseLayer(base);
         render();
-    } else if (status) {
-        statusFilter = statusFilter === status ? '' : status;
+    } else if (status || action === 'all') {
+        statusFilter = action === 'all' || statusFilter === status ? '' : status;
         changePanel('');
         draw();
         fit();
