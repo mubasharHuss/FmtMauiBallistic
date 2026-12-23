@@ -265,9 +265,6 @@ function vessel() {
 function render() {
     let body;
     if (panel === 'layers') body = layers();
-    else if (panel === 'options') body = `<h2>Vessel options${closeButton}</h2>
-        <button class="primary" data-action="filter">Filter positions</button>
-        <button class="primary" data-action="tools">History and polling controls</button>`;
     else if (panel === 'filter') body = `<h2>Fleet filters${closeButton}</h2><div class="legend">${legend()}</div>
         <button class="primary" data-action="tools">Fleet positions</button>`;
     else if (report !== 1) body = vessel();
@@ -317,10 +314,7 @@ sheet.onclick = event => {
     else if (target.dataset.poll) openPoll(target.dataset.poll);
     else if (action === 'home') call('MapHomeAsync');
     else if (action === 'tools') call('PositionHistoryClickedAsync');
-    else if (action === 'filter') {
-        if (panel === 'options') changePanel('');
-        call('PositionFilterClickedAsync');
-    }
+    else if (action === 'filter') openPositionFilter();
     else if (action) changePanel('');
 };
 sheet.onchange = e => {
@@ -362,8 +356,20 @@ window.refreshFleet = () => {
 };
 el('layers').onclick = () => { dismiss(); changePanel(panel === 'layers' ? '' : 'layers'); };
 el('center').onclick = fit;
+let filterOpen = false;
+async function openPositionFilter() {
+    if (filterOpen || busy) return;
+    filterOpen = true;
+    try {
+        await call('PositionFilterClickedAsync');
+    } finally {
+        filterOpen = false;
+    }
+}
+
 el('filter').onclick = () => {
     dismiss();
-    changePanel(report === 1 ? 'filter' : 'options');
+    if (report === 1) changePanel('filter');
+    else openPositionFilter();
 };
 start();
