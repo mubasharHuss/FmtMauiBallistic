@@ -55,7 +55,7 @@ namespace FmtMauiBallistic.Data
             await _connection!.ExecuteAsync("UPDATE UserProfileModel SET Password = '' WHERE Password <> ''");
         }
 
-        internal async Task PrepareProfileAsync(string name, Guid userId)
+        internal async Task PrepareProfileAsync(string name, Guid userId, bool rememberName)
         {
             await CreateTableIfNotExists<Models.UserProfileModel>();
             await CreateTableIfNotExists<Models.NotificationsModel>();
@@ -70,7 +70,7 @@ namespace FmtMauiBallistic.Data
 
                 var row = profile ?? new Models.UserProfileModel();
                 row.UserGuid = userId;
-                row.UserName = name;
+                row.UserName = rememberName ? name : string.Empty;
                 row.Password = string.Empty;
                 if (!sameAccount) row.LastIndexOfNotificationReceived = 0;
                 db.InsertOrReplace(row);

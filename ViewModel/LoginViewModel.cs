@@ -25,7 +25,11 @@ namespace FmtMauiBallistic.ViewModel
         [ObservableProperty] public partial ValidatableObject<string> LoginID { get; set; } = new();
         [ObservableProperty] public partial ValidatableObject<string> Password { get; set; } = new();
         [ObservableProperty] public partial bool IsPassword { get; set; } = true;
-        [ObservableProperty] public partial string IsPasswordIcon { get; set; } = "eye";
+        [ObservableProperty] public partial string PasswordToggleText { get; set; } = "Show";
+        [ObservableProperty] public partial bool RememberLoginId { get; set; }
+        [ObservableProperty, NotifyPropertyChangedFor(nameof(HasLoginError))]
+        public partial string LoginError { get; set; } = string.Empty;
+        public bool HasLoginError => !string.IsNullOrEmpty(LoginError);
         [ObservableProperty] public partial string AppVersion { get; set; } = string.Empty;
         [ObservableProperty] public partial bool IsValid { get; set; }
         [ObservableProperty] public partial bool IsLoginIdValid { get; set; }
@@ -51,7 +55,10 @@ namespace FmtMauiBallistic.ViewModel
                 var profile = await userGw.GetLogedInUser();
 
                 if (!string.IsNullOrWhiteSpace(profile?.UserName) && string.IsNullOrEmpty(LoginID.Value))
+                {
                     LoginID.Value = profile.UserName;
+                    RememberLoginId = true;
+                }
             }
             catch (Exception ex)
             {
@@ -82,6 +89,7 @@ namespace FmtMauiBallistic.ViewModel
         private async Task LoginUserAsync()
         {
             if (IsBusy) return;          // ignore double taps / keyboard "Done" while busy
+            LoginError = string.Empty;
             if (!ValidateAll()) return;
 
             IsBusy = true;
@@ -120,7 +128,7 @@ namespace FmtMauiBallistic.ViewModel
                 SessionStore.Clear();
                 MonkeyCache.FileStore.Barrel.Current.EmptyAll();
                 using var db = new DatabaseContext();
-                await db.PrepareProfileAsync(userName, loggedInUser.UserGuid);
+                await db.PrepareProfileAsync(userName, loggedInUser.UserGuid, RememberLoginId);
                 await SessionStore.SaveAsync(loggedInUser);
                 App.LoggedInUser = loggedInUser;
                 try
@@ -138,7 +146,8 @@ namespace FmtMauiBallistic.ViewModel
 
                 Password.Value = string.Empty;
                 IsPassword = true;
-                IsPasswordIcon = "eye";
+                PasswordToggleText = "Show";
+                if (!RememberLoginId) LoginID.Value = string.Empty;
                 try
                 {
 #if ANDROID
@@ -164,13 +173,12 @@ namespace FmtMauiBallistic.ViewModel
             }
             catch (Exception ex) when (ex is AuthenticationException or FmtException)
             {
-                await Shell.Current.DisplayAlertAsync("Login Error", ex.Message, "OK");
+                LoginError = ex.Message;
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Login failed: {ex.GetType().Name}");
-                await Shell.Current.DisplayAlertAsync("Login Error",
-                    "Something went wrong while signing in. Please try again.", "OK");
+                LoginError = "Unable to sign in. Please try again.";
             }
             finally
             {
@@ -183,20 +191,22 @@ namespace FmtMauiBallistic.ViewModel
         private void ShowPasswordTapped()
         {
             IsPassword = !IsPassword;
-            IsPasswordIcon = IsPassword ? "eye" : "eye-slash";
+            PasswordToggleText = IsPassword ? "Show" : "Hide";
         }
 
         [RelayCommand]
         private async Task ClearCredentialsTappedAsync()
         {
             if (IsBusy) return;
-            bool confirmed = await Shell.Current.DisplayAlertAsync("Confirm", "Clear saved credentials?", "Yes", "No");
+            bool confirmed = await Shell.Current.DisplayAlertAsync("Confirm", "Clear saved login ID?", "Yes", "No");
             if (!confirmed || IsBusy) return;
 
             try
             {
                 using var db = new DatabaseContext();
                 await db.ForgetLoginNameAsync();
+                RememberLoginId = false;
+                LoginError = string.Empty;
                 LoginID.Value = string.Empty;
                 Password.Value = string.Empty;
             }

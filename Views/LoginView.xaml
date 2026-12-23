@@ -2,7 +2,6 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="FmtMauiBallistic.Views.LoginView"
-             xmlns:behaviors="clr-namespace:FmtMauiBallistic.Behaviors"
              xmlns:myControls="clr-namespace:FmtMauiBallistic.Views.Controls"
              xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"
              xmlns:convert="clr-namespace:FmtMauiBallistic.Converters"
@@ -20,154 +19,81 @@
     </Shell.BackButtonBehavior>
 
     <ContentPage.Resources>
-        <ResourceDictionary>
-            <convert:FirstValidationErrorConverter x:Key="FirstErrorConverter" />
-            <convert:BoolInverseConverter x:Key="InverseBool" />
-
-            <Style x:Key="labelTitle" TargetType="Label">
-                <Setter Property="TextColor" Value="{AppThemeBinding Dark={StaticResource TextHeadingDarkModeColor}, Light={StaticResource TextHeadingLightModeColor}}" />
-                <Setter Property="FontSize" Value="24" />
-                <Setter Property="FontAttributes" Value="Bold" />
-            </Style>
-
-            <Style x:Key="bodyLabel" TargetType="Label">
-                <Setter Property="TextColor" Value="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}" />
-            </Style>
-
-            <Style x:Key="linkLabel" TargetType="Label">
-                <Setter Property="TextColor" Value="{StaticResource LightBlue}" />
-                <Setter Property="FontAttributes" Value="Bold" />
-            </Style>
-        </ResourceDictionary>
+        <convert:FirstValidationErrorConverter x:Key="FirstErrorConverter" />
+        <convert:BoolInverseConverter x:Key="InverseBool" />
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#153854, Dark=#E6F2FA}" />
+        </Style>
+        <Style TargetType="Button" x:Key="Link">
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#006964, Dark=#66E2D4}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="MinimumHeightRequest" Value="44" />
+        </Style>
+        <Style TargetType="Border" x:Key="Field">
+            <Setter Property="Stroke" Value="{AppThemeBinding Light=#9BB3C4, Dark=#54778C}" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+            <Setter Property="Padding" Value="12,3" />
+            <Setter Property="MinimumHeightRequest" Value="52" />
+        </Style>
     </ContentPage.Resources>
-
-    <ScrollView>
-        <Grid>
-            <Grid VerticalOptions="Center"
-                  HorizontalOptions="Fill"
-                  RowDefinitions="140,Auto,Auto,Auto,Auto"
-                  RowSpacing="10">
-
-                <Image Grid.Row="0" Source="fmticon.png" HeightRequest="140" />
-
-                <!-- Entry fields -->
-                <VerticalStackLayout Grid.Row="1" HorizontalOptions="Center">
-                    <Label Style="{StaticResource labelTitle}" Text="User Login"
-                           HorizontalOptions="Center" Margin="0,0,0,15" />
-
-                    <!-- Login ID -->
-                    <HorizontalStackLayout>
-                        <Border ZIndex="1" HeightRequest="53" WidthRequest="53" StrokeShape="RoundRectangle 26"
-                                Padding="0" Style="{StaticResource FmtBorder}">
-                            <Image HeightRequest="25" WidthRequest="25">
-                                <Image.Source>
-                                    <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconUser}" Size="15"
-                                                     Color="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource LightBlue}}" />
-                                </Image.Source>
-                            </Image>
+    <Grid BackgroundColor="{AppThemeBinding Light=#F3F8FC, Dark=#091D30}">
+        <ScrollView IsEnabled="{Binding IsNotBusy}">
+            <VerticalStackLayout Spacing="18" Padding="20,28" MaximumWidthRequest="480"
+                                 VerticalOptions="Center" HorizontalOptions="Fill">
+                <Border BackgroundColor="White" StrokeThickness="0" StrokeShape="RoundRectangle 18"
+                        HorizontalOptions="Center" Padding="16,6">
+                    <Image Source="fmticon.png" HeightRequest="76" WidthRequest="128" Aspect="AspectFit"
+                           SemanticProperties.Description="Falcon Mega Track" />
+                </Border>
+                <Border BackgroundColor="{AppThemeBinding Light=White, Dark=#102D44}"
+                        StrokeThickness="0" StrokeShape="RoundRectangle 22" Padding="20">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Sign in" FontSize="28" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1" />
+                        <Label Text="Login ID" FontAttributes="Bold" Margin="0,8,0,0" />
+                        <Border Style="{StaticResource Field}">
+                            <myControls:BorderlessEntry Text="{Binding LoginID.Value, Mode=TwoWay}"
+                                SemanticProperties.Description="Login ID" IsSpellCheckEnabled="False"
+                                IsTextPredictionEnabled="False" ReturnType="Next" Completed="FocusPassword"
+                                TextChanged="LoginChanged" TextColor="{AppThemeBinding Light=#153854, Dark=White}" />
                         </Border>
-                        <Border HeightRequest="45" Margin="-20,0,0,0" Padding="0" Style="{StaticResource FmtBorder}">
-                            <myControls:BorderlessEntry x:Name="LoginId"
-                                                        Text="{Binding LoginID.Value, Mode=TwoWay}"
-                                                        Margin="28,0,0,0" VerticalOptions="Center"
-                                                        Placeholder="Login ID" MinimumWidthRequest="210"
-                                                        ReturnType="Next"
-                                                        TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}">
-                                <Entry.Behaviors>
-                                    <behaviors:EventToCommandBehavior EventName="TextChanged" Command="{Binding ValidateLoginIDCommand}" />
-                                    <behaviors:EventToCommandBehavior EventName="Unfocused" Command="{Binding ValidateLoginIDCommand}" />
-                                </Entry.Behaviors>
-                            </myControls:BorderlessEntry>
-                        </Border>
-                    </HorizontalStackLayout>
-
-                    <Label HorizontalOptions="Center"
-                           Style="{StaticResource ValidationErrorLabelStyle}"
-                           Text="{Binding LoginID.Errors, Converter={StaticResource FirstErrorConverter}}"
-                           IsVisible="{Binding LoginID.IsValid, Converter={StaticResource InverseBool}}" />
-
-                    <!-- Password -->
-                    <HorizontalStackLayout Margin="0,10,0,0">
-                        <Border ZIndex="1" HeightRequest="53" WidthRequest="53" StrokeShape="RoundRectangle 26"
-                                Padding="0" Style="{StaticResource FmtBorder}">
-                            <Image HeightRequest="25" WidthRequest="25">
-                                <Image.Source>
-                                    <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconLock}" Size="15"
-                                                     Color="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource LightBlue}}" />
-                                </Image.Source>
-                            </Image>
-                        </Border>
-                        <Border HeightRequest="45" Margin="-20,0,0,0" Padding="0" Style="{StaticResource FmtBorder}">
-                            <Grid ColumnDefinitions="*,35">
-                                <myControls:BorderlessEntry Grid.Column="0" x:Name="Password"
-                                                            Text="{Binding Password.Value, Mode=TwoWay}"
-                                                            IsPassword="{Binding IsPassword}"
-                                                            Margin="28,0,0,0" VerticalOptions="Center"
-                                                            Placeholder="Password" MinimumWidthRequest="180"
-                                                            ReturnType="Done"
-                                                            ReturnCommand="{Binding LoginUserCommand}"
-                                                            TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}">
-                                    <Entry.Behaviors>
-                                        <behaviors:EventToCommandBehavior EventName="TextChanged" Command="{Binding ValidatePasswordCommand}" />
-                                        <behaviors:EventToCommandBehavior EventName="Unfocused" Command="{Binding ValidatePasswordCommand}" />
-                                    </Entry.Behaviors>
-                                </myControls:BorderlessEntry>
-
-                                <Label Grid.Column="1" Text="{Binding IsPasswordIcon}" FontFamily="FAR" FontSize="15"
-                                       VerticalOptions="Center" Margin="0,0,9,0"
-                                       TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}">
-                                    <Label.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding ShowPasswordTappedCommand}" />
-                                    </Label.GestureRecognizers>
-                                </Label>
+                        <Label Text="{Binding LoginID.Errors, Converter={StaticResource FirstErrorConverter}}"
+                               IsVisible="{Binding LoginID.IsValid, Converter={StaticResource InverseBool}}"
+                               TextColor="{AppThemeBinding Light=#B42318, Dark=#FFAEA6}" />
+                        <Label Text="Password" FontAttributes="Bold" Margin="0,6,0,0" />
+                        <Border Style="{StaticResource Field}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <myControls:BorderlessEntry x:Name="PasswordField" TextChanged="PasswordChanged" Text="{Binding Password.Value, Mode=TwoWay}"
+                                    SemanticProperties.Description="Password" IsPassword="{Binding IsPassword}"
+                                    IsTextPredictionEnabled="False" IsSpellCheckEnabled="False"
+                                    TextColor="{AppThemeBinding Light=#153854, Dark=White}"
+                                    ReturnType="Done" ReturnCommand="{Binding LoginUserCommand}" />
+                                <Button Grid.Column="1" Style="{StaticResource Link}" Text="{Binding PasswordToggleText}"
+                                        Command="{Binding ShowPasswordTappedCommand}" />
                             </Grid>
                         </Border>
-                    </HorizontalStackLayout>
-
-                    <Label HorizontalOptions="Center"
-                           Style="{StaticResource ValidationErrorLabelStyle}"
-                           Text="{Binding Password.Errors, Converter={StaticResource FirstErrorConverter}}"
-                           IsVisible="{Binding Password.IsValid, Converter={StaticResource InverseBool}}" />
-
-                    <Label HorizontalOptions="End" Text="Clear Credentials"
-                           Style="{StaticResource bodyLabel}">
-                        <Label.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding ClearCredentialsTappedCommand}" />
-                        </Label.GestureRecognizers>
-                    </Label>
-
-                    <Button Text="Sign in"
-                            Command="{Binding LoginUserCommand}"
-                            IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
-                            TextColor="White" Background="{StaticResource LightBlue}"
-                            FontAttributes="Bold" HorizontalOptions="Center"
-                            WidthRequest="150" CornerRadius="20" Margin="0,10,0,10" />
-                </VerticalStackLayout>
-
-                <!-- Help links -->
-                <VerticalStackLayout Grid.Row="2" HorizontalOptions="Center" Spacing="5">
-                    <Label Text="Forgot Your Password?" Style="{StaticResource linkLabel}">
-                        <Label.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding ForgotPasswordTappedCommand}" />
-                        </Label.GestureRecognizers>
-                    </Label>
-                    <HorizontalStackLayout>
-                        <Label Text="Don't have an account? " Style="{StaticResource bodyLabel}" />
-                        <Label Text="Contact Support" Style="{StaticResource linkLabel}">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SignUpTappedCommand}" />
-                            </Label.GestureRecognizers>
-                        </Label>
-                    </HorizontalStackLayout>
-                </VerticalStackLayout>
-
-                <!-- Footer -->
-                <Label Grid.Row="3" HorizontalOptions="Center" Text="Falcon Mega Track" Style="{StaticResource bodyLabel}" />
-                <Label Grid.Row="4" HorizontalOptions="Center" Text="{Binding AppVersion}" FontSize="12" Style="{StaticResource bodyLabel}" />
-            </Grid>
-
-            <!-- Busy overlay drawn last so it sits on top -->
-            <myControls:ActivityIndicatorContentView IsVisible="{Binding IsBusy}" />
-        </Grid>
-    </ScrollView>
+                        <Label Text="{Binding Password.Errors, Converter={StaticResource FirstErrorConverter}}"
+                               IsVisible="{Binding Password.IsValid, Converter={StaticResource InverseBool}}"
+                               TextColor="{AppThemeBinding Light=#B42318, Dark=#FFAEA6}" />
+                        <Grid ColumnDefinitions="Auto,*">
+                            <CheckBox IsChecked="{Binding RememberLoginId, Mode=TwoWay}"
+                                      Color="{AppThemeBinding Light=#007672, Dark=#66E2D4}"
+                                      SemanticProperties.Description="Remember login ID" />
+                            <Label Grid.Column="1" Text="Remember login ID" VerticalOptions="Center" />
+                        </Grid>
+                        <Label Text="{Binding LoginError}" IsVisible="{Binding HasLoginError}"
+                               TextColor="{AppThemeBinding Light=#B42318, Dark=#FFAEA6}" />
+                        <Button Text="Sign in" Command="{Binding LoginUserCommand}" TextColor="White"
+                                BackgroundColor="#006F6B" FontAttributes="Bold" CornerRadius="12" MinimumHeightRequest="52" />
+                        <Button Text="Forgot password?" Style="{StaticResource Link}" Command="{Binding ForgotPasswordTappedCommand}" />
+                        <Button Text="Clear saved login ID" Style="{StaticResource Link}" Command="{Binding ClearCredentialsTappedCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Button Text="Contact support" Style="{StaticResource Link}" Command="{Binding SignUpTappedCommand}" />
+                <Label Text="{Binding AppVersion}" FontSize="12" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <myControls:ActivityIndicatorContentView IsVisible="{Binding IsBusy}" />
+    </Grid>
 </ContentPage>

@@ -12,6 +12,20 @@ public partial class LoginView : ContentPage
         BindingContext = _vm = vm;
     }
 
+    private void FocusPassword(object? sender, EventArgs e) => PasswordField.Focus();
+
+    private void LoginChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (BindingContext is LoginViewModel vm && !vm.LoginID.IsValid)
+            vm.ValidateLoginIDCommand.Execute(null);
+    }
+
+    private void PasswordChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (BindingContext is LoginViewModel vm && !vm.Password.IsValid)
+            vm.ValidatePasswordCommand.Execute(null);
+    }
+
     protected override async void OnAppearing()
     {
         base.OnAppearing();
