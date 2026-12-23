@@ -14,7 +14,6 @@ namespace FmtMauiBallistic.Views
             InitializeComponent();
 
             BindingContext = _vm = vm;
-
         }
 
         private int badgeGeneration;

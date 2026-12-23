@@ -1,0 +1,95 @@
+using FmtMauiBallistic;
+using FmtMauiBallistic.Data;
+using FmtMauiBallistic.Models;
+using FmtMauiBallistic.Services;
+using Microsoft.Maui.Storage;
+
+static void Check(bool ok, string message)
+{
+    if (!ok) throw new InvalidOperationException(message);
+}
+
+var now = DateTime.UtcNow;
+var token = new JwtTokenModel { AccessToken = "test-secret", ExpiresIn = 3600 };
+SessionStore.SetExpiry(token, now);
+Check(token.ExpiresOn == now.AddHours(1), "Relative lifetime");
+var expired = new JwtTokenModel { AccessToken = "old", ExpiresOn = now.AddMinutes(-1), ExpiresIn = 999 };
+SessionStore.SetExpiry(expired, now);
+Check(!SessionStore.IsValid(expired), "Absolute expiry must win");
+var user = new LoggedInUser { JwtToken = token, UserName = "A", UserGuid = Guid.NewGuid(), LoggedInUserRoles = [] };
+Preferences.Set("theme", "dark");
+Preferences.Set("LoggedInUser", "legacy");
+await SessionStore.SaveAsync(user);
+string id = SessionStore.Snapshot;
+Check((await SessionStore.ReadAsync(id))?.UserName == "A", "Restore");
+Check(!Preferences.Values.Values.Any(v => v.ToString()!.Contains(token.AccessToken)), "Token in preferences");
+user.UserName = "B";
+user.UserGuid = Guid.NewGuid();
+await SessionStore.SaveAsync(user);
+Check(await SessionStore.ReadAsync(id) == null, "Stale session");
+SessionStore.Clear();
+Check(SessionStore.Snapshot == "" && SecureStorage.Default.Values.Count == 0, "Logout");
+Check(Preferences.Values.Count == 1 && Preferences.Get("theme", "") == "dark", "Unrelated settings");
+user.LoggedInUserRoles = null;
+try { await SessionStore.SaveAsync(user); }
+catch (InvalidOperationException) { }
+Check(SessionStore.Snapshot == "", "Missing roles");
+Console.WriteLine("Session checks passed.");
+
+SQLitePCL.Batteries_V2.Init();
+try
+{
+    using var db = new DatabaseContext();
+    var original = new UserProfileModel { UserName = "staff", Password = "legacy", LastIndexOfNotificationReceived = 7 };
+    await db.AddItemAsync(original);
+    await db.AddItemAsync(new NotificationsModel { ReceivedOn = now });
+    await db.RemoveLegacyPasswordsAsync();
+    var account = Guid.NewGuid();
+    await db.PrepareProfileAsync("staff", account, false);
+    var profile = (await db.GetAllAsync<UserProfileModel>())!.Single();
+    Check(profile.UserName == "" && profile.Password == "", "Forgotten credentials");
+    Check(profile.LastIndexOfNotificationReceived == 7 && await db.CountUnreadAsync() == 1, "Upgrade history");
+    await db.SaveNotificationsAsync(profile, 8, [new NotificationsModel { ReceivedOn = now }], () => {});
+    await db.PrepareProfileAsync("staff", account, true);
+    profile = (await db.GetAllAsync<UserProfileModel>())!.Single();
+    Check(profile.LastIndexOfNotificationReceived == 8 && await db.CountUnreadAsync() == 2, "Same account");
+    await db.PrepareProfileAsync("other", Guid.NewGuid(), true);
+    profile = (await db.GetAllAsync<UserProfileModel>())!.Single();
+    Check(profile.LastIndexOfNotificationReceived == 0 && await db.CountUnreadAsync() == 0, "Account switch");
+    Console.WriteLine("SQLite checks passed.");
+}
+finally
+{
+    SQLite.SQLiteAsyncConnection.ResetPool();
+    File.Delete(FmtAppContants.DatabasePath);
+}
+
+// Platform substitutes for running these checks without Android/iOS workloads.
+namespace FalconMegaSolutions.BaseStandard.Enums { public enum FmtUserRole { Customer } }
+namespace FmtMauiBallistic
+{
+    static class App { public static LoggedInUser? LoggedInUser { get; set; } }
+    static class FmtAppContants { public static readonly string DatabasePath = Path.GetTempFileName(); }
+}
+namespace Microsoft.Maui.Storage
+{
+    static class Preferences
+    {
+        public static Dictionary<string, object> Values { get; } = new();
+        public static T Get<T>(string key, T fallback) => Values.TryGetValue(key, out var value) ? (T)value : fallback;
+        public static void Set<T>(string key, T value) => Values[key] = value!;
+        public static bool Remove(string key) => Values.Remove(key);
+    }
+    class SecureStorage
+    {
+        public static SecureStorage Default { get; } = new();
+        public Dictionary<string, string> Values { get; } = new();
+        public Task SetAsync(string key, string value)
+        {
+            Values[key] = value;
+            return Task.CompletedTask;
+        }
+        public Task<string?> GetAsync(string key) => Task.FromResult(Values.GetValueOrDefault(key));
+        public bool Remove(string key) => Values.Remove(key);
+    }
+}

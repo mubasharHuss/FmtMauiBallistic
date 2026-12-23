@@ -126,6 +126,8 @@
 
 	<PropertyGroup Condition="'$(TargetFramework)'=='net11.0-ios'">
 		<ApplicationId>com.falconmegasolutions.iosfmt</ApplicationId>
+		<!-- SecureStorage needs an app-specific Keychain group on simulators. -->
+		<CodesignEntitlements Condition="'$(CodesignEntitlements)' == '' And ($(RuntimeIdentifier.StartsWith('iossimulator-')) Or ('$(RuntimeIdentifier)' == '' And $(_iOSRuntimeIdentifier.StartsWith('iossimulator-'))))">Platforms/iOS/Simulator.entitlements.plist</CodesignEntitlements>
 		<ProvisioningType>automatic</ProvisioningType>
 		<CodesignKey>Apple Development: Created via API (H5P96GR332)</CodesignKey>
 		<CodesignProvision>VS: com.falconmegasolutions.iosfmt Development</CodesignProvision>
@@ -143,6 +145,7 @@
 		<!-- Older local copies may still contain the retired foreground service and boot receiver. -->
 		<Compile Remove="Platforms/Android/FmtForgroundService.cs;Platforms/Android/BootReceiver.cs" />
 		<AndroidResource Remove="Resources\Scripts\**" />
+		<Compile Remove="tests/**/*.cs" />
 		<Compile Remove="Resources\Scripts\**" />
 		<EmbeddedResource Remove="Resources\Scripts\**" />
 		<MauiCss Remove="Resources\Scripts\**" />
