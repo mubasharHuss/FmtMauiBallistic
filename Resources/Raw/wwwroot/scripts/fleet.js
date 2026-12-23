@@ -1,0 +1,295 @@
+'use strict';
+const el = id => document.getElementById(id);
+const call = (name, ...args) => window.HybridWebView.InvokeDotNet(name, args);
+const emptyId = '00000000-0000-0000-0000-000000000000';
+const all = { id: emptyId, name: '' };
+const sheet = el('sheet');
+const query = el('query');
+let assets = [], selected = all, positions = [], visible = [];
+let map, report = 1, busy = false, panel = '', statusFilter = '', collapsed = false;
+const statuses = ['Moving', 'Stopped', 'Offline', 'Unknown'];
+
+function escapeText(value) {
+    const span = document.createElement('span');
+    span.textContent = value ?? '—';
+    return span.innerHTML;
+}
+
+function speed(p) {
+    const value = p.SpeedOverGround ?? p.Speed;
+    return value == null || value === '' || !(+value >= 0) ? null : Number(value);
+}
+
+function fleetStatus(p) {
+    if (p.IsOffline === true || p.IsOnline === false || p.Status === 'Offline') return 'Offline';
+    if (p.IsMoving != null) return p.IsMoving ? 'Moving' : 'Stopped';
+    return speed(p) == null ? 'Unknown' : speed(p) > 0 ? 'Moving' : 'Stopped';
+}
+
+function timestamp(p) {
+    const raw = String(p.MessageUTC ?? '');
+    return new Date(/^\d{4}-\d\d-\d\dT[\d:.]+$/.test(raw) ? raw + 'Z' : raw);
+}
+
+function source(p) {
+    return escapeText(p.NetworkTypeDisplayName || (p.NetworkType === 5 ? 'AIS' : p.NetworkType));
+}
+
+function search() {
+    const term = query.value.trim().toLowerCase();
+    el('clear').hidden = !term && report === 1;
+    const results = el('results');
+    results.replaceChildren();
+    for (const asset of [all, ...assets]) {
+        if (asset !== all && ![asset.name, asset.mobile].some(v => String(v ?? '').toLowerCase().includes(term))) continue;
+        const button = document.createElement('button');
+        button.innerHTML = escapeText(asset.name || 'All vessels') + '<small>' + escapeText(asset.mobile || '') + '</small>';
+        button.onclick = () => select(asset);
+        results.append(button);
+    }
+    results.hidden = false;
+}
+
+function dismiss() {
+    el('results').hidden = true;
+    query.value = selected.name || '';
+    el('clear').hidden = report === 1;
+    query.blur();
+}
+
+function selectMarker(p) {
+    const matches = assets.filter(a => a.id === p.AssetGuid);
+    const list = matches.length ? matches : assets.filter(a => a.name === p.AssetName);
+    if (list.length !== 1) return false;
+    select(list[0]);
+    return true;
+}
+
+async function select(asset) {
+    if (busy) return;
+    busy = true;
+    try {
+        if (!await call('SelectFleetAsset', asset.id)) throw Error('Unavailable vessel');
+        selected = asset;
+        report = asset.id === emptyId ? 1 : 2;
+        statusFilter = panel = '';
+        collapsed = false;
+        dismiss();
+        fmtMap.setSelectedAsset(asset.id);
+    } catch (error) {
+        showError(error);
+        return;
+    } finally {
+        busy = false;
+    }
+    await getPositionsList(report);
+}
+
+function showError(error) {
+    console.error(error);
+    el('mapStatus').textContent = 'Unable to load fleet. Tap refresh to retry.';
+    el('mapStatus').hidden = false;
+}
+
+// The native date and position-count filters also call this entry point.
+async function getPositionsList(type) {
+    if (busy) return { result: 0, operationName: 'busy' };
+    busy = true;
+    try {
+        report = type;
+        el('mapStatus').hidden = true;
+        el('refresh').disabled = true;
+        const method = [null, 'GetAllAssetsPositionListAsync', 'GetAssetPositionsListAsync',
+            'GetAssetPositionsListDateWiseAsync'][type];
+        const result = await call(method);
+        positions = (result.vesselPositions ?? result.assetPositionMessages ?? []).map(item =>
+            Object.fromEntries(Object.entries(item).map(([key, value]) => [key[0].toUpperCase() + key.slice(1), value])));
+        if (type !== 1) {
+            positions.sort((a, b) => timestamp(b) - timestamp(a));
+            positions.forEach(p => p.AssetName ||= selected.name);
+        }
+        render();
+        draw();
+        fit();
+        return { result: type, operationName: 'reportType' };
+    } catch (error) {
+        positions = [];
+        draw();
+        render();
+        showError(error);
+        return { result: 0, operationName: 'error' };
+    } finally {
+        busy = false;
+        el('refresh').disabled = false;
+    }
+}
+
+function draw() {
+    visible = positions.filter(p => !statusFilter || fleetStatus(p) === statusFilter);
+    fmtMap.drawPositions(visible, report === 1);
+}
+
+function fit() {
+    map.invalidateSize({ animate: false });
+    const bounds = visible.filter(p => p.Latitude != null && p.Longitude != null &&
+        Math.abs(p.Latitude) <= 90 && Math.abs(p.Longitude) <= 180).map(p => [+p.Latitude, +p.Longitude]);
+    if (bounds.length) map.fitBounds(bounds, { animate: false, paddingTopLeft: [48, 86], paddingBottomRight: [74, 62], maxZoom: report === 1 ? 7 : 14 });
+}
+
+function layers() {
+    const { bases, overlays, active } = fmtMap.availableLayers();
+    const names = { BASEMAP_LIGHT: 'Light', BASEMAP_DARK: 'Dark', OPEN_SEA: 'OpenSeaMap', ESRI_SATELLITE: 'Satellite' };
+    return `<h2>Map layers ${closeButton}</h2><h3>Base map</h3>
+        <div class="tiles">${bases.map(b => {
+            const image = `<svg viewBox="0 0 200 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <g fill="none" stroke="currentColor" opacity=".5">
+                    <path d="M-5 63Q20 42 43 55T90 53T130 70T175 72L210 54"/>
+                    <path d="M-5 71Q20 50 43 63T90 61T130 78T175 80L210 62"/>
+                    <path d="M-5 83Q20 62 43 75T90 73T130 90T175 92L210 74"/>
+                </g>
+                <path fill="var(--land)" d="M0 0H200V45L187 51L182 46L177 55L166 57L152 69L132 61L129 51L118 52L112 37L98 43L90 36L72 48L59 50L43 45L37 38L21 43L12 39L0 50Z"/>
+                <path fill="var(--hill)" d="M0 0H65L47 12L30 10L24 23L0 34ZM94 0H200V21L167 34L148 21L123 25Z"/>
+                <g stroke="var(--road)" fill="none" stroke-width="1.4">
+                    <path d="M0 29L20 35L40 25L49 35L76 40L109 27L128 40L149 46L200 30M27 0L40 25L62 19L76 40M109 27L124 0M149 46L152 62M150 0L165 22L149 46"/>
+                    <path d="M4 5L38 10L62 19L103 10L137 29L165 22L182 43M83 0L80 27L49 35"/>
+                </g>
+            </svg>`;
+            return `<button data-base="${b.key}" aria-pressed="${active === b.key}">
+                <span class="${b.key}">${image}</span>${escapeText(names[b.key] || b.title)}</button>`;
+        }).join('')}</div>
+        ${overlays.map(o => `<label class="toggle">${escapeText(o.title)}
+            <input type="checkbox" data-overlay="${o.key}" ${o.active ? 'checked' : ''}></label>`).join('')}`;
+}
+
+const closeButton = '<button data-action="close" aria-label="Close">×</button>';
+function legend() {
+    return statuses.map(status => {
+        const count = positions.filter(p => fleetStatus(p) === status).length;
+        if (!count && status === 'Unknown' && !statusFilter) return '';
+        return `<button data-status="${status}" aria-pressed="${statusFilter === status}">
+            <i class="dot ${status}"></i>${status} (${count})</button>`;
+    }).join('');
+}
+
+function vessel() {
+    const p = positions[0];
+    const title = `<h2><i class="fas fa-ship"></i><strong>${escapeText(selected.name)}</strong>`;
+    if (panel === 'history') {
+        const dates = positions.map(timestamp);
+        const day = d => isNaN(d) ? '—' : d.toLocaleDateString('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
+        const multiple = dates.length && day(dates[0]) !== day(dates[dates.length - 1]);
+        return title + `</h2><nav>
+            <button data-action="close"><i class="far fa-map"></i>Map</button>
+            <button aria-current="page" data-action="history"><i class="fas fa-clock-rotate-left"></i>History</button>
+            <button data-action="alerts"><i class="fas fa-triangle-exclamation"></i>Alerts</button>
+            <button data-action="home"><i class="fas fa-house"></i>Home</button></nav>
+            <h3>Position history<button data-action="filter"><i class="far fa-calendar"></i> ${multiple ? 'Dates' : day(dates[0])}</button></h3>
+            <table><thead><tr><th>Time (UTC)</th><th>Source</th><th>Type</th></tr></thead><tbody>
+            ${positions.map((row, i) => `<tr data-index="${i}"><td>${multiple ? day(dates[i]) + ' ' : ''}${isNaN(dates[i]) ? '—' : dates[i].toISOString().slice(11, 19)}</td>
+            <td>${source(row)}</td><td>${escapeText(row.PositionMessageTypeName || row.PositionMessageType)}</td></tr>`).join('')}
+            </tbody></table>`;
+    }
+    if (!p) return title + '</h2><p>No positions found</p>';
+    const course = p.CourseOverGround;
+    const status = fleetStatus(p);
+    return title + `<small><i class="dot ${status}"></i>${status}</small></h2>
+        <div class="metrics"><div>Speed<b>${speed(p) == null ? '—' : speed(p).toFixed(1) + ' kn'}</b></div>
+        <div>Course<b>${course != null && course >= 0 && course < 360 ? String(Math.round(course) % 360).padStart(3, '0') + '°' : '—'}</b></div>
+        <div>Source<b>${source(p)}</b></div></div>
+        <button class="primary" data-action="history"><i class="fas fa-clock-rotate-left"></i> Position history</button>`;
+}
+
+function render() {
+    let body;
+    if (panel === 'layers') body = layers();
+    else if (panel === 'options') body = `<h2>Vessel options${closeButton}</h2>
+        <button class="primary" data-action="filter">Filter positions</button>
+        <button class="primary" data-action="tools">History and polling controls</button>`;
+    else if (panel === 'filter') body = `<h2>Fleet filters${closeButton}</h2><div class="legend">${legend()}</div>
+        <button class="primary" data-action="tools">Fleet positions</button>`;
+    else if (report !== 1) body = vessel();
+    else body = `<h2>Fleet overview<button data-action="collapse" aria-label="Toggle overview">
+        <i class="fas fa-chevron-${collapsed ? 'up' : 'down'}"></i></button></h2>
+        ${collapsed ? '' : '<div class="legend">' + legend() + '</div>'}`;
+    sheet.innerHTML = '<button class="handle" data-action="collapse" aria-label="Toggle panel"></button>' +
+        (collapsed && report !== 1 && !panel ? '' : body);
+    sheet.scrollTop = 0;
+    map.invalidateSize({ animate: false });
+}
+
+function changePanel(next) {
+    panel = next;
+    collapsed = false;
+    render();
+}
+
+sheet.onclick = event => {
+    const target = event.target.closest('button,tr');
+    if (!target) return;
+    const { base, status, action, index } = target.dataset;
+    if (base) {
+        fmtMap.setBaseLayer(base);
+        render();
+    } else if (status) {
+        statusFilter = statusFilter === status ? '' : status;
+        changePanel('');
+        draw();
+        fit();
+    } else if (index != null) {
+        const p = positions[index];
+        changePanel('');
+        if (p.Latitude != null && p.Longitude != null) map.setView([p.Latitude, p.Longitude], 14);
+    } else if (action === 'collapse' && !panel) {
+        collapsed = !collapsed;
+        render();
+    } else if (action === 'history') {
+        changePanel('history');
+        fit();
+    } else if (action === 'alerts') call('MapAlertsAsync');
+    else if (action === 'home') call('MapHomeAsync');
+    else if (action === 'tools') call('PositionHistoryClickedAsync');
+    else if (action === 'filter') {
+        if (panel === 'options') changePanel('');
+        call('PositionFilterClickedAsync');
+    }
+    else if (action) changePanel('');
+};
+sheet.onchange = e => fmtMap.toggleOverlay(e.target.dataset.overlay, e.target.checked);
+
+function dismissPanels() {
+    dismiss();
+    if (panel) changePanel('');
+}
+
+function redrawFleet() {
+    if (report === 1) draw();
+}
+
+async function start() {
+    try {
+        map = await window.initFmtMap('map');
+        if (!map) throw Error('Map unavailable');
+        map.off('zoomend', redrawFleet);
+        map.on('zoomend', redrawFleet);
+        map.off('click', dismissPanels).on('click', dismissPanels);
+        const fleet = await call('GetFleetAsync');
+        assets = fleet.assets;
+        await select(fleet.id === emptyId ? all : fleet);
+    } catch (error) { showError(error); }
+}
+
+query.onfocus = query.oninput = search;
+el('back').onclick = () => {
+    if (!el('results').hidden) dismiss();
+    else if (panel) changePanel('');
+    else call('MapBackAsync');
+};
+el('clear').onclick = () => select(all);
+el('refresh').onclick = () => !map || !assets.length ? start() : getPositionsList(report);
+el('layers').onclick = () => { dismiss(); changePanel(panel === 'layers' ? '' : 'layers'); };
+el('center').onclick = fit;
+el('filter').onclick = () => {
+    dismiss();
+    changePanel(report === 1 ? 'filter' : 'options');
+};
+start();

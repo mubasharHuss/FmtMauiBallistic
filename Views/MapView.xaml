@@ -8,72 +8,14 @@
              xmlns:vm="clr-namespace:FmtMauiBallistic.ViewModel"     
              Shell.FlyoutBehavior="Disabled"
              Shell.TabBarIsVisible="False"
-             Title="Map">
-    <Grid RowDefinitions="Auto,*">
-
-        <controls:ActivityIndicatorContentView 
-            Grid.RowSpan="2" 
-            x:Name="activityIndicator" 
-            IsVisible="{Binding IsBusy}" />
-
-        <Grid Grid.Row="0" ZIndex="2" Padding="10,5">
-            <SearchBar x:Name="assetSearchBar"
-                       Placeholder="Search Fleet"
-                       TextChanged="onChangeTextInSearchBar"
-                       Focused="assetSearchBar_Focused"
-                       IsSpellCheckEnabled="False"
-                       Style="{StaticResource FmtDeafultSearchbar}" />
-        </Grid>
-
-        <Border x:Name="assetSearchResults_Frame" 
-                MinimumHeightRequest="200" 
-                MaximumHeightRequest="300" 
-                Margin="10,10,10,0" 
-                VerticalOptions="Start" 
-                ZIndex="3"
-                Opacity="0.9"
-                Grid.Row="1"
-                Style="{StaticResource FmtBorder}">
-
-            <CollectionView x:Name="assetSearchResults"
-                            SelectionMode="Single"
-                            SelectionChanged="assetSearchResults_SelectedItem"
-                            ItemsLayout="VerticalList"
-                            ItemSizingStrategy="MeasureAllItems">
-
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-
-                        <Grid Padding="10,5" ColumnDefinitions="*,Auto">
-                            <Label Text="{Binding AssetName}" 
-                                   FontSize="15" 
-                                   VerticalOptions="Center" />
-
-                            <Label Text="{Binding MobileID}"
-                                   Grid.Column="1"
-                                   FontSize="Small"
-                                   Margin="15,0,0,0"
-                                   VerticalOptions="Center"
-                                   TextColor="{AppThemeBinding Dark={StaticResource LightGrey}, Light={StaticResource DarkGrey}}" />
-
-                            <BoxView Grid.ColumnSpan="2"
-                                     HeightRequest="0.5"
-                                     VerticalOptions="End"
-                                     BackgroundColor="#DDDDDD"/>
-                        </Grid>
-
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-        </Border>
-
+             Shell.NavBarIsVisible="False" BackgroundColor="White" Title="Fleet map">
+    <Grid>
+        <controls:ActivityIndicatorContentView x:Name="activityIndicator" ZIndex="5" IsVisible="False" />
         <HybridWebView x:Name="hybridWebView"
-                       Grid.Row="1"
                        ZIndex="1"
                        BackgroundColor="Transparent" />
 
         <bottomsheet:BottomSheet x:Name="mapviewBottomSheet" 
-                                 Grid.Row="1"
                                  Padding="10" 
                                  CornerRadius="20"
                                  HasHandle="True"

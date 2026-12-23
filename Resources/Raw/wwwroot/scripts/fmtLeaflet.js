@@ -10,17 +10,13 @@
  * every time the selected asset changes (setSelectedAsset).
  */
 function FmtLeafletMap() {
-    const self = this;
-
-    // false = hide layers the customer doesn't have; true = show them greyed out as "(add-on)"
-    const SHOW_LOCKED_LAYERS = false;
     const NAUTICAL_KEYS = ['NAUTICAL_CHART', 'OCEANWISE'];
 
     let mapobj = null;
     let vesselMarkerLayer = null;
     let vesselRoute = null;
     let seamarksLayer = null;
-    let pickerEl = null;
+
     let _lastVesselPositions = [];
 
     let _baseLayerRegistry = {};
@@ -68,29 +64,6 @@ function FmtLeafletMap() {
         el._t = setTimeout(() => el.classList.remove('show'), 2500);
     }
 
-    function darkenColor(hex, amount = 30) {
-        hex = hex.replace('#', '');
-        const c = i => Math.max(0, parseInt(hex.substring(i, i + 2), 16) - amount)
-            .toString(16).padStart(2, '0');
-        return `#${c(0)}${c(2)}${c(4)}`;
-    }
-
-    function getVesselMarkerImage(networkType, alertType, small, overrideColor) {
-        let color = overrideColor;
-        if (!color) {
-            if (alertType && alertType == 3) color = '#FA2020';
-            else if (networkType == 5) color = '#FFFC12';
-            else color = '#08963E';
-        }
-        if (small) {
-            return `<svg width="100%" height="100%" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid meet">
-              <path fill="${color}" stroke="${darkenColor(color, 40)}" fill-opacity="0.8" stroke-width="18" stroke-linejoin="round" transform="rotate(315 600 600)"
-                d="m249.6 417.088 319.744 43.072 39.168 310.272L845.12 178.88 249.6 417.088zm-129.024 47.168a32 32 0 0 1-7.68-61.44l777.792-311.04a32 32 0 0 1 41.6 41.6l-310.336 775.68a32 32 0 0 1-61.44-7.808L512 516.992l-391.424-52.736z"/></svg>`;
-        }
-        return `<svg width="100%" height="100%" viewBox="0 0 23 23" preserveAspectRatio="xMidYMid meet"><path d="M11.437 17.608 3.354 22.828l8.336 -21.536 8.337 21.536L11.944 17.608l-0.253 -0.163 -0.254 0.163Z" fill="${color}" stroke="${darkenColor(color, 40)}"></path></svg>`;
-    }
-
-    // ---------- layer entitlement ----------
     function hasAccess(key) {
         return _trackingLayers.some(x => (x.MapLayerKey ?? x.mapLayerKey) === key);
     }
@@ -126,13 +99,13 @@ function FmtLeafletMap() {
             maxBounds: [[-90, -540], [90, 540]],
             maxBoundsViscosity: 1
         }).setView([24.04321, 62.564749], 4);
-        L.control.zoom({ position: 'bottomleft' }).addTo(mapobj);
+        mapobj.attributionControl.setPrefix(false);
 
         if (!document.getElementById('fmt-basemap-filters')) {
             document.head.insertAdjacentHTML('beforeend',
                 '<style id="fmt-basemap-filters">' +
-                '.dark-map .leaflet-tile{filter:grayscale(100%) brightness(.65) contrast(1.15)}' +
-                '.high-contrast-map .leaflet-tile{filter:grayscale(100%) brightness(1) contrast(1.25)}' +
+                '.dark-map .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.85)}' +
+                '.seamark-layer .leaflet-tile{filter:saturate(1.6) hue-rotate(12deg)}' +
                 '</style>');
         }
 
@@ -140,7 +113,7 @@ function FmtLeafletMap() {
         const osmOpt = { maxZoom: 19, attribution: '&copy; OpenStreetMap' };
 
         const baseMapDark = L.tileLayer(osm, { ...osmOpt, className: 'dark-map', zIndex: _zIndexMap.BASEMAP_DARK });
-        const baseMapLight = L.tileLayer(osm, { ...osmOpt, className: 'high-contrast-map', zIndex: _zIndexMap.BASEMAP_LIGHT });
+        const baseMapLight = L.tileLayer(osm, { ...osmOpt, className: 'light-map', zIndex: _zIndexMap.BASEMAP_LIGHT });
         const otm = L.tileLayer(osm, { ...osmOpt, className: 'seamark-layer', zIndex: _zIndexMap.OPEN_SEA });
         const esri = L.tileLayer(
             'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -222,7 +195,7 @@ function FmtLeafletMap() {
             _overlayRegistry.GRATICULE = { key: 'GRATICULE', title: 'Graticule', layer: simpleGrid, active: false };
         }
 
-        buildLayerPicker();
+
 
         if (typeof ResizeObserver === 'function') {
             new ResizeObserver(() => mapobj.invalidateSize({ pan: false })).observe(mapobj.getContainer());
@@ -230,53 +203,13 @@ function FmtLeafletMap() {
         return mapobj;
     };
 
-    // ---------- layer picker (replaces the web page's external layer UI) ----------
-    function buildLayerPicker() {
-        const ctl = L.control({ position: 'topright' });
-        ctl.onAdd = () => {
-            pickerEl = L.DomUtil.create('details', 'leaflet-bar fmt-layer-picker');
-            L.DomEvent.disableClickPropagation(pickerEl);
-            L.DomEvent.disableScrollPropagation(pickerEl);
-            renderPicker();
-            return pickerEl;
-        };
-        ctl.addTo(mapobj);
-    }
+    // Available layers for the fleet sheet
+    this.availableLayers = () => ({
+        bases: Object.values(_baseLayerRegistry).filter(entry => !isLocked(entry)),
+        overlays: Object.values(_overlayRegistry).filter(entry => !isLocked(entry)),
+        active: _currentBaseKey
+    });
 
-    function renderPicker() {
-        if (!pickerEl) return;
-        const wasOpen = pickerEl.open;
-        pickerEl.innerHTML = '<summary>Map layers</summary>';
-
-        function group(title, registry, isOverlay) {
-            const entries = Object.values(registry).filter(e => SHOW_LOCKED_LAYERS || !isLocked(e));
-            if (!entries.length) return;
-
-            const fs = L.DomUtil.create('fieldset', '', pickerEl);
-            L.DomUtil.create('legend', '', fs).textContent = title;
-            entries.forEach(entry => {
-                const locked = isLocked(entry);
-                const label = L.DomUtil.create('label', '', fs);
-                const input = L.DomUtil.create('input', '', label);
-                input.type = isOverlay ? 'checkbox' : 'radio';
-                if (!isOverlay) input.name = 'fmt-base-layer';
-                input.checked = isOverlay ? mapobj.hasLayer(entry.layer) : entry.key === _currentBaseKey;
-                label.classList.toggle('is-locked', locked);
-                label.append(document.createTextNode(' ' + entry.title + (locked ? ' (add-on)' : '')));
-                input.addEventListener('change', () => {
-                    const ok = isOverlay
-                        ? self.toggleOverlay(entry.key, input.checked)
-                        : self.setBaseLayer(entry.key);
-                    if (!ok) renderPicker(); // revert UI
-                });
-            });
-        }
-        group('Base maps', _baseLayerRegistry, false);
-        group('Overlays', _overlayRegistry, true);
-        pickerEl.open = wasOpen;
-    }
-
-    // ---------- layer API (same names as web) ----------
     this.setBaseLayer = function (key) {
         const entry = _baseLayerRegistry[key];
         if (!entry) return false;
@@ -320,8 +253,8 @@ function FmtLeafletMap() {
         if (!mapobj) return;
 
         const cur = _baseLayerRegistry[_currentBaseKey];
-        if (cur && isLocked(cur)) {
-            if (mapobj.hasLayer(cur.layer)) mapobj.removeLayer(cur.layer);
+        if (!cur || isLocked(cur)) {
+            if (cur && mapobj.hasLayer(cur.layer)) mapobj.removeLayer(cur.layer);
             _currentBaseKey = null;
             const fallback = Object.values(_baseLayerRegistry).find(e => !isLocked(e));
             if (fallback) {
@@ -338,7 +271,7 @@ function FmtLeafletMap() {
             }
         });
 
-        renderPicker();
+
     };
 
     this.getLayerRegistrySnapshot = () =>
@@ -366,52 +299,47 @@ function FmtLeafletMap() {
         if (vesselRoute) { vesselRoute.remove(); vesselRoute = null; }
     };
 
-    this.addVesselImgMarkers = function (posArr, rt, overrideColor) {
+    this.drawPositions = function (positions, fleet) {
         this.clearVesselImgMarkerLayer();
-        _lastVesselPositions = posArr || [];
-        if (!posArr || !posArr.length) return;
-
-        const markers = [];
-        const bounds = [];
-
-        posArr.forEach((p, i) => {
-            if (!p) return;
-            try {
-                const small = i === posArr.length - 1 ? false : (rt == 2);
-                const svg = getVesselMarkerImage(p.NetworkType, p.PositionMessageType, small, overrideColor);
-                const size = small ? [21, 21] : [22, 22];
-                const anchor = small ? [11, 11] : [11.5, 11.5];
-                const icon = L.divIcon({ html: svg, iconSize: size, iconAnchor: anchor, className: 'leaflet-fmt-divIcon' });
-                const marker = L.marker([p.Latitude, p.Longitude], { icon, rotationAngle: p.CourseOverGround });
-
-                marker.AssetName = p.AssetName;
-                marker.AssetGuid = p.AssetGuid;
-                marker.PositionData = p;
-                marker.IsSmallMarker = small;
-                marker.ReturnMessageIndex = p.ReturnMessageIndex ? p.ReturnMessageIndex : -1;
-                marker.ReportType = rt;
-                marker.ShouldShowRouteStatistics = rt == 1 ? false : !small;
-
-                markers.push(marker);
-                bounds.push(L.latLng(p.Latitude, p.Longitude));
-            } catch (err) {
-                console.error('Marker error ' + p?.AssetName, err);
-            }
+        _lastVesselPositions = positions;
+        const groups = new Map();
+        const path = [];
+        positions.forEach((p, index) => {
+            if (p.Latitude == null || p.Longitude == null || Math.abs(p.Latitude) > 90 ||
+                Math.abs(p.Longitude) > 180 || !Number.isFinite(+p.Latitude + +p.Longitude)) return;
+            const point = L.latLng(+p.Latitude, +p.Longitude);
+            path.push(point);
+            const pixel = mapobj.project(point);
+            const cell = fleet && mapobj.getZoom() < 18
+                ? Math.floor(pixel.x / 38) + ':' + Math.floor(pixel.y / 38) : index;
+            if (!groups.has(cell)) groups.set(cell, []);
+            groups.get(cell).push({ p, point, index });
         });
-
-        if (!markers.length) return;
-
-        vesselMarkerLayer = L.featureGroup(markers).on('click', e => openMarkerPopup(e.layer, e.latlng));
-        if (rt == 2) {
-            vesselRoute = L.polyline(bounds, { color: 'black', weight: 2, opacity: .3 });
-            if (typeof vesselRoute.arrowheads === 'function')
-                vesselRoute.arrowheads({ yawn: 20, size: '10px', frequency: 'allvertices' });
+        vesselMarkerLayer = L.featureGroup();
+        for (const group of groups.values()) {
+            const { p, point, index } = group[0];
+            const cluster = group.length > 1;
+            const latest = !fleet && index === 0;
+            const size = cluster ? 38 : latest ? 52 : 26;
+            const html = cluster ? group.length : !fleet && !latest ? '<span class="waypoint"></span>' :
+                `<svg viewBox="0 0 32 32" style="transform:rotate(${Number(p.CourseOverGround) || 0}deg)">
+                  <path d="M16 2 L27 29 L16 23 L5 29 Z" fill="currentColor" stroke="white" stroke-width="${latest ? 2 : 1}"/></svg>
+                  ${latest ? '<b>' + esc(p.AssetName) + '</b>' : ''}`;
+            const icon = L.divIcon({ html, iconSize: [size, size],
+                className: 'pin ' + (cluster ? 'cluster' : (latest ? 'latest ' : '') + fleetStatus(p)) });
+            const marker = L.marker(point, { icon, title: cluster ? group.length + ' vessels' : String(p.AssetName || ''),
+                zIndexOffset: latest ? 1000 : 0 }).addTo(vesselMarkerLayer);
+            marker.ReturnMessageIndex = p.ReturnMessageIndex ?? -1;
+            marker.ShouldShowRouteStatistics = latest;
+            marker.on('click', () => {
+                if (cluster) mapobj.fitBounds(group.map(item => item.point), { padding: [30, 30] });
+                else if (!fleet || !selectMarker(p)) openMarkerPopup(marker, point);
+            });
         }
-        if (_vesselsVisible) {
-            vesselMarkerLayer.addTo(mapobj);
-            if (vesselRoute) vesselRoute.addTo(mapobj);
-        }
-        mapobj.fitBounds(bounds, { padding: [50, 50], maxZoom: rt == 1 ? 6 : 12 });
+        if (!fleet && path.length > 1)
+            vesselRoute = L.polyline(path, { color: '#00766e', weight: 3, interactive: false }).addTo(mapobj);
+        vesselMarkerLayer.addTo(mapobj);
+        if (!_vesselsVisible) this.toggleVessels(false);
     };
 
     // ---------- popup (data from .NET instead of /MapTracking/GetAssetPositionByReturnMessageIndex) ----------
@@ -491,9 +419,6 @@ function FmtLeafletMap() {
 // =====================================================================
 const fmtMap = new FmtLeafletMap();
 let fmtMapReady = null;
-let cascadeButtonLayer = null;
-let currentReportType = null;
-
 window.initFmtMap = function (divId) {
     if (!fmtMapReady) {
         fmtMapReady = fmtMap.initializeMap(divId).catch(err => {
@@ -505,60 +430,3 @@ window.initFmtMap = function (divId) {
     }
     return fmtMapReady;
 };
-
-// Called from MapView.xaml.cs (SyncSelectedAssetToMapAsync). Used by the nautical chart unlock rule.
-// Guid.Empty ("All" vessels) = 00000000-0000-0000-0000-000000000000, same as the web.
-window.setSelectedAsset = async function (assetGuid) {
-    window.selectedAsset = assetGuid;
-    try {
-        await window.initFmtMap('map');          // make sure layers/entitlements are loaded first
-        fmtMap.setSelectedAsset(assetGuid);      // refresh picker + drop layers the asset can't use
-    } catch (e) {
-        console.error('setSelectedAsset failed', e);
-    }
-    return { result: 1, operationName: 'setSelectedAsset' };
-};
-
-window.getPositionsList = async function (rt) {
-    currentReportType = rt;
-    try {
-        await window.initFmtMap('map');           // never race the async map init
-        if (!fmtMap.getMapObject()) return null;
-
-        const method = { 1: 'GetAllAssetsPositionListAsync', 2: 'GetAssetPositionsListAsync', 3: 'GetAssetPositionsListDateWiseAsync' }[rt];
-        if (!method) return null;
-
-        const ret = await window.HybridWebView.InvokeDotNet(method);
-        if (ret) {
-            fmtMap.addVesselImgMarkers(ret.assetPositionMessages, ret.positionsType ?? rt);
-            cascadeButtons(rt);
-            return { result: rt, operationName: 'reportType' };
-        }
-    } catch (e) {
-        console.error('Error in getPositionsList:', e);
-    }
-    return null;
-};
-
-function cascadeButtons(rt) {
-    try {
-        const map = fmtMap.getMapObject();
-        if (cascadeButtonLayer) { cascadeButtonLayer.remove(); cascadeButtonLayer = null; }
-
-        const buttons = [
-            { icon: 'fas fa-arrows-rotate', ignoreActiveState: true, command: () => window.getPositionsList(currentReportType) },
-            { icon: 'fas fa-clock-rotate-left', ignoreActiveState: true, command: () => invoke('PositionHistoryClickedAsync') }
-        ];
-        if (rt !== 1) {
-            buttons.splice(1, 0, { icon: 'fas fa-filter', ignoreActiveState: true, command: () => invoke('PositionFilterClickedAsync') });
-        }
-        cascadeButtonLayer = new L.cascadeButtons(buttons, { position: 'topleft', direction: 'vertical' }).addTo(map);
-    } catch (e) {
-        console.error('Error in cascadeButtons:', e);
-    }
-}
-
-async function invoke(name) {
-    try { await window.HybridWebView.InvokeDotNet(name); }
-    catch (e) { console.error('Error in ' + name, e); }
-}

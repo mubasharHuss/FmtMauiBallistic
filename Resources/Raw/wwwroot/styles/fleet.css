@@ -1,0 +1,92 @@
+* { box-sizing: border-box }
+:root { --ink:#0a1838; --teal:#00736e; --line:#dce2ea; color:var(--ink); font:16px -apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif }
+body { display:flex; flex-direction:column; overflow:hidden; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) }
+button,input { font:inherit; color:inherit; border:none; background:none; min-width:0 }
+button { cursor:pointer; padding:0; min-height:42px; touch-action:manipulation }
+button:active { opacity:.65 }
+[hidden] { display:none!important }
+header { position:relative; z-index:4; background:white; padding:5px 16px 12px; box-shadow:0 3px 12px #07193618 }
+.bar,.search,.search label,h2,h3,.toggle,.legend,.metrics,nav,#results button { display:flex; align-items:center; justify-content:space-between }
+.bar { margin:0 -7px 9px }
+.bar button,.square,h2 button,#clear { width:44px; font-size:20px }
+h1,h2,h3 { margin:0; font-weight:800 }
+h1 { font-size:23px; flex:1; margin-left:9px }
+.search { gap:14px }
+.search label,.square { background:white; border:1.5px solid #c8d0db; border-radius:9px; height:46px; color:#253450 }
+.search label { flex:1; min-width:0; padding-left:14px }
+input { width:100%; outline-color:var(--teal); padding:8px 12px; font-size:17px }
+.search label:focus-within { border-color:var(--teal) }
+#query { outline:none }
+#clear,h2 [data-action=close] { font:30px Arial }
+#results { background:white; position:absolute; top:100%; left:0; right:0; max-height:42vh; overflow:auto; box-shadow:0 8px 12px #10254422 }
+#results button { padding:8px 22px; width:100%; border-bottom:1px solid var(--line) }
+main { position:relative; flex:1; min-height:0; z-index:1 }
+#map { position:absolute; inset:0 0 -22px; background:#add8ee }
+.square { box-shadow:0 2px 6px #07193629 }
+main button { position:absolute; z-index:1100; right:13px }
+#layers { top:13px }
+#center { bottom:24px }
+.leaflet-bottom { bottom:22px }
+.leaflet-control-attribution { font-size:10px }
+#sheet { background:white; position:relative; z-index:2; border-radius:23px 23px 0 0; padding:0 5.5% 22px; max-height:54vh; overflow:auto; box-shadow:0 -4px 15px #0a18381a }
+.handle { display:block; width:100%; min-height:26px }
+.handle:before { content:''; display:block; margin:auto; background:#a3abb7; width:42px; height:5px; border-radius:5px }
+h2 { font-size:22px; min-height:46px; gap:12px }
+h2 strong { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+h2 .fa-ship { color:var(--teal); font-size:26px }
+h2 small { background:#def7ed; color:#075e59; font-size:14px; padding:7px 10px; border-radius:22px }
+h3 { font-size:18px; margin:10px 0 }
+h3 button { font-size:14px; font-weight:600 }
+.legend { flex-wrap:wrap; gap:2px }
+.legend button { font-size:clamp(12px,3.45vw,16px); font-weight:500 }
+.legend [aria-pressed=true] { color:var(--teal); border-bottom:3px solid }
+.dot { display:inline-block; border-radius:50%; width:1em; height:1em; background:currentColor; vertical-align:-.1em; margin-right:6px }
+.Moving { color:var(--teal) }
+.Stopped { color:#58748d }
+.Offline { color:#abb5c1 }
+.Unknown { color:#866d45 }
+small .Moving { color:#03b875 }
+.tiles { display:grid; grid-template-columns:1fr 1fr; gap:11px 16px; margin-bottom:12px }
+.tiles button { font-weight:600; font-size:15px }
+.tiles span { display:block; position:relative; height:clamp(55px,10vh,120px); border:1px solid #a7baca; border-radius:12px; background:#b1dff9; overflow:hidden; margin-bottom:4px }
+.tiles [aria-pressed=true] span { border:3px solid var(--teal) }
+.tiles [aria-pressed=true] span:after { content:'✓'; background:var(--teal); color:white; position:absolute; top:4px; right:4px; border-radius:50%; width:26px; line-height:26px }
+.toggle,nav,.metrics { border-bottom:1px solid var(--line); padding:13px 0 }
+.toggle { border-top:1px solid var(--line); border-bottom:none; font-weight:700 }
+.toggle input { appearance:none; width:50px; height:28px; border-radius:18px; padding:3px; background:#a7b0bb }
+.toggle input:checked { background:var(--teal) }
+.toggle input:before { content:''; display:block; width:22px; height:22px; border-radius:50%; background:white }
+.toggle input:checked:before { margin-left:auto }
+.metrics { border-top:1px solid var(--line); margin-top:11px; color:#46546b; gap:6px }
+.metrics b { display:block; color:var(--ink); font-size:21px; margin-top:6px }
+.primary { display:block; width:100%; border-radius:9px; background:var(--teal); color:white; font-weight:bold; font-size:18px; height:50px; margin-top:15px }
+.primary i { margin-right:8px }
+nav { padding-bottom:0 }
+nav button { width:25%; padding-bottom:10px; font-size:14px }
+nav i { display:block!important; font-size:21px; margin-bottom:7px }
+nav [aria-current] { color:var(--teal); border-bottom:3px solid; font-weight:bold }
+table { width:100%; text-align:left; border-spacing:0; font-size:15px }
+th,td { padding:8px; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+th { background:#e9edf2 }
+th:first-child { border-radius:8px 0 0 8px }
+th:last-child { border-radius:0 8px 8px 0 }
+.pin { display:grid; place-items:center }
+.pin svg { width:85% }
+.cluster,.pin b,.waypoint { border:2px solid white; border-radius:50%; background:var(--teal); color:white; font:bold 16px Arial }
+.latest { background:#66efbf66; border-radius:50% }
+.pin b { border-radius:7px; font-size:13px; position:absolute; bottom:100%; white-space:nowrap; max-width:160px; overflow:hidden; text-overflow:ellipsis; padding:4px 8px }
+.waypoint { width:14px; height:14px; background:white; border:3px solid var(--teal) }
+@media(max-height:500px) {
+    header { display:flex; gap:10px; padding:4px 12px }
+    .bar { margin:0 }
+    h1 { font-size:18px }
+    .search { flex:1; min-width:0 }
+    #sheet { max-height:46vh }
+}
+.tiles svg { width:100%; height:100%; color:#74bce7; --land:#faf5e9; --hill:#d4e9c6; --road:#edc892 }
+.tiles .BASEMAP_DARK { background:#163757 }
+.tiles .BASEMAP_DARK svg { color:#265577; --land:#24323d; --hill:#263944; --road:#536067 }
+.tiles .ESRI_SATELLITE { background:radial-gradient(ellipse at top,#64b3ac,#0a3951 80%) }
+.tiles .ESRI_SATELLITE svg { color:transparent; --land:#a2976e; --hill:#54643c; --road:#bca980 }
+.tiles .OPEN_SEA { background:#d4efff }
+.tiles .OPEN_SEA svg { color:#2686d9; --land:#b9dcfa; --hill:#c6e6ff; --road:#78b6ec }

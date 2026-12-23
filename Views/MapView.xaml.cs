@@ -35,26 +35,6 @@ public partial class MapView : ContentPage
 
     // -------------------- Page lifecycle --------------------
 
-    protected override void OnNavigatedTo(NavigatedToEventArgs args)
-    {
-        base.OnNavigatedTo(args);
-        if (_asset.AssetGuid != Guid.Empty)
-        {
-            assetSearchResults.SelectedItem = _asset;
-        }
-    }
-
-    protected override async void OnAppearing()
-    {
-        base.OnAppearing();
-        assetSearchResults_Frame.IsVisible = false;
-        activityIndicator.IsVisible = false;
-
-        // Load the fleet only once, not on every appearance
-        if (assetList.Count == 0)
-            await LoadAllAssetsAsync();
-    }
-
     // -------------------- Helpers --------------------
 
     private static Task RunOnUiAsync(Action action) => MainThread.InvokeOnMainThreadAsync(action);
@@ -83,23 +63,6 @@ public partial class MapView : ContentPage
             HybridSampleJSContext.Default.ComputationResult,
             [(double)reportType],
             [HybridSampleJSContext.Default.Double]);
-    }
-
-    /// <summary>Tells the map which asset is selected (needed for the nautical-chart unlock rule).</summary>
-    private async Task SyncSelectedAssetToMapAsync()
-    {
-        try
-        {
-            await hybridWebView.InvokeJavaScriptAsync(
-                "setSelectedAsset",
-                HybridSampleJSContext.Default.ComputationResult,
-                [_asset.AssetGuid.ToString()],
-                [HybridSampleJSContext.Default.String]);
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"setSelectedAsset failed: {ex.Message}");
-        }
     }
 
     // -------------------- Called from JavaScript --------------------
@@ -157,13 +120,13 @@ public partial class MapView : ContentPage
                     var positions = await gw.GetAssetPositions(_asset.AssetGuid, numberOfPosition);
                     if (positions != null)
                     {
+                        toReturn.vesselPositions = positions;
                         foreach (var message in positions)
                             PositionsList.Add(ToProximity(message));
                     }
                 }
             }
 
-            toReturn.assetPositionMessages = PositionsList;
             await RunOnUiAsync(() => locationHistoryList_BottomSheet.ItemsSource = PositionsList);
         }
         catch (Exception ex)
@@ -202,10 +165,10 @@ public partial class MapView : ContentPage
 
                     if (positions != null && positions.Any())
                     {
+                        toReturn.vesselPositions = positions;
                         foreach (var message in positions)
                             PositionsList.Add(ToProximity(message));
 
-                        toReturn.assetPositionMessages = PositionsList;
                         await RunOnUiAsync(() => locationHistoryList_BottomSheet.ItemsSource = PositionsList);
                     }
                     else
@@ -305,51 +268,6 @@ public partial class MapView : ContentPage
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"loadPositionsByDateInterval: {ex.Message}"); }
     }
 
-    // -------------------- Search bar --------------------
-
-    private void assetSearchBar_Focused(object sender, FocusEventArgs e)
-    {
-        assetSearchResults_Frame.IsVisible = true;
-        assetSearchResults.ItemsSource = assetList;
-    }
-
-    private void onChangeTextInSearchBar(object sender, TextChangedEventArgs e)
-    {
-        var searchBar = (SearchBar)sender;
-        if (string.IsNullOrWhiteSpace(searchBar.Text))
-        {
-            assetSearchResults_Frame.IsVisible = false;
-            return;
-        }
-
-        assetSearchResults_Frame.IsVisible = true;
-        GetSearchResult(searchBar.Text.Trim());
-    }
-
-    private void GetSearchResult(string searchText)
-    {
-        try
-        {
-            var input = searchText.Trim().ToLowerInvariant();
-            if (input.Length == 0 || assetList == null) return;
-
-            var matches = assetList
-                .Where(a => !string.IsNullOrEmpty(a.AssetName) &&
-                            (a.AssetName.ToLowerInvariant().Contains(input) ||
-                             (a.MobileID ?? string.Empty).ToLowerInvariant().Contains(input)))
-                .ToList();
-
-            if (matches.Count > 0 && matches[0].AssetName != "All")
-                matches.Insert(0, new AssetBase { AssetName = "All" });
-
-            assetSearchResults.ItemsSource = matches;
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"GetSearchResult: {ex.Message}");
-        }
-    }
-
     private async Task LoadAllAssetsAsync()
     {
         try
@@ -367,7 +285,7 @@ public partial class MapView : ContentPage
 
                 if (assets != null && assets.Count > 0)
                 {
-                    assets.Insert(0, new AssetBase { AssetName = "All" });
+
                     assetList = assets;
                 }
             }
@@ -378,47 +296,44 @@ public partial class MapView : ContentPage
         }
     }
 
-    private async void assetSearchResults_SelectedItem(object sender, SelectionChangedEventArgs e)
+    public async Task<object> GetFleetAsync()
     {
-        try
+        if (assetList.Count == 0)
+            await LoadAllAssetsAsync();
+        return new
         {
-            var selectedItem = e.CurrentSelection.FirstOrDefault() as AssetBase;
-            if (selectedItem == null)
-                return;
-
-            activityIndicator.IsVisible = true;
-
-            _asset = selectedItem;
-            assetSearchBar.Text = _asset.AssetName;
-            assetSearchResults_Frame.IsVisible = false;
-            PositionsList.Clear();
-
-            numberOfPosition = DefaultNumberOfPositions;
-            positionsStartFromDate = default;
-            positionsEndToDate = default;
-            lastFilterPopUp = null;
-            
-            bool isAll = _asset.AssetName == "All";
-            reportType = isAll ? ReportAllVessels : ReportSingleVessel;
-            pollControls.IsVisible = !isAll;
-
-            await Task.Delay(300);
-            await SyncSelectedAssetToMapAsync();   // unlock nautical chart for this asset
-            await CallGetPositionsListAsync();
-
-            ((CollectionView)sender).SelectedItem = null;
-            if (assetSearchBar.IsSoftInputShowing())
-                await assetSearchBar.HideSoftInputAsync(CancellationToken.None);
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error: {ex.Message}");
-        }
-        finally
-        {
-            activityIndicator.IsVisible = false;
-        }
+            id = _asset.AssetGuid,
+            name = _asset.AssetName,
+            assets = assetList.Select(a => new { id = a.AssetGuid, name = a.AssetName, mobile = a.MobileID }).ToArray()
+        };
     }
+
+    public async Task<bool> SelectFleetAsset(string id)
+    {
+        if (!Guid.TryParse(id, out var guid)) return false;
+        var asset = guid == Guid.Empty ? new AssetBase() :
+            assetList.FirstOrDefault(a => a.AssetGuid == guid) ?? (_asset.AssetGuid == guid ? _asset : null);
+        if (asset == null) return false;
+
+        _asset = asset;
+        numberOfPosition = DefaultNumberOfPositions;
+        positionsStartFromDate = positionsEndToDate = default;
+        lastFilterPopUp = null;
+        reportType = guid == Guid.Empty ? ReportAllVessels : ReportSingleVessel;
+        await RunOnUiAsync(() => pollControls.IsVisible = guid != Guid.Empty);
+        return true;
+    }
+
+    public Task MapBackAsync() => MainThread.InvokeOnMainThreadAsync(async () =>
+    {
+        await Shell.Current.Navigation.PopAsync();
+    });
+
+    public Task MapHomeAsync() => MainThread.InvokeOnMainThreadAsync(() =>
+        Shell.Current.Navigation.PushAsync(new HomeView(new ViewModel.HomeViewModel())));
+
+    public Task MapAlertsAsync() => MainThread.InvokeOnMainThreadAsync(() =>
+        Shell.Current.Navigation.PushAsync(new NotificationsView(new ViewModel.NotificationsViewModel())));
 
     // -------------------- Bottom sheet --------------------
 
@@ -495,7 +410,9 @@ public partial class MapView : ContentPage
 
     public class SyncReturn
     {
-        public List<AssetPositionMessageWithProximity>? assetPositionMessages { get; set; } = new();
+        // Keep original tracking fields (including speed) for the web map.
+        public List<AssetPositionMessage>? vesselPositions { get; set; }
+        public List<AssetPositionMessageWithProximity> assetPositionMessages { get; set; } = new();
         public int positionsType { get; set; }
     }
 }
