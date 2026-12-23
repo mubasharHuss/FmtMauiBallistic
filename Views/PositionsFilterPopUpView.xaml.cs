@@ -19,6 +19,14 @@ public partial class PositionsFilterPopUpView : Popup
         if (mapView.Height > 60)
             MaximumHeightRequest = mapView.Height - 48;
 
+        if (mapView._asset.AssetGuid == Guid.Empty)
+        {
+            AssetPicker.IsVisible = true;
+            AssetPicker.ItemsSource = mapView.FilterAssets
+                .Select(a => string.IsNullOrWhiteSpace(a.MobileID) ? a.AssetName : $"{a.AssetName} ({a.MobileID})")
+                .ToList();
+        }
+
         var prefs = Preferences.Default;
         var saved = prefs.Get("isPopupSetBefore", 0) == 1;
         _index = saved ? Math.Clamp(prefs.Get("positionFilterIndex", 0), 0, Counts.Length - 1) : 0;
@@ -91,6 +99,11 @@ public partial class PositionsFilterPopUpView : Popup
     private async void ApplyFilter(object sender, EventArgs e)
     {
         if (_closing) return;
+        if (AssetPicker.IsVisible && AssetPicker.SelectedIndex < 0)
+        {
+            AssetPicker.Focus();
+            return;
+        }
         var start = FromDate.Date;
         var end = ToDate.Date;
         if (_byDate && (start == null || end == null || start >= end))
@@ -100,6 +113,9 @@ public partial class PositionsFilterPopUpView : Popup
         }
 
         _closing = true;
+        var assetId = AssetPicker.IsVisible
+            ? _mapView.FilterAssets[AssetPicker.SelectedIndex].AssetGuid
+            : _mapView._asset.AssetGuid;
         var prefs = Preferences.Default;
         prefs.Set("isPopupSetBefore", 1);
         prefs.Set("isPositionFilter", _byDate ? 0 : 1);
@@ -115,8 +131,9 @@ public partial class PositionsFilterPopUpView : Popup
         }
 
         await CloseAsync();
+        if (_mapView._asset.AssetGuid != assetId && !await _mapView.SelectFleetAsset(assetId.ToString())) return;
         if (_byDate)
-            _mapView.loadPositionsByDateInterval(start, end);
+            await _mapView.loadPositionsByDateInterval(start, end);
         else
             await _mapView.getPositionOnSearchCriteria(Counts[_index]);
     }

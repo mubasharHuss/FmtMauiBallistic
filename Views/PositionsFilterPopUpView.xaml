@@ -29,6 +29,9 @@
     <ScrollView>
         <VerticalStackLayout Padding="18,20" Spacing="18">
             <Label Text="Filter positions" FontSize="22" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1" />
+            <Picker x:Name="AssetPicker" Title="Select an asset" MinimumHeightRequest="46"
+                    TextColor="{AppThemeBinding Light={StaticResource TextHeadingLightModeColor}, Dark={StaticResource TextHeadingDarkModeColor}}"
+                    IsVisible="False" />
             <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
                 <Button x:Name="RecentButton" Text="Recent" Clicked="ChangeMode" />
                 <Button x:Name="DatesButton" Grid.Column="1" Text="Date range" Clicked="ChangeMode" />

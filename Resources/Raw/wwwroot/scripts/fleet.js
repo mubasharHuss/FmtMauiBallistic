@@ -5,11 +5,10 @@ const emptyId = '00000000-0000-0000-0000-000000000000';
 const all = { id: emptyId, name: '' };
 const sheet = el('sheet');
 const query = el('query');
-let assets = [], selected = all, positions = [], visible = [];
-let map, report = 1, busy = false, panel = '', statusFilter = '', collapsed = false;
+let assets = [], selected = all, positions = [];
+let map, report = 1, busy = false, panel = '', collapsed = false;
 let showNames = false;
 let activation = 'Unknown', activationRequest = 0;
-const statuses = ['Moving', 'Stopped', 'Offline', 'Unknown'];
 
 function escapeText(value) {
     const span = document.createElement('span');
@@ -20,12 +19,6 @@ function escapeText(value) {
 function speed(p) {
     const value = p.SpeedOverGround ?? p.Speed;
     return value == null || value === '' || !(+value >= 0) ? null : Number(value);
-}
-
-function fleetStatus(p) {
-    if (p.IsOffline === true || p.IsOnline === false || p.Status === 'Offline') return 'Offline';
-    if (p.IsMoving != null) return p.IsMoving ? 'Moving' : 'Stopped';
-    return speed(p) == null ? 'Unknown' : speed(p) > 0 ? 'Moving' : 'Stopped';
 }
 
 function timestamp(p) {
@@ -72,7 +65,7 @@ async function select(asset) {
         if (!await call('SelectFleetAsset', asset.id)) throw Error('Unavailable vessel');
         selected = asset;
         report = asset.id === emptyId ? 1 : 2;
-        statusFilter = panel = '';
+        panel = '';
         collapsed = false;
         dismiss();
         fmtMap.setSelectedAsset(asset.id);
@@ -92,11 +85,20 @@ function showError(error) {
 }
 
 // The native date and position-count filters also call this entry point.
-async function getPositionsList(type) {
+async function getPositionsList(type, assetId) {
     if (busy) return { result: 0, operationName: 'busy' };
     busy = true;
     try {
+        if (assetId && selected.id !== assetId) {
+            const asset = assets.find(item => item.id === assetId);
+            if (!asset) throw Error('Asset unavailable');
+            selected = asset;
+            panel = '';
+            collapsed = false;
+            fmtMap.setSelectedAsset(assetId);
+        }
         report = type;
+        if (assetId) dismiss();
         const request = ++activationRequest;
         activation = 'Unknown';
         if (type !== 1) {
@@ -133,13 +135,12 @@ async function getPositionsList(type) {
 }
 
 function draw() {
-    visible = positions.filter(p => !statusFilter || fleetStatus(p) === statusFilter);
-    fmtMap.drawPositions(visible, report === 1);
+    fmtMap.drawPositions(positions, report === 1);
 }
 
 function fit() {
     map.invalidateSize({ animate: false });
-    const bounds = visible.filter(p => p.Latitude != null && p.Longitude != null &&
+    const bounds = positions.filter(p => p.Latitude != null && p.Longitude != null &&
         Math.abs(p.Latitude) <= 90 && Math.abs(p.Longitude) <= 180).map(p => [+p.Latitude, +p.Longitude]);
     if (bounds.length) map.fitBounds(bounds, { animate: false, paddingTopLeft: [48, 86], paddingBottomRight: [74, 62], maxZoom: report === 1 ? 7 : 14 });
 }
@@ -170,15 +171,6 @@ function layers() {
 }
 
 const closeButton = '<button data-action="close" aria-label="Close">×</button>';
-function legend() {
-    return statuses.map(status => {
-        const count = positions.filter(p => fleetStatus(p) === status).length;
-        if (!count && status === 'Unknown' && !statusFilter) return '';
-        return `<button data-status="${status}" aria-pressed="${statusFilter === status}">
-            <i class="dot ${status}"></i>${status} (${count})</button>`;
-    }).join('');
-}
-
 function activationText() {
     return `<i class="dot ${activation}"></i>${activation === 'Inactive' ? 'Not active' : activation}`;
 }
@@ -265,8 +257,6 @@ function vessel() {
 function render() {
     let body;
     if (panel === 'layers') body = layers();
-    else if (panel === 'filter') body = `<h2>Fleet filters${closeButton}</h2><div class="legend">${legend()}</div>
-        <button class="primary" data-action="tools">Fleet positions</button>`;
     else if (report !== 1) body = vessel();
     else body = `<h2>Fleet overview<button data-action="collapse" aria-label="Toggle overview">
         <i class="fas fa-chevron-${collapsed ? 'up' : 'down'}"></i></button></h2>
@@ -291,14 +281,12 @@ function changePanel(next) {
 sheet.onclick = event => {
     const target = event.target.closest('button,tr');
     if (!target) return;
-    const { base, status, action, index } = target.dataset;
+    const { base, action, index } = target.dataset;
     if (base) {
         fmtMap.setBaseLayer(base);
         render();
-    } else if (status || action === 'all') {
-        statusFilter = action === 'all' || statusFilter === status ? '' : status;
+    } else if (action === 'all') {
         changePanel('');
-        draw();
         fit();
     } else if (index != null) {
         const p = positions[index];
@@ -313,7 +301,6 @@ sheet.onclick = event => {
     } else if (action === 'poll') showPoll();
     else if (target.dataset.poll) openPoll(target.dataset.poll);
     else if (action === 'home') call('MapHomeAsync');
-    else if (action === 'tools') call('PositionHistoryClickedAsync');
     else if (action === 'filter') openPositionFilter();
     else if (action) changePanel('');
 };
@@ -369,7 +356,6 @@ async function openPositionFilter() {
 
 el('filter').onclick = () => {
     dismiss();
-    if (report === 1) changePanel('filter');
-    else openPositionFilter();
+    openPositionFilter();
 };
 start();

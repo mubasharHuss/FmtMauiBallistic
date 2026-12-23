@@ -17,14 +17,11 @@ public partial class MapView : ContentPage
 
     public AssetBase _asset;
     private List<AssetBase> assetList = new();
-    private bool isPollEnabledInBottomSheet = true;
     private DateTime positionsStartFromDate;
     private DateTime positionsEndToDate;
 
     private int numberOfPosition = DefaultNumberOfPositions;
     private int reportType = ReportSingleVessel;
-    public PositionsFilterPopUpView? lastFilterPopUp = null;
-    private List<AssetPositionMessageWithProximity> PositionsList { get; set; } = new();
 
     public MapView(AssetBase asset)
     {
@@ -50,27 +47,13 @@ public partial class MapView : ContentPage
     private static Task ShowAlertAsync(string title, string message) =>
         MainThread.InvokeOnMainThreadAsync(() => Shell.Current.DisplayAlertAsync(title, message, "OK"));
 
-    private static AssetPositionMessageWithProximity ToProximity(dynamic message) => new()
-    {
-        MessageUTC = message.MessageUTC,
-        AssetName = message.AssetName,
-        Latitude = message.Latitude,
-        Longitude = message.Longitude,
-        CourseOverGround = message.CourseOverGround,
-        PositionMessageType = message.PositionMessageType,
-        PositionMessageTypeName = message.PositionMessageTypeName,
-        NetworkType = message.NetworkType,
-        NetworkTypeDisplayName = message.NetworkTypeDisplayName,
-        ReturnMessageIndex = message.ReturnMessageIndex
-    };
-
     private async Task CallGetPositionsListAsync()
     {
         await hybridWebView.InvokeJavaScriptAsync(
             "getPositionsList",
             HybridSampleJSContext.Default.ComputationResult,
-            [(double)reportType],
-            [HybridSampleJSContext.Default.Double]);
+            [(double)reportType, _asset.AssetGuid.ToString()],
+            [HybridSampleJSContext.Default.Double, HybridSampleJSContext.Default.String]);
     }
 
     // -------------------- Called from JavaScript --------------------
@@ -82,10 +65,6 @@ public partial class MapView : ContentPage
         try
         {
             await SetMapLoadingAsync(true);
-            await RunOnUiAsync(() =>
-            {
-                locationHistoryList_BottomSheet.ItemsSource = null;
-            });
 
             using (IAssetTrackingController gw = new AssetTrackingService())
             {
@@ -93,7 +72,6 @@ public partial class MapView : ContentPage
                 if (positions != null && positions.Any())
                 {
                     toReturn.assetPositionMessages = positions;
-                    await RunOnUiAsync(() => locationHistoryList_BottomSheet.ItemsSource = positions);
                 }
             }
         }
@@ -112,14 +90,9 @@ public partial class MapView : ContentPage
     public async Task<SyncReturn> GetAssetPositionsListAsync()
     {
         var toReturn = new SyncReturn { positionsType = reportType };
-        PositionsList.Clear();
         try
         {
             await SetMapLoadingAsync(true);
-            await RunOnUiAsync(() =>
-            {
-                pollControls.IsVisible = true;
-            });
 
             if (_asset.AssetGuid != Guid.Empty)
             {
@@ -129,13 +102,9 @@ public partial class MapView : ContentPage
                     if (positions != null)
                     {
                         toReturn.vesselPositions = positions;
-                        foreach (var message in positions)
-                            PositionsList.Add(ToProximity(message));
                     }
                 }
             }
-
-            await RunOnUiAsync(() => locationHistoryList_BottomSheet.ItemsSource = PositionsList);
         }
         catch (Exception ex)
         {
@@ -152,15 +121,9 @@ public partial class MapView : ContentPage
     public async Task<SyncReturn> GetAssetPositionsListDateWiseAsync()
     {
         var toReturn = new SyncReturn { positionsType = ReportSingleVessel };
-        PositionsList.Clear();
         try
         {
             await SetMapLoadingAsync(true);
-            await RunOnUiAsync(() =>
-            {
-                pollControls.IsVisible = true;
-                locationHistoryList_BottomSheet.ItemsSource = null;
-            });
 
             if (_asset.AssetGuid != Guid.Empty)
             {
@@ -174,10 +137,6 @@ public partial class MapView : ContentPage
                     if (positions != null && positions.Any())
                     {
                         toReturn.vesselPositions = positions;
-                        foreach (var message in positions)
-                            PositionsList.Add(ToProximity(message));
-
-                        await RunOnUiAsync(() => locationHistoryList_BottomSheet.ItemsSource = PositionsList);
                     }
                     else
                     {
@@ -227,11 +186,6 @@ public partial class MapView : ContentPage
         });
     }
 
-    public async Task PositionHistoryClickedAsync()
-    {
-        await RunOnUiAsync(InitializeBottomSheet);
-    }
-
     public async Task<object?> GetAllLayers()
     {
         try
@@ -271,9 +225,8 @@ public partial class MapView : ContentPage
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"getPositionOnSearchCriteria: {ex.Message}"); }
     }
 
-    public async void loadPositionsByDateInterval(DateTime? startDate, DateTime? endDate)
+    public async Task loadPositionsByDateInterval(DateTime? startDate, DateTime? endDate)
     {
-        // TODO: validate that startDate <= endDate
         positionsStartFromDate = startDate ?? DateTime.UtcNow;
         positionsEndToDate = endDate ?? DateTime.UtcNow;
         reportType = ReportSingleDateWise;
@@ -339,7 +292,11 @@ public partial class MapView : ContentPage
         return "Unknown";
     }
 
-    public async Task<bool> SelectFleetAsset(string id)
+    internal IReadOnlyList<AssetBase> FilterAssets => assetList;
+
+    public Task<bool> SelectFleetAsset(string id) => Task.FromResult(TrySelectAsset(id));
+
+    private bool TrySelectAsset(string id)
     {
         if (!Guid.TryParse(id, out var guid)) return false;
         var asset = guid == Guid.Empty ? new AssetBase() :
@@ -349,9 +306,8 @@ public partial class MapView : ContentPage
         _asset = asset;
         numberOfPosition = DefaultNumberOfPositions;
         positionsStartFromDate = positionsEndToDate = default;
-        lastFilterPopUp = null;
         reportType = guid == Guid.Empty ? ReportAllVessels : ReportSingleVessel;
-        await RunOnUiAsync(() => pollControls.IsVisible = guid != Guid.Empty);
+
         return true;
     }
 
@@ -408,60 +364,6 @@ public partial class MapView : ContentPage
             if (page != null)
                 await Shell.Current.Navigation.PushAsync(page);
         });
-
-    // -------------------- Bottom sheet --------------------
-
-    public void InitializeBottomSheet()
-    {
-        if (!mapviewBottomSheet.IsOpen)
-        {
-            mapviewBottomSheet.IsOpen = true;
-            mapviewBottomSheet.IsCancelable = true;
-        }
-    }
-
-    private void CloseBottomSheet()
-    {
-        if (mapviewBottomSheet.IsOpen)
-            mapviewBottomSheet.IsOpen = false;
-    }
-
-    private async void GotoHomeView_Tapped(object sender, EventArgs e)
-    {
-        CloseBottomSheet();
-        await Shell.Current.Navigation.PushAsync(new HomeView(new ViewModel.HomeViewModel()));
-    }
-
-    private async Task ConfirmAndNavigateAsync(string question, Func<Page> pageFactory)
-    {
-        if (!isPollEnabledInBottomSheet)
-        {
-            await Shell.Current.DisplayAlertAsync("Warning", "Selected Terminal is not Activated.", "OK");
-            return;
-        }
-
-        bool confirmed = await Shell.Current.DisplayAlertAsync("Please confirm!", question, "Yes", "No");
-        if (!confirmed) return;
-
-        CloseBottomSheet();
-        await Shell.Current.Navigation.PushAsync(pageFactory());
-    }
-
-    private Task PollPowerView_Tapped_Impl() =>
-        ConfirmAndNavigateAsync("Do you want to Poll Power Status.",
-            () => new PollPowerStatusView(new Models.AssetModel { AssetGuid = _asset.AssetGuid }));
-
-    private Task PollPositionView_Tapped_Impl() =>
-        ConfirmAndNavigateAsync("Do you want to Poll Position.",
-            () => new PollCurrentPositionView(new Models.AssetModel { AssetGuid = _asset.AssetGuid }));
-
-    private Task ResetSsasView_Tapped_Impl() =>
-        ConfirmAndNavigateAsync("Do you want to Reset SSAS.",
-            () => new SsasView(new Models.AssetModel { AssetGuid = _asset.AssetGuid }));
-
-    private async void PollPowerView_Tapped(object sender, EventArgs e) => await PollPowerView_Tapped_Impl();
-    private async void PollPositionView_Tapped(object sender, EventArgs e) => await PollPositionView_Tapped_Impl();
-    private async void ResetSsasView_Tapped(object sender, EventArgs e) => await ResetSsasView_Tapped_Impl();
 
     // -------------------- JSON context / DTOs --------------------
 
