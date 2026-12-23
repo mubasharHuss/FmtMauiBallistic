@@ -324,7 +324,7 @@ function FmtLeafletMap() {
         return `<svg width="100%" height="100%" viewBox="0 0 23 23" preserveAspectRatio="xMidYMid meet"><path d="M11.437 17.608 3.354 22.828l8.336 -21.536 8.337 21.536L11.944 17.608l-0.253 -0.163 -0.254 0.163Z" fill="${color}" stroke="${darkenColor(color, 40)}"></path></svg>`;
     }
 
-    this.drawPositions = function (positions, fleet, showNames) {
+    this.drawPositions = function (positions, fleet) {
         this.clearVesselImgMarkerLayer();
         _lastVesselPositions = positions;
         const path = [];
@@ -339,7 +339,7 @@ function FmtLeafletMap() {
             const size = history ? 21 : 23;
             const angle = Number(p.CourseOverGround) || 0;
             const html = `<div style="transform:rotate(${angle}deg)">${getVesselMarkerImage(p, history)}</div>`
-                + (fleet && showNames && p.AssetName ? '<b>' + esc(p.AssetName) + '</b>' : '');
+                + (fleet && p.AssetName ? '<b>' + esc(p.AssetName) + '</b>' : '');
             const icon = L.divIcon({ html, iconSize: [size, size], className: 'pin' });
             const marker = L.marker(point, { icon, alt: String(p.AssetName || 'Asset'),
                 zIndexOffset: latest || (fleet && isAlert(p)) ? 1000 : 0 }).addTo(vesselMarkerLayer);
@@ -360,7 +360,6 @@ function FmtLeafletMap() {
         const size = mapobj.getSize();
         const content = document.createElement('div');
         const details = document.createElement('div');
-        details.textContent = 'Loading…';
         content.append(details);
         if (asset) {
             const button = document.createElement('button');
@@ -368,9 +367,9 @@ function FmtLeafletMap() {
             button.onclick = () => { mapobj.closePopup(); select(asset); };
             content.append(button);
         }
-        const popup = L.popup({ minWidth: 160, maxWidth: Math.min(320, size.x - 70),
+        const popup = L.popup({ minWidth: Math.min(220, size.x - 60), maxWidth: Math.min(300, size.x - 60),
             maxHeight: Math.max(80, size.y - 84), className: 'fmt-popup' })
-            .setLatLng(latlng).setContent(content).openOn(mapobj);
+            .setLatLng(latlng).setContent(content);
         try {
             const data = await window.HybridWebView.InvokeDotNet('getMarkerDetails',
                 [marker.ReturnMessageIndex, marker.ShouldShowRouteStatistics]);
@@ -383,7 +382,7 @@ function FmtLeafletMap() {
         } catch (error) {
             details.textContent = 'Unable to load vessel information.';
         }
-        if (popup.isOpen()) popup.update();
+        if (mapobj.hasLayer(marker)) popup.openOn(mapobj);
     }
 
     function row(label, value) {

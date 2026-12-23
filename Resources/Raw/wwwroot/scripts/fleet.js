@@ -134,7 +134,7 @@ async function getPositionsList(type) {
 
 function draw() {
     visible = positions.filter(p => !statusFilter || fleetStatus(p) === statusFilter);
-    fmtMap.drawPositions(visible, report === 1, showNames);
+    fmtMap.drawPositions(visible, report === 1);
 }
 
 function fit() {
@@ -274,7 +274,7 @@ sheet.onclick = event => {
 sheet.onchange = e => {
     if (e.target.id === 'showNames') {
         showNames = e.target.checked;
-        draw();
+        el('map').classList.toggle('show-names', showNames);
     } else fmtMap.toggleOverlay(e.target.dataset.overlay, e.target.checked);
 };
 
@@ -285,6 +285,7 @@ function dismissPanels() {
 
 async function start() {
     try {
+        await call('SetMapLoadingAsync', true);
         map = await window.initFmtMap('map');
         if (!map) throw Error('Map unavailable');
         map.off('click', dismissPanels).on('click', dismissPanels);
@@ -292,6 +293,10 @@ async function start() {
         assets = fleet.assets;
         await select(fleet.id === emptyId ? all : fleet);
     } catch (error) { showError(error); }
+    finally {
+        if (window.HybridWebView?.InvokeDotNet)
+            await call('SetMapLoadingAsync', false);
+    }
 }
 
 query.onfocus = query.oninput = search;

@@ -21,6 +21,7 @@
         }
 
         #mapStatus {
+            color: #303030;
             position: absolute;
             z-index: 1200;
             margin: .5rem;
@@ -96,7 +97,7 @@
     </header>
     <main>
         <div id="map" aria-label="Tracking map"></div>
-        <p id="mapStatus" role="status">Loading map…</p>
+        <p id="mapStatus" role="status" hidden></p>
         <button id="layers" class="square" aria-label="Map layers"><i class="fas fa-layer-group"></i></button>
         <button id="center" class="square" aria-label="Fit positions"><i class="fas fa-crosshairs"></i></button>
     </main>

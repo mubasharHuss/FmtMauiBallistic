@@ -37,6 +37,14 @@ public partial class MapView : ContentPage
 
     // -------------------- Helpers --------------------
 
+    private int pendingMapLoads;
+
+    public Task SetMapLoadingAsync(bool loading) => RunOnUiAsync(() =>
+    {
+        pendingMapLoads = Math.Max(0, pendingMapLoads + (loading ? 1 : -1));
+        activityIndicator.IsVisible = pendingMapLoads > 0;
+    });
+
     private static Task RunOnUiAsync(Action action) => MainThread.InvokeOnMainThreadAsync(action);
 
     private static Task ShowAlertAsync(string title, string message) =>
@@ -73,9 +81,9 @@ public partial class MapView : ContentPage
         var toReturn = new SyncReturn { positionsType = reportType };
         try
         {
+            await SetMapLoadingAsync(true);
             await RunOnUiAsync(() =>
             {
-                activityIndicator.IsVisible = true;
                 locationHistoryList_BottomSheet.ItemsSource = null;
             });
 
@@ -95,7 +103,7 @@ public partial class MapView : ContentPage
         }
         finally
         {
-            await RunOnUiAsync(() => activityIndicator.IsVisible = false);
+            await SetMapLoadingAsync(false);
         }
         return toReturn;
     }
@@ -107,9 +115,9 @@ public partial class MapView : ContentPage
         PositionsList.Clear();
         try
         {
+            await SetMapLoadingAsync(true);
             await RunOnUiAsync(() =>
             {
-                activityIndicator.IsVisible = true;
                 pollControls.IsVisible = true;
             });
 
@@ -135,7 +143,7 @@ public partial class MapView : ContentPage
         }
         finally
         {
-            await RunOnUiAsync(() => activityIndicator.IsVisible = false);
+            await SetMapLoadingAsync(false);
         }
         return toReturn;
     }
@@ -147,9 +155,9 @@ public partial class MapView : ContentPage
         PositionsList.Clear();
         try
         {
+            await SetMapLoadingAsync(true);
             await RunOnUiAsync(() =>
             {
-                activityIndicator.IsVisible = true;
                 pollControls.IsVisible = true;
                 locationHistoryList_BottomSheet.ItemsSource = null;
             });
@@ -184,13 +192,14 @@ public partial class MapView : ContentPage
         }
         finally
         {
-            await RunOnUiAsync(() => activityIndicator.IsVisible = false);
+            await SetMapLoadingAsync(false);
         }
         return toReturn;
     }
 
     public async Task<MarkerWeatherDetails> getMarkerDetails(int returnMessageIndex, bool shouldShowRouteStatistics)
     {
+        await SetMapLoadingAsync(true);
         var toReturn = new MarkerWeatherDetails();
         try
         {
@@ -202,6 +211,10 @@ public partial class MapView : ContentPage
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"getMarkerDetails failed: {ex}");
+        }
+        finally
+        {
+            await SetMapLoadingAsync(false);
         }
         return toReturn;
     }
