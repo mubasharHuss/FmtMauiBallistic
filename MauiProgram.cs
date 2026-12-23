@@ -145,7 +145,6 @@ namespace FmtMauiBallistic
             services.AddSingleton<SsasView>();
             services.AddSingleton<PollPowerStatusView>();
             services.AddSingleton<PollCurrentPositionView>();
-            services.AddSingleton<PositionsFilterPopUpView>();
             services.AddSingleton<AprIntervalSettingsView>();
 
             // Nautical charts

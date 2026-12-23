@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Maui.Extensions;
+﻿using System.Globalization;
 using FalconMegaSolutions.BaseStandard.Entities;
 using FalconMegaSolutions.BaseStandard.Entity;
 using FalconMegaSolutions.BaseStandard.Enums;
@@ -46,15 +46,6 @@ public partial class MapView : ContentPage
 
     private static Task ShowAlertAsync(string title, string message) =>
         MainThread.InvokeOnMainThreadAsync(() => Shell.Current.DisplayAlertAsync(title, message, "OK"));
-
-    private async Task CallGetPositionsListAsync()
-    {
-        await hybridWebView.InvokeJavaScriptAsync(
-            "getPositionsList",
-            HybridSampleJSContext.Default.ComputationResult,
-            [(double)reportType, _asset.AssetGuid.ToString()],
-            [HybridSampleJSContext.Default.Double, HybridSampleJSContext.Default.String]);
-    }
 
     // -------------------- Called from JavaScript --------------------
 
@@ -131,16 +122,12 @@ public partial class MapView : ContentPage
                 {
                     var positions = await gw.GetAssetPositionByDateInterval(
                         _asset.AssetGuid,
-                        positionsStartFromDate.ToString("dd-MMM-yyyy"),
-                        positionsEndToDate.ToString("dd-MMM-yyyy"));
+                        positionsStartFromDate.ToString("dd-MMM-yyyy", CultureInfo.InvariantCulture),
+                        positionsEndToDate.ToString("dd-MMM-yyyy", CultureInfo.InvariantCulture));
 
                     if (positions != null && positions.Any())
                     {
                         toReturn.vesselPositions = positions;
-                    }
-                    else
-                    {
-                        await ShowAlertAsync("Info", "No Record Found.");
                     }
                 }
             }
@@ -178,14 +165,6 @@ public partial class MapView : ContentPage
         return toReturn;
     }
 
-    public async Task PositionFilterClickedAsync()
-    {
-        await MainThread.InvokeOnMainThreadAsync(async () =>
-        {
-            await this.ShowPopupAsync(new PositionsFilterPopUpView(this));
-        });
-    }
-
     public async Task<object?> GetAllLayers()
     {
         try
@@ -213,25 +192,48 @@ public partial class MapView : ContentPage
         return null;
     }
 
-    // -------------------- Called from the filter popup --------------------
-
-    public async Task getPositionOnSearchCriteria(int positions)
+    private static object SavedFilter()
     {
-        if (positions == 0) return;
-
-        numberOfPosition = positions;
-        reportType = ReportSingleVessel;
-        try { await CallGetPositionsListAsync(); }
-        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"getPositionOnSearchCriteria: {ex.Message}"); }
+        var prefs = Preferences.Default;
+        var today = DateTime.UtcNow.Date;
+        return new
+        {
+            byDate = prefs.Get("isPositionFilter", 1) == 0,
+            count = prefs.Get("numberOfPositions", DefaultNumberOfPositions),
+            from = prefs.Get("fromDate", today.AddDays(-7)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            to = prefs.Get("toDate", today).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+        };
     }
 
-    public async Task loadPositionsByDateInterval(DateTime? startDate, DateTime? endDate)
+    public Task<bool> SetPositionFilterAsync(string id, bool byDate, int count, string start, string end)
     {
-        positionsStartFromDate = startDate ?? DateTime.UtcNow;
-        positionsEndToDate = endDate ?? DateTime.UtcNow;
-        reportType = ReportSingleDateWise;
-        try { await CallGetPositionsListAsync(); }
-        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"loadPositionsByDateInterval: {ex.Message}"); }
+        if (!Guid.TryParse(id, out var guid) || guid == Guid.Empty || guid != _asset.AssetGuid)
+            return Task.FromResult(false);
+
+        var prefs = Preferences.Default;
+        if (byDate)
+        {
+            var today = DateTime.UtcNow.Date;
+            if (!DateTime.TryParseExact(start, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var first)
+                || !DateTime.TryParseExact(end, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var last)
+                || first < today.AddYears(-2) || first >= last || last > today)
+                return Task.FromResult(false);
+
+            positionsStartFromDate = first;
+            positionsEndToDate = last;
+            prefs.Set("fromDate", first);
+            prefs.Set("toDate", last);
+        }
+        else
+        {
+            if (count is not (5 or 10 or 15 or 20 or 25 or 30)) return Task.FromResult(false);
+            numberOfPosition = count;
+            prefs.Set("numberOfPositions", count);
+        }
+
+        reportType = byDate ? ReportSingleDateWise : ReportSingleVessel;
+        prefs.Set("isPositionFilter", byDate ? 0 : 1);
+        return Task.FromResult(true);
     }
 
     private async Task LoadAllAssetsAsync()
@@ -270,6 +272,7 @@ public partial class MapView : ContentPage
         {
             id = _asset.AssetGuid,
             name = _asset.AssetName,
+            filter = SavedFilter(),
             assets = assetList.Select(a => new { id = a.AssetGuid, name = a.AssetName, mobile = a.MobileID }).ToArray()
         };
     }
@@ -291,8 +294,6 @@ public partial class MapView : ContentPage
         }
         return "Unknown";
     }
-
-    internal IReadOnlyList<AssetBase> FilterAssets => assetList;
 
     public Task<bool> SelectFleetAsset(string id) => Task.FromResult(TrySelectAsset(id));
 
@@ -364,17 +365,7 @@ public partial class MapView : ContentPage
 
     // -------------------- JSON context / DTOs --------------------
 
-    public class ComputationResult
-    {
-        public double result { get; set; }
-        public string? operationName { get; set; }
-    }
-
     [JsonSourceGenerationOptions(WriteIndented = true)]
-    [JsonSerializable(typeof(ComputationResult))]
-    [JsonSerializable(typeof(double))]
-    [JsonSerializable(typeof(string))]
-    [JsonSerializable(typeof(int))]
     [JsonSerializable(typeof(SyncReturn))]
     internal partial class HybridSampleJSContext : JsonSerializerContext
     {

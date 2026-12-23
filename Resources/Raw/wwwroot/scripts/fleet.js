@@ -84,21 +84,11 @@ function showError(error) {
     el('mapStatus').hidden = false;
 }
 
-// The native date and position-count filters also call this entry point.
-async function getPositionsList(type, assetId) {
-    if (busy) return { result: 0, operationName: 'busy' };
+async function getPositionsList(type) {
+    if (busy) return;
     busy = true;
     try {
-        if (assetId && selected.id !== assetId) {
-            const asset = assets.find(item => item.id === assetId);
-            if (!asset) throw Error('Asset unavailable');
-            selected = asset;
-            panel = '';
-            collapsed = false;
-            fmtMap.setSelectedAsset(assetId);
-        }
         report = type;
-        if (assetId) dismiss();
         const request = ++activationRequest;
         activation = 'Unknown';
         if (type !== 1) {
@@ -227,18 +217,20 @@ async function openPoll(action) {
 function vessel() {
     const p = positions[0];
     const title = `<h2><i class="fas fa-ship"></i><strong>${escapeText(selected.name)}</strong>`;
-    if (panel === 'history' || panel === 'poll') {
+    if (['history', 'poll', 'filter'].includes(panel)) {
         const tabs = title + `</h2><nav>
             <button data-action="close"><i class="far fa-map"></i>Map</button>
             <button aria-current="${panel === 'history' ? 'page' : 'false'}" data-action="history"><i class="fas fa-clock-rotate-left"></i>History</button>
             <button aria-current="${panel === 'poll' ? 'page' : 'false'}" data-action="poll"><i class="fas fa-satellite-dish"></i>Poll</button>
-            <button data-action="filter"><i class="fas fa-sliders"></i>Filter</button></nav>`;
+            <button aria-current="${panel === 'filter' ? 'page' : 'false'}" data-action="filter"><i class="fas fa-sliders"></i>Filter</button></nav>`;
+        if (panel === 'filter') return tabs + filterControls();
         if (panel === 'poll') return tabs + pollOptions();
         const dates = positions.map(timestamp);
         const day = d => isNaN(d) ? '—' : d.toLocaleDateString('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
         const multiple = dates.length && day(dates[0]) !== day(dates[dates.length - 1]);
         return tabs + `
             <h3>Position history<button data-action="filter"><i class="far fa-calendar"></i> ${multiple ? 'Dates' : day(dates[0])}</button></h3>
+            ${positions.length ? '' : '<p role="status">No positions found. Try a different filter.</p>'}
             <table><thead><tr><th>Time (UTC)</th><th>Source</th><th>Type</th></tr></thead><tbody>
             ${positions.map((row, i) => `<tr data-index="${i}"><td>${multiple ? day(dates[i]) + ' ' : ''}${isNaN(dates[i]) ? '—' : dates[i].toISOString().slice(11, 19)}</td>
             <td>${source(row)}</td><td>${escapeText(row.PositionMessageTypeName || row.PositionMessageType)}</td></tr>`).join('')}
@@ -291,6 +283,7 @@ function fleetList() {
 }
 
 function render() {
+    sheet.classList.toggle('filter-panel', panel === 'filter');
     let body;
     if (panel === 'layers') body = layers();
     else if (report !== 1) body = vessel();
@@ -338,9 +331,11 @@ sheet.onclick = event => {
     } else if (action === 'poll') showPoll();
     else if (target.dataset.poll) openPoll(target.dataset.poll);
     else if (action === 'filter') openPositionFilter();
+    else if (action === 'apply-filter') applyFilter();
     else if (action) changePanel('');
 };
 sheet.onchange = e => {
+    if (e.target.closest('.position-filter')) return;
     if (e.target.id === 'showNames') {
         showNames = e.target.checked;
         el('map').classList.toggle('show-names', showNames);
@@ -360,6 +355,7 @@ async function start() {
         map.off('click', dismissPanels).on('click', dismissPanels);
         const fleet = await call('GetFleetAsync');
         assets = fleet.assets;
+        savedFilter = fleet.filter || {};
         await select(fleet.id === emptyId ? all : fleet);
     } catch (error) { showError(error); }
     finally {
@@ -379,16 +375,96 @@ window.refreshFleet = () => {
 };
 el('layers').onclick = () => { dismiss(); changePanel(panel === 'layers' ? '' : 'layers'); };
 el('center').onclick = fit;
-let filterOpen = false;
-async function openPositionFilter() {
-    if (report === 1 || filterOpen || busy) return;
+const counts = [5, 10, 15, 20, 25, 30];
+let savedFilter = {};
+let draft;
+
+function isoDay(date, offset = 0) {
+    return new Date(date.getTime() + offset * 86400000).toISOString().slice(0, 10);
+}
+
+function openPositionFilter() {
+    if (report === 1 || busy || panel === 'filter') return;
     dismiss();
-    filterOpen = true;
-    try {
-        await call('PositionFilterClickedAsync');
-    } finally {
-        filterOpen = false;
+    const today = new Date();
+    const earliest = new Date(today);
+    earliest.setUTCFullYear(today.getUTCFullYear() - 2);
+    if (earliest.getUTCMonth() !== today.getUTCMonth()) earliest.setUTCDate(0);
+    const min = isoDay(earliest), max = isoDay(today);
+    const from = savedFilter.from >= min && savedFilter.from < max ? savedFilter.from : isoDay(today, -7);
+    draft = {
+        byDate: !!savedFilter.byDate,
+        count: counts.includes(savedFilter.count) ? savedFilter.count : 5,
+        from, to: savedFilter.to > from && savedFilter.to <= max ? savedFilter.to : max,
+        min, max
+    };
+    changePanel('filter');
+}
+
+function filterControls() {
+    const choice = (name, value, label, checked) =>
+        `<label><input type="radio" name="${name}" value="${value}" ${checked ? 'checked' : ''}><span>${label}</span></label>`;
+    return `<div class="position-filter">
+        <h3>Filter positions</h3>
+        <div class="choices" role="radiogroup" aria-label="Filter by">
+            ${choice('mode', 'recent', 'Recent positions', !draft.byDate)}
+            ${choice('mode', 'dates', 'Date range', draft.byDate)}
+        </div>
+        <div id="recent" ${draft.byDate ? 'hidden' : ''}>
+            <p>Number of positions</p>
+            <div class="choices counts" role="radiogroup" aria-label="Number of positions">
+                ${counts.map(n => choice('count', n, n, n === draft.count)).join('')}
+            </div>
+        </div>
+        <div id="dates" ${draft.byDate ? '' : 'hidden'}>
+            <p>Position dates (UTC)</p>
+            <label>From<input type="date" name="from" min="${draft.min}" max="${isoDay(new Date(draft.max), -1)}" value="${draft.from}"></label>
+            <label>To<input type="date" name="to" min="${draft.min}" max="${draft.max}" value="${draft.to}"></label>
+        </div>
+        <div id="filterError" role="alert"></div>
+        <button class="primary" data-action="apply-filter">Apply filter</button>
+    </div>`;
+}
+
+sheet.addEventListener('input', event => {
+    const field = event.target;
+    if (!field.closest('.position-filter')) return;
+    el('filterError').textContent = '';
+    if (field.name === 'mode') {
+        draft.byDate = field.value === 'dates';
+        el('recent').hidden = draft.byDate;
+        el('dates').hidden = !draft.byDate;
+    } else if (field.name === 'count') draft.count = Number(field.value);
+    else draft[field.name] = field.value;
+});
+
+async function applyFilter() {
+    if (busy || report === 1 || panel !== 'filter') return;
+    const { byDate, count, from, to, min, max } = draft;
+    const error = el('filterError');
+    if (byDate && (!from || !to || from < min || to > max || from >= to)) {
+        error.textContent = 'Choose an end date after the start date, within the last two years.';
+        return;
     }
+    busy = true;
+    const button = sheet.querySelector('[data-action="apply-filter"]');
+    button.disabled = true;
+    try {
+        if (!await call('SetPositionFilterAsync', selected.id, byDate, count, from, to)) {
+            error.textContent = 'Check the selected asset and date range.';
+            return;
+        }
+        savedFilter = { ...savedFilter, byDate, ...(byDate ? { from, to } : { count }) };
+        panel = 'history';
+        collapsed = false;
+    } catch {
+        error.textContent = 'Unable to apply the filter. Please retry.';
+        return;
+    } finally {
+        button.disabled = false;
+        busy = false;
+    }
+    await getPositionsList(byDate ? 3 : 2);
 }
 
 start();

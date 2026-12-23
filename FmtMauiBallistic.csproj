@@ -362,9 +362,6 @@
 		<MauiXaml Update="Views\PollPowerStatusView.xaml">
 			<Generator>MSBuild:Compile</Generator>
 		</MauiXaml>
-		<MauiXaml Update="Views\PositionsFilterPopUpView.xaml">
-			<Generator>MSBuild:Compile</Generator>
-		</MauiXaml>
 		<MauiXaml Update="Views\PowerAlertSettingView.xaml">
 			<Generator>MSBuild:Compile</Generator>
 		</MauiXaml>

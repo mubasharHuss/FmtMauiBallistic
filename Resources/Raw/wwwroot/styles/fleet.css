@@ -138,3 +138,26 @@ button.fleet-columns { border-bottom:1px solid var(--line); min-height:48px }
 @media(prefers-color-scheme:dark) {
     div.fleet-columns { background:#313540 }
 }
+
+.position-filter { padding-bottom:2px }
+.position-filter p { margin:14px 0 8px; font-size:15px }
+.choices { display:grid; grid-template-columns:repeat(2,1fr); gap:7px }
+.choices.counts { grid-template-columns:repeat(3,1fr) }
+.choices label { position:relative }
+.choices input { position:absolute; inset:0; height:100%; margin:0; opacity:0; cursor:pointer }
+.choices span,.position-filter input[type=date] {
+    display:grid; place-items:center; min-height:44px; font-size:15px; font-weight:600;
+    border-radius:9px; background:#edf1f5; text-align:center
+}
+.choices input:checked + span { color:white; background:var(--accent) }
+.choices input:focus-visible + span { outline:2px solid currentColor; outline-offset:2px }
+#dates label { display:grid; grid-template-columns:1fr 2fr; align-items:center; margin-top:7px }
+#filterError:not(:empty) { margin-top:10px; font-size:14px; color:#b42318 }
+.position-filter button:disabled { opacity:.6 }
+@media(prefers-color-scheme:dark) {
+    .choices span,.position-filter input[type=date] { background:#313540; color-scheme:dark }
+    #filterError:not(:empty) { color:#ffadad }
+}
+@media(min-height:500px) {
+    #sheet.filter-panel { max-height:62vh; padding-bottom:14px }
+}
