@@ -1,6 +1,5 @@
 using FalconMegaSolutions.BaseStandard.Enums;
 using FmtMauiBallistic.Data;
-using FmtMauiBallistic.Interfaces;
 using FmtMauiBallistic.ViewModel;
 using Plugin.LocalNotification;
 
@@ -16,73 +15,79 @@ namespace FmtMauiBallistic.Views
 
             BindingContext = _vm = vm;
 
-            notificationCounterFrame.IsVisible = false;
-
-            Loaded += HomeView_Loaded;
-            LocalNotificationCenter.Current.NotificationReceived += OnNotificationReceived;
         }
 
-        private async void HomeView_Loaded(object sender, EventArgs e)
+        private int badgeGeneration;
+
+        protected override async void OnAppearing()
         {
-            await _vm.InitializeAsync();
-            UpdateNotificationBadge();
+            base.OnAppearing();
+            LocalNotificationCenter.Current.NotificationReceived += OnNotificationReceived;
+            notificationCounterFrame.IsVisible = false;
+            await Task.WhenAll(_vm.InitializeAsync(), UpdateBadgeAsync());
+        }
+
+        protected override void OnDisappearing()
+        {
+            LocalNotificationCenter.Current.NotificationReceived -= OnNotificationReceived;
+            badgeGeneration++;
+            base.OnDisappearing();
+        }
+
+        private async void RefreshDashboard(object? sender, EventArgs e)
+        {
+            try { await Task.WhenAll(_vm.InitializeAsync(true), UpdateBadgeAsync()); }
+            finally { Dashboard.IsRefreshing = false; }
         }
 
         private void OnNotificationReceived(Plugin.LocalNotification.EventArgs.NotificationEventArgs e)
         {
-            UpdateNotificationBadge();
+            Dispatcher.Dispatch(() => { _ = UpdateBadgeAsync(); });
         }
 
-        protected override void OnNavigatedTo(NavigatedToEventArgs args)
+        private async Task UpdateBadgeAsync()
         {
-            UpdateNotificationBadge();
-            base.OnNavigatedTo(args);
-        }
-
-        private void UpdateNotificationBadge()
-        {
-            Dispatcher.Dispatch(async () =>
+            var session = App.LoggedInUser;
+            int request = ++badgeGeneration;
+            try
             {
-                using INotificationsGateway gw = new NotificationsGateway();
-                var unread = await gw.GetUnReadNotification();
-
-                if (unread is { Count: > 0 })
-                {
-                    notificationCounterFrame.IsVisible = true;
-                    notificationCounterLable.Text = unread.Count >= 99 ? "99+" : unread.Count.ToString();
-                }
-                else
-                {
-                    notificationCounterFrame.IsVisible = false;
-                }
-            });
+                using var db = new DatabaseContext();
+                int count = await db.CountUnreadAsync();
+                if (request != badgeGeneration || !ReferenceEquals(session, App.LoggedInUser)) return;
+                notificationCounterLable.Text = count > 99 ? "99+" : count.ToString();
+                notificationCounterFrame.IsVisible = count > 0;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Badge: {ex.GetType().Name}");
+            }
         }
 
-        private void btnFlyOutBar_Pressed(object sender, TappedEventArgs e)
+        private void btnFlyOutBar_Pressed(object? sender, EventArgs e)
         {
             Shell.Current.FlyoutIsPresented = true;
         }
 
-        private void btnNotifications_Pressed(object sender, TappedEventArgs e)
+        private async void btnNotifications_Pressed(object? sender, EventArgs e)
         {
-            Shell.Current.Navigation.PushAsync(new NotificationsView(new NotificationsViewModel()));
+            await Shell.Current.Navigation.PushAsync(new NotificationsView(new NotificationsViewModel()));
         }
 
-        private async void ActivatedAssetsTapGesture_Tapped(object sender, TappedEventArgs e)
+        private async void ActivatedAssetsTapGesture_Tapped(object? sender, EventArgs e)
         {
             await Shell.Current.Navigation.PushAsync(
                 new AssetListView(new AssetListViewModel(new Page { Title = nameof(AssetDetailView) },
                 FmtAssetsListTypeAssociatedWithServiceMobApp.ActivatedTrackingService)));
         }
 
-        private async void DeActivatedAssetsTapGesture_Tapped(object sender, TappedEventArgs e)
+        private async void DeActivatedAssetsTapGesture_Tapped(object? sender, EventArgs e)
         {
             await Shell.Current.Navigation.PushAsync(
                 new AssetListView(new AssetListViewModel(new Page { Title = nameof(AssetDetailView) },
                 FmtAssetsListTypeAssociatedWithServiceMobApp.DeactivatedTrackingService)));
         }
 
-        private async void btnNameInitials_Pressed(object sender, TappedEventArgs e)
+        private async void btnNameInitials_Pressed(object? sender, EventArgs e)
         {
             await Shell.Current.Navigation.PushAsync(new AccountDetailsView(new AccountDetailsViewModel()));
         }

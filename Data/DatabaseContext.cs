@@ -43,6 +43,12 @@ namespace FmtMauiBallistic.Data
             }
         }
 
+        internal async Task<int> CountUnreadAsync()
+        {
+            await CreateTableIfNotExists<Models.NotificationsModel>();
+            return await _connection!.Table<Models.NotificationsModel>().Where(n => n.IsRead == false).CountAsync();
+        }
+
         internal async Task ForgetLoginNameAsync()
         {
             await CreateTableIfNotExists<Models.UserProfileModel>();

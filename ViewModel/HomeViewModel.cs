@@ -10,48 +10,75 @@ namespace FmtMauiBallistic.ViewModel
 {
     public partial class HomeViewModel : BaseViewModel
     {
-        private FmtUsersListTypeAssociatedLoggedInWithRoleMobApp customerListTypeAsPerRole = FmtUsersListTypeAssociatedLoggedInWithRoleMobApp.All; 
-        public HomeViewModel()
-        {
-            LoggedInUserFirstAndLastName = "Hi, User";
-            LoggedInUserName = "Username";
-            LoggedUserRole = "User Role";
-            NameInitials = "UU";
-        }
+        private FmtUsersListTypeAssociatedLoggedInWithRoleMobApp customerListTypeAsPerRole = FmtUsersListTypeAssociatedLoggedInWithRoleMobApp.All;
+        private Guid? lastAccount;
+        private int generation;
 
-        public async Task InitializeAsync()
+        [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFleetStatus))]
+        public partial string FleetStatus { get; set; } = string.Empty;
+        public bool HasFleetStatus => !string.IsNullOrEmpty(FleetStatus);
+        public bool ShowBillingSection => IsBillingTabShow || IsSellUnitsTabShow;
+
+        public async Task InitializeAsync(bool forceRefresh = false)
         {
+            var user = App.LoggedInUser;
+            if (user == null) return;
+            int request = ++generation;
+            bool current() => request == generation && ReferenceEquals(user, App.LoggedInUser);
             try
             {
                 IsBusy = true;
+                if (lastAccount != user.UserGuid)
+                {
+                    ActivatedAssets = "— Active assets";
+                    DeActivatedAssets = "— Deactivated assets";
+                    lastAccount = user.UserGuid;
+                }
+                LoadUserInformation();
+                OnPropertyChanged(nameof(ShowBillingSection));
+                FleetStatus = "Updating fleet…";
+                using var api = new InternetApiCallService();
+                string url = $"{FmtApiUrls.BaseUrl}/api/CommonOperation/getAllTerminalsByStatus/";
+                var data = await api.GetDataFromInternetApiOrCasheAsync<Dictionary<string, int>>(url, forceRefresh);
+                if (!current()) return;
+                if (data == null || data.Count == 0)
+                {
+                    FleetStatus = "Fleet counts unavailable. Pull down to retry.";
+                    return;
+                }
 
-                if (App.LoggedInUser != null)
-                    LoadUserInformation();
-
-#if ANDROID
-                IsShadow = true;
-#endif
-
-                await LoadAssetsStatisticsAsync();
+                ActivatedAssets = data.TryGetValue("Online", out int online) ? $"{online} Active assets" : "— Active assets";
+                DeActivatedAssets = data.TryGetValue("Deactivated", out int inactive) ? $"{inactive} Deactivated assets" : "— Deactivated assets";
+                FleetStatus = Connectivity.Current.NetworkAccess == NetworkAccess.Internet
+                    ? string.Empty : "Offline · Showing saved counts";
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Home init error: {ex.Message}");
+                if (current()) FleetStatus = "Couldn’t update fleet counts. Pull down to retry.";
+                System.Diagnostics.Debug.WriteLine($"Dashboard: {ex.GetType().Name}");
             }
             finally
             {
-                IsBusy = false;
+                if (request == generation) IsBusy = false;
             }
         }
 
         private void LoadUserInformation()
         {
-            LoggedInUserFirstAndLastName = $"Hi, {App.LoggedInUser.FirstName} {App.LoggedInUser.LastName}";
-            LoggedInUserName = App.LoggedInUser.UserName;
-            LoggedUserRole = App.LoggedInUser.UserRole;
-            NameInitials = $"{App.LoggedInUser.FirstName[0]}{App.LoggedInUser.LastName[0]}";
+            var user = App.LoggedInUser;
+            var name = $"{user.FirstName} {user.LastName}".Trim();
+            LoggedInUserFirstAndLastName = $"Hi, {(name.Length == 0 ? user.UserName : name)}";
+            LoggedInUserName = user.UserName;
+            LoggedUserRole = user.UserRole ?? string.Empty;
+            static string Initial(string? text) => string.IsNullOrWhiteSpace(text)
+                ? string.Empty : System.Globalization.StringInfo.GetNextTextElement(text.Trim());
+            NameInitials = (Initial(user.FirstName) + Initial(user.LastName)).ToUpperInvariant();
+            if (NameInitials.Length == 0) NameInitials = Initial(user.UserName).ToUpperInvariant();
 
-            var roles = App.LoggedInUser.LoggedInUserRoles;
+            IsCustomerTabShow = IsSellUnitsTabShow = IsResellerTabShow = IsBillingTabShow = false;
+            customerListTypeAsPerRole = FmtUsersListTypeAssociatedLoggedInWithRoleMobApp.All;
+            var roles = user.LoggedInUserRoles;
+            if (roles == null) return;
 
             if (roles.Any(r => r is FmtUserRole.FMTSupport or FmtUserRole.FMTSuperUser or FmtUserRole.FmtDeveloper or FmtUserRole.Reseller))
             {
@@ -75,23 +102,6 @@ namespace FmtMauiBallistic.ViewModel
             }
         }
 
-        private async Task LoadAssetsStatisticsAsync()
-        {
-            using IinternetApiCallService api = new InternetApiCallService();
-
-            string url = $"{FmtApiUrls.BaseUrl}/api/CommonOperation/getAllTerminalsByStatus/";
-            var data = await api.GetDataFromInternetApiOrCasheAsync<Dictionary<string, int>>(url);
-
-            if (data == null || !data.Any())
-                return;
-
-            data.TryGetValue("Online", out int online);
-            data.TryGetValue("Deactivated", out int deactivated);
-
-            ActivatedAssets = $"{online} Active Assets";
-            DeActivatedAssets = $"{deactivated} Deactivated Assets";
-        }
-
         // Observable Properties
         [ObservableProperty]
         public partial string LoggedInUserFirstAndLastName { get; set; }
@@ -106,10 +116,10 @@ namespace FmtMauiBallistic.ViewModel
         public partial string NameInitials { get; set; }
 
         [ObservableProperty]
-        public partial string ActivatedAssets { get; set; } = ".. Active Assets";
+        public partial string ActivatedAssets { get; set; } = "— Active assets";
 
         [ObservableProperty]
-        public partial string DeActivatedAssets { get; set; } = ".. Deactivated Assets";
+        public partial string DeActivatedAssets { get; set; } = "— Deactivated assets";
 
         [ObservableProperty]
         public partial bool IsShadow { get; set; }
