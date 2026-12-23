@@ -1,100 +1,62 @@
-using FalconMegaSolutions.BaseStandard.Entities;
-using FalconMegaSolutions.BaseStandard.Entity;
 using FalconMegaSolutions.BaseStandard.Interfaces.Mobile;
+using FmtMauiBallistic.Models;
 using FmtMauiBallistic.Services;
 
 namespace FmtMauiBallistic.Views.Controls;
 
-public partial class FleetCollectionView : VerticalStackLayout
+public partial class FleetCollectionView : Grid
 {
-    List<AssetBase> assetList;
+    private List<AssetModel>? _assets;
+    private bool _loading;
+
     public FleetCollectionView()
     {
         InitializeComponent();
-        onInitilizeFleetCollectionView();
+        Loaded += LoadFleet;
     }
 
-    private async void onInitilizeFleetCollectionView()
+    private async void LoadFleet(object? sender, EventArgs e)
     {
+        if (_loading || _assets != null) return;
+        _loading = true;
         try
         {
-            using (IAssetGateway gw = new AssetService())
+            using IAssetGateway gateway = new AssetService();
+            var results = await gateway.GetAllAssetsListAsync();
+            if (results == null)
             {
-                assetList = await gw.GetAllAssetsListAsync();
-                fleetSearchResults.ItemsSource = assetList;
+                fleetSearchResults.EmptyView = "Unable to load assets.";
+                return;
             }
-        }
-        catch (Exception) { }
-    }
 
-    private void OnTextChanged(object sender, TextChangedEventArgs e)
-    {
-        SearchBar searchBar = (SearchBar)sender;
-        if (searchBar.Text == string.Empty)
-        {
-            fleetSearchResults.ItemsSource = assetList;
-        }
-        else
-        {
-            getSearchResult(searchBar.Text);
-        }
-    }
-
-    private void getSearchResult(string searchQuerry)
-    {
-        if (searchQuerry != string.Empty)
-        {
-            try
+            _assets = results.Select(asset => new AssetModel
             {
-                List<AssetBase> assets = new List<AssetBase>();
-
-                fleetSearchResults.ItemsSource = null;
-
-                if (!string.IsNullOrWhiteSpace(searchQuerry))
-                {
-                    searchQuerry.Trim().ToLower();
-
-                    if (searchQuerry.Length > 0)
-                    {
-                        if (assetList != null)
-                        {
-                            assets.Clear();
-                            foreach (var a in assetList)
-                            {
-                                string assetName = a.AssetName.ToLower();
-                                string mobileId = string.Empty;
-
-                                if (!string.IsNullOrEmpty(a.MobileID))
-                                {
-                                    mobileId = a.MobileID.ToLower();
-                                }
-
-                                if (!string.IsNullOrEmpty(assetName))
-                                {
-                                    if (assetName.Contains(searchQuerry) || mobileId.Contains(searchQuerry))
-                                    {
-                                        assets.Add(a);
-                                    }
-                                }
-                            }
-                            if (assets == null)
-                            {
-                                assetList.Insert(0, new AssetBase { AssetName = "No record found " });
-                            }
-                        }
-                    }
-                }
-                fleetSearchResults.ItemsSource = assets;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Error:this:", ex.Message, "OK", FlowDirection.LeftToRight);
-            }
+                AssetGuid = asset.AssetGuid,
+                AssetName = asset.AssetName ?? string.Empty,
+                MobileID = asset.MobileID ?? string.Empty
+            }).ToList();
+            fleetSearchResults.EmptyView = "No assets found.";
+            Filter(fleetSearch.Text);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+            fleetSearchResults.EmptyView = "Unable to load assets.";
+        }
+        finally
+        {
+            _loading = false;
         }
     }
 
-    private void onSelectAsset(object sender, SelectedItemChangedEventArgs e)
+    private void OnTextChanged(object sender, TextChangedEventArgs e) => Filter(e.NewTextValue);
+
+    private void Filter(string? text)
     {
-     
+        if (_assets == null) return;
+        string query = text?.Trim() ?? string.Empty;
+        fleetSearchResults.ItemsSource = query.Length == 0 ? _assets : _assets.Where(asset =>
+            asset.AssetName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            asset.MobileID.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
     }
 }

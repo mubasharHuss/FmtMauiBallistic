@@ -12,9 +12,9 @@ public partial class FlyoutHeaderControlView : StackLayout
             loggedUserRole.Text = App.LoggedInUser.UserRole;
         }
     }
-    private void btnUserProfile_Pressed(object sender, TappedEventArgs e)
+    private async void btnUserProfile_Pressed(object sender, TappedEventArgs e)
     {
-        Shell.Current.Navigation.PushAsync(new AccountDetailsView(new ViewModel.AccountDetailsViewModel()));
         Shell.Current.FlyoutIsPresented = false;
+        await ControlNavigation.OpenAsync(() => new AccountDetailsView(new ViewModel.AccountDetailsViewModel()));
     }
 }

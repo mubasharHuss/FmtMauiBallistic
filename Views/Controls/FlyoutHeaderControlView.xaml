@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="FmtMauiBallistic.Views.Controls.FlyoutHeaderControlView"
              BackgroundColor="{AppThemeBinding Dark={StaticResource NavbackgroundDarkModeColor}, Light={StaticResource NavbackgroundLightModeColor}}"
-             Padding="20,20,0,0" HeightRequest="130">
+             Padding="20,20,0,0" MinimumHeightRequest="130">
     <Frame CornerRadius="18" HeightRequest="38" WidthRequest="38" Padding="1" HasShadow="True" VerticalOptions="Start" HorizontalOptions="Start"
            BackgroundColor="{AppThemeBinding Dark={StaticResource IconLightModeColor}, Light={StaticResource IconDarkModeColor}}">
         <Frame.GestureRecognizers>
@@ -14,20 +14,9 @@
     </Frame>
     <Label x:Name="loggedInUserFirstAndLastName" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}" FontAttributes="Bold" FontSize="16" Margin="0,10,0,0"/>
 
-    <HorizontalStackLayout Spacing="10">
-        <Label x:Name="loggedInUserName" ClassId="loggedInUserName" class="loggedInUserName" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
-        <Label Text="-" TextColor="{StaticResource Gray300}" FontAttributes="Bold"/>
-        <Label x:Name="loggedUserRole" TextColor="{StaticResource Gray300}"/>
-    </HorizontalStackLayout>
-
-    <!--<HorizontalStackLayout Spacing="20" Margin="0,20,0,0">
-            <HorizontalStackLayout>
-                <Label Text="28" TextColor="{StaticResource White}" FontAttributes="Bold"/>
-                <Label Text=" Customers" TextColor="{StaticResource Gray300}"/>
-            </HorizontalStackLayout>
-            <HorizontalStackLayout>
-                <Label Text="12" TextColor="{StaticResource White}" FontAttributes="Bold"/>
-                <Label Text=" Resellers" TextColor="{StaticResource Gray300}"/>
-            </HorizontalStackLayout>
-        </HorizontalStackLayout>-->
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" Padding="0,0,12,0">
+        <Label x:Name="loggedInUserName" ClassId="loggedInUserName" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+        <Label Grid.Column="1" Text="-" TextColor="{AppThemeBinding Dark={StaticResource Gray300}, Light={StaticResource NoteTextColor}}" FontAttributes="Bold"/>
+        <Label Grid.Column="2" x:Name="loggedUserRole" TextColor="{AppThemeBinding Dark={StaticResource Gray300}, Light={StaticResource NoteTextColor}}"/>
+    </Grid>
 </StackLayout>

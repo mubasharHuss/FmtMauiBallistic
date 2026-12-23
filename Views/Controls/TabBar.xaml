@@ -5,50 +5,50 @@
        HeightRequest="50" Padding="0" Background="{AppThemeBinding Dark={StaticResource NavbackgroundDarkModeColor}, Light={StaticResource White}}">
 
     <Border>
-        <HorizontalStackLayout Padding="10,0,10,0" Spacing="70" HorizontalOptions="Center">
-            <Grid HeightRequest="25" WidthRequest="25" x:Name="homeTab">
+        <Grid ColumnDefinitions="*,*,*,*">
+            <Grid Grid.Column="0" BackgroundColor="Transparent" SemanticProperties.Description="Home" x:Name="homeTab">
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer Tapped="btnHome_Pressed" NumberOfTapsRequired="1"/>
                 </Grid.GestureRecognizers>
-                <Image>
+                <Image HeightRequest="25" WidthRequest="25" InputTransparent="True">
                     <Image.Source>
                         <FontImageSource FontFamily="FAS"  Glyph='{StaticResource IconHouse}'  Color="{AppThemeBinding Dark={StaticResource ShellIconDarkModeColor}, Light={StaticResource ShellIconLightModeColor}}" Size="15"/>
                     </Image.Source>
                 </Image>
             </Grid>
 
-            <Grid HeightRequest="25" WidthRequest="25" x:Name="mapTab">
+            <Grid Grid.Column="1" BackgroundColor="Transparent" SemanticProperties.Description="Fleet map" x:Name="mapTab">
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer Tapped="btnMap_Pressed" NumberOfTapsRequired="1"/>
                 </Grid.GestureRecognizers>
-                <Image>
+                <Image HeightRequest="25" WidthRequest="25" InputTransparent="True">
                     <Image.Source>
                         <FontImageSource FontFamily="FAS"  Glyph='{StaticResource IconMap}'  Color="{AppThemeBinding Dark={StaticResource ShellIconDarkModeColor}, Light={StaticResource ShellIconLightModeColor}}" Size="15"/>
                     </Image.Source>
                 </Image>
             </Grid>
 
-            <Grid HeightRequest="25" WidthRequest="25" x:Name="settingTab">
+            <Grid Grid.Column="2" BackgroundColor="Transparent" SemanticProperties.Description="Settings" x:Name="settingTab">
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer Tapped="btnSettings_Pressed" NumberOfTapsRequired="1"/>
                 </Grid.GestureRecognizers>
-                <Image>
+                <Image HeightRequest="25" WidthRequest="25" InputTransparent="True">
                     <Image.Source>
                         <FontImageSource FontFamily="FAS"  Glyph='{StaticResource IconGear}'  Color="{AppThemeBinding Dark={StaticResource ShellIconDarkModeColor}, Light={StaticResource ShellIconLightModeColor}}" Size="15"/>
                     </Image.Source>
                 </Image>
             </Grid>
 
-            <Grid HeightRequest="25" WidthRequest="25" x:Name="accounttab">
+            <Grid Grid.Column="3" BackgroundColor="Transparent" SemanticProperties.Description="Account details" x:Name="accounttab">
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer Tapped="btnUser_Pressed" NumberOfTapsRequired="1"/>
                 </Grid.GestureRecognizers>
-                <Image>
+                <Image HeightRequest="25" WidthRequest="25" InputTransparent="True">
                     <Image.Source>
                         <FontImageSource FontFamily="FAS"  Glyph='{StaticResource IconUser}'  Color="{AppThemeBinding Dark={StaticResource ShellIconDarkModeColor}, Light={StaticResource ShellIconLightModeColor}}" Size="15"/>
                     </Image.Source>
                 </Image>
             </Grid>
-        </HorizontalStackLayout>
+        </Grid>
     </Border>
 </Grid>

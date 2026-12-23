@@ -5,12 +5,12 @@
              x:Name="This">
 
     <Border StrokeThickness="1" BindingContext="{x:Reference This}" BackgroundColor="{AppThemeBinding Dark={StaticResource CardDarkModeColor}, Light={StaticResource CardLightModeColor}}" StrokeShape="RoundRectangle 22">
-        <Grid Padding="20" ColumnDefinitions="80,*">
-            <Border IsVisible="{Binding Header.IconGlyphIsVisible}" WidthRequest="64" HeightRequest="64" StrokeThickness="0" BackgroundColor="{StaticResource WindowBackGroundLightModeColor}" StrokeShape="RoundRectangle 32" HorizontalOptions="Center" VerticalOptions="Center">
+        <Grid Padding="20" ColumnDefinitions="Auto,*">
+            <Border IsVisible="{Binding Header.IconGlyphIsVisible}" Margin="8,0" WidthRequest="64" HeightRequest="64" StrokeThickness="0" BackgroundColor="{StaticResource WindowBackGroundLightModeColor}" StrokeShape="RoundRectangle 32" HorizontalOptions="Center" VerticalOptions="Center">
                 <Label FontFamily="FAS" Text="{Binding Header.IconGlyph}" FontSize="28" TextColor="{StaticResource WindowBackGroundDarkModeColor}" HorizontalOptions="Center" VerticalOptions="Center"/>
             </Border>
 
-            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="6" Margin="10,0,0,-10">
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="6" Margin="10,0,0,0">
                 <Label IsVisible="{Binding Header.HeadingIsVisible}" >
                     <Label.FormattedText>
                         <FormattedString>
@@ -27,9 +27,9 @@
                         </FormattedString>
                     </Label.FormattedText>
                 </Label>
-                <HorizontalStackLayout>
+                <Grid ColumnDefinitions="*,Auto">
                     <Label IsVisible="{Binding Header.SecondaryLabelIsVisible}" Text="{Binding Header.SecondaryLabel}" FontSize="{Binding Header.SecondaryLabelFontSize}" TextColor="{Binding Header.SecondaryLabelColor}"/>
-                    <Image
+                    <Image Grid.Column="1"
                         Source="{Binding Header.SecondaryLabelSuffixImage}"
                         WidthRequest="14"
                         HeightRequest="14"
@@ -45,7 +45,7 @@
                             </DataTrigger>
                         </Image.Triggers>
                     </Image>
-                </HorizontalStackLayout>
+                </Grid>
 
 
                 <Label IsVisible="{Binding Header.TirtiaryLabelIsVisible}" Text="{Binding Header.TirtiaryLabel}" FontSize="{Binding Header.TirtiaryLabelFontSize}" TextColor="{StaticResource WindowBackGroundLightModeColor}"/>

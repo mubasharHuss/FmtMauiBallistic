@@ -1,22 +1,21 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<VerticalStackLayout xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:model="clr-namespace:FmtMauiBallistic.Models"
-             x:Class="FmtMauiBallistic.Views.Controls.FleetCollectionView"
-                x:Name="assetSearchResults">
+<Grid xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+      xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+      xmlns:model="clr-namespace:FmtMauiBallistic.Models"
+      x:Class="FmtMauiBallistic.Views.Controls.FleetCollectionView"
+      RowDefinitions="Auto,*">
     <Border Style="{StaticResource FmtSearchbarBorder}">
-        <SearchBar x:Name="fleetSearch" TextChanged="OnTextChanged" Style="{StaticResource FmtDeafultSearchbar}"/>
+        <SearchBar x:Name="fleetSearch" TextChanged="OnTextChanged" Style="{StaticResource FmtDeafultSearchbar}" />
     </Border>
-    <ListView x:Name="fleetSearchResults" Style="{StaticResource FmtDefaultListView}" SelectionMode="Single" ItemSelected="onSelectAsset">
-        <ListView.ItemTemplate>
+    <CollectionView Grid.Row="1" x:Name="fleetSearchResults" SelectionMode="Single">
+        <CollectionView.ItemTemplate>
             <DataTemplate x:DataType="model:AssetModel">
-                <ViewCell>
-                    <HorizontalStackLayout>
-                        <Label Text="{Binding AssetName}" Margin="10,10,10,0" FontSize="15"/>
-                        <Label Text="{Binding MobileID}" Margin="13"  FontSize="Small" TextColor="Grey"/>
-                    </HorizontalStackLayout>
-                </ViewCell>
+                <Grid ColumnDefinitions="*,Auto" Padding="10,12" ColumnSpacing="12">
+                    <Label Text="{Binding AssetName}" FontSize="15" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="{Binding MobileID}" FontSize="Small" VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}" />
+                </Grid>
             </DataTemplate>
-        </ListView.ItemTemplate>
-    </ListView>
-</VerticalStackLayout>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</Grid>
