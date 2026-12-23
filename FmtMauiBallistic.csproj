@@ -138,7 +138,13 @@
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#ffffff" BaseSize="128,128" />
 		<MauiImage Include="Resources\Images\*" />
 		<MauiImage Update="Resources\Images\fmticon.png" Resize="True" BaseSize="300,185" />
-		<MauiFont Include="Resources\Fonts\*" />
+		<!-- Release packaging can reference missing resizetizer/f copies (XA2001).
+		     Link the original files at the Android asset root, as MAUI does. -->
+		<AndroidAsset Include="Resources/Fonts/*.otf;Resources/Fonts/*.ttf"
+		              Condition="'$(TargetFramework)|$(Configuration)' == 'net11.0-android|Release'"
+		              Link="%(Filename)%(Extension)" LogicalName="%(Filename)%(Extension)" />
+		<MauiFont Include="Resources/Fonts/*.otf;Resources/Fonts/*.ttf"
+		          Condition="'$(TargetFramework)|$(Configuration)' != 'net11.0-android|Release'" />
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 	<ItemGroup>
