@@ -29,9 +29,7 @@ public partial class LoadingView : ContentPage
         {
             Retry.IsVisible = false;
             Progress.IsRunning = true;
-            Status.Text = "Opening your account…";
-            Brand.Opacity = 0.7;
-            _ = Brand.FadeToAsync(1, 180);
+            Status.Text = "Loading...";
             await RestoreAsync();
         }
         catch (Exception ex)

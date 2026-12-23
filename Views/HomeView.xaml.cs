@@ -62,31 +62,31 @@ namespace FmtMauiBallistic.Views
             }
         }
 
-        private void btnFlyOutBar_Pressed(object? sender, EventArgs e)
+        private void btnFlyOutBar_Pressed(object? sender, TappedEventArgs e)
         {
             Shell.Current.FlyoutIsPresented = true;
         }
 
-        private async void btnNotifications_Pressed(object? sender, EventArgs e)
+        private async void btnNotifications_Pressed(object? sender, TappedEventArgs e)
         {
             await Shell.Current.Navigation.PushAsync(new NotificationsView(new NotificationsViewModel()));
         }
 
-        private async void ActivatedAssetsTapGesture_Tapped(object? sender, EventArgs e)
+        private async void ActivatedAssetsTapGesture_Tapped(object? sender, TappedEventArgs e)
         {
             await Shell.Current.Navigation.PushAsync(
                 new AssetListView(new AssetListViewModel(new Page { Title = nameof(AssetDetailView) },
                 FmtAssetsListTypeAssociatedWithServiceMobApp.ActivatedTrackingService)));
         }
 
-        private async void DeActivatedAssetsTapGesture_Tapped(object? sender, EventArgs e)
+        private async void DeActivatedAssetsTapGesture_Tapped(object? sender, TappedEventArgs e)
         {
             await Shell.Current.Navigation.PushAsync(
                 new AssetListView(new AssetListViewModel(new Page { Title = nameof(AssetDetailView) },
                 FmtAssetsListTypeAssociatedWithServiceMobApp.DeactivatedTrackingService)));
         }
 
-        private async void btnNameInitials_Pressed(object? sender, EventArgs e)
+        private async void btnNameInitials_Pressed(object? sender, TappedEventArgs e)
         {
             await Shell.Current.Navigation.PushAsync(new AccountDetailsView(new AccountDetailsViewModel()));
         }
