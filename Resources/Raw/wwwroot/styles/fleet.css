@@ -62,7 +62,7 @@ small .Moving { color:#228B22 }
 nav { padding-bottom:0 }
 nav button { width:25%; padding-bottom:10px; font-size:14px }
 nav i { display:block!important; font-size:21px; margin-bottom:7px }
-nav [aria-current] { color:var(--accent); border-bottom:3px solid; font-weight:bold }
+nav [aria-current="page"] { color:var(--accent); border-bottom:3px solid; font-weight:bold }
 table { width:100%; text-align:left; border-spacing:0; font-size:15px }
 th,td { padding:8px; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
 th { background:#e9edf2 }
@@ -87,7 +87,7 @@ th:last-child { border-radius:0 8px 8px 0 }
     header,#results,#sheet { background:#1a1b1b }
     .search label,.square,h2 small,th { background:#313540; color:var(--ink) }
     .metrics,input::placeholder { color:#DFDFDF }
-    .legend [aria-pressed=true],nav [aria-current],h2 .fa-ship { color:#F8F9F9 }
+    .legend [aria-pressed=true],nav [aria-current="page"],h2 .fa-ship { color:#F8F9F9 }
 }
 .names { display:flex; align-items:center; gap:6px; font-size:14px; min-height:42px }
 .names input { width:18px; height:18px; accent-color:var(--accent) }
@@ -123,3 +123,9 @@ th:last-child { border-radius:0 8px 8px 0 }
     border-right:2px solid;
     transform:rotate(45deg);
 }
+
+.poll-options { display:flex; justify-content:space-evenly; gap:6px; margin-top:20px }
+.poll-options button { flex:1; font-size:14px; font-weight:600; align-self:flex-start }
+.poll-options i { display:grid; place-items:center; margin:0 auto 8px; width:54px; height:54px;
+    border-radius:12px; background:#313540; color:white; font-size:23px }
+.poll-options + p { text-align:center; font-size:14px }

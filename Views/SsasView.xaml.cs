@@ -291,6 +291,14 @@ public partial class SsasView : ContentPage
         ssasAction.IsVisible = _assetTerminal is { } terminal && CanRunAction(terminal);
     }
 
+    internal static string MapAction(AssetTerminal terminal)
+    {
+        if (terminal.IsSsasServiceSuspended == true) return "suspended";
+        if (terminal.IsWebSetTestModeON == true) return "testing";
+        if (!CanRunAction(terminal)) return "unavailable";
+        return HasActiveAlert(terminal) ? "reset" : "test";
+    }
+
     private static bool CanRunAction(AssetTerminal terminal)
     {
         return terminal.IsSsasServiceSuspended != true

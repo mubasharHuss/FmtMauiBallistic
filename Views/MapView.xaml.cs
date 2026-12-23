@@ -371,8 +371,43 @@ public partial class MapView : ContentPage
     public Task MapHomeAsync() => MainThread.InvokeOnMainThreadAsync(() =>
         Shell.Current.Navigation.PushAsync(new HomeView(new ViewModel.HomeViewModel())));
 
-    public Task MapAlertsAsync() => MainThread.InvokeOnMainThreadAsync(() =>
-        Shell.Current.Navigation.PushAsync(new NotificationsView(new ViewModel.NotificationsViewModel())));
+    public async Task<string> GetMapSsasActionAsync(string id)
+    {
+        if (!Guid.TryParse(id, out var guid) || guid == Guid.Empty || guid != _asset.AssetGuid)
+            return "unavailable";
+        try
+        {
+            using var service = new AssetService();
+            var terminal = await service.FetchTerminalAsync(guid);
+            if (terminal == null || terminal.AssetGuid != guid || guid != _asset.AssetGuid)
+                return "unavailable";
+            return SsasView.MapAction(terminal);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+            return "unavailable";
+        }
+    }
+
+    public Task OpenMapPollAsync(string id, string action) =>
+        MainThread.InvokeOnMainThreadAsync(async () =>
+        {
+            if (!Guid.TryParse(id, out var guid) || guid == Guid.Empty || guid != _asset.AssetGuid)
+                return;
+
+            var asset = new Models.AssetModel { AssetGuid = guid, AssetName = _asset.AssetName };
+            Page? page = action switch
+            {
+                "position" => new PollCurrentPositionView(asset),
+                "power" => new PollPowerStatusView(asset),
+                // SsasView refreshes terminal state and confirms the current action before sending.
+                "reset" or "test" => new SsasView(asset),
+                _ => null
+            };
+            if (page != null)
+                await Shell.Current.Navigation.PushAsync(page);
+        });
 
     // -------------------- Bottom sheet --------------------
 

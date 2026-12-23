@@ -183,18 +183,69 @@ function activationText() {
     return `<i class="dot ${activation}"></i>${activation === 'Inactive' ? 'Not active' : activation}`;
 }
 
+let pollRequest = 0;
+let ssasAction = 'checking';
+let openingPoll = false;
+
+async function showPoll() {
+    if (busy || report === 1) return;
+    const id = selected.id;
+    const request = ++pollRequest;
+    ssasAction = 'checking';
+    changePanel('poll');
+    try {
+        const state = await call('GetMapSsasActionAsync', id);
+        if (request === pollRequest) ssasAction = state;
+    } catch {
+        if (request === pollRequest) ssasAction = 'unavailable';
+    }
+    if (panel === 'poll' && selected.id === id && request === pollRequest) render();
+}
+
+function pollOptions() {
+    const actions = [
+        ['position', 'map-marked-alt', 'Poll Position'],
+        ['power', 'bolt', 'Poll Power']
+    ];
+    if (ssasAction === 'reset') actions.push(['reset', 'triangle-exclamation', 'Reset SSAS']);
+    if (ssasAction === 'test') actions.push(['test', 'triangle-exclamation', 'SSAS Test Mode']);
+    const note = ssasAction === 'checking' ? 'Checking SSAS status…'
+        : ssasAction === 'testing' ? 'SSAS test mode is already on.'
+        : ssasAction === 'suspended' ? 'SSAS service is suspended.'
+        : 'SSAS status unavailable. Tap Poll to retry.';
+    return `<div class="poll-options">${actions.map(([key, icon, label]) =>
+        `<button data-poll="${key}"><i class="fas fa-${icon}"></i>${label}</button>`).join('')}</div>
+        ${actions.length === 2 ? `<p role="status">${note}</p>` : ''}`;
+}
+
+async function openPoll(action) {
+    if (busy || openingPoll || panel !== 'poll' || report === 1) return;
+    openingPoll = true;
+    try {
+        await call('OpenMapPollAsync', selected.id, action);
+        if (panel === 'poll') changePanel('history');
+    } catch {
+        changePanel('history');
+        sheet.insertAdjacentHTML('beforeend', '<p role="alert">Unable to open polling controls.</p>');
+    } finally {
+        openingPoll = false;
+    }
+}
+
 function vessel() {
     const p = positions[0];
     const title = `<h2><i class="fas fa-ship"></i><strong>${escapeText(selected.name)}</strong>`;
-    if (panel === 'history') {
+    if (panel === 'history' || panel === 'poll') {
+        const tabs = title + `</h2><nav>
+            <button data-action="close"><i class="far fa-map"></i>Map</button>
+            <button aria-current="${panel === 'history' ? 'page' : 'false'}" data-action="history"><i class="fas fa-clock-rotate-left"></i>History</button>
+            <button aria-current="${panel === 'poll' ? 'page' : 'false'}" data-action="poll"><i class="fas fa-satellite-dish"></i>Poll</button>
+            <button data-action="home"><i class="fas fa-house"></i>Home</button></nav>`;
+        if (panel === 'poll') return tabs + pollOptions();
         const dates = positions.map(timestamp);
         const day = d => isNaN(d) ? '—' : d.toLocaleDateString('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
         const multiple = dates.length && day(dates[0]) !== day(dates[dates.length - 1]);
-        return title + `</h2><nav>
-            <button data-action="close"><i class="far fa-map"></i>Map</button>
-            <button aria-current="page" data-action="history"><i class="fas fa-clock-rotate-left"></i>History</button>
-            <button data-action="alerts"><i class="fas fa-triangle-exclamation"></i>Alerts</button>
-            <button data-action="home"><i class="fas fa-house"></i>Home</button></nav>
+        return tabs + `
             <h3>Position history<button data-action="filter"><i class="far fa-calendar"></i> ${multiple ? 'Dates' : day(dates[0])}</button></h3>
             <table><thead><tr><th>Time (UTC)</th><th>Source</th><th>Type</th></tr></thead><tbody>
             ${positions.map((row, i) => `<tr data-index="${i}"><td>${multiple ? day(dates[i]) + ' ' : ''}${isNaN(dates[i]) ? '—' : dates[i].toISOString().slice(11, 19)}</td>
@@ -262,7 +313,8 @@ sheet.onclick = event => {
     } else if (action === 'history') {
         changePanel('history');
         fit();
-    } else if (action === 'alerts') call('MapAlertsAsync');
+    } else if (action === 'poll') showPoll();
+    else if (target.dataset.poll) openPoll(target.dataset.poll);
     else if (action === 'home') call('MapHomeAsync');
     else if (action === 'tools') call('PositionHistoryClickedAsync');
     else if (action === 'filter') {
@@ -305,6 +357,7 @@ window.refreshFleet = () => {
     if (busy) return;
     if (!map || !assets.length) return start();
     dismiss();
+    if (panel === 'poll') changePanel('history');
     return getPositionsList(report);
 };
 el('layers').onclick = () => { dismiss(); changePanel(panel === 'layers' ? '' : 'layers'); };
