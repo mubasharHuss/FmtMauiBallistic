@@ -324,9 +324,6 @@ public partial class MapView : ContentPage
         }
     }
 
-    public Task MapHomeAsync() => MainThread.InvokeOnMainThreadAsync(() =>
-        Shell.Current.Navigation.PushAsync(new HomeView(new ViewModel.HomeViewModel())));
-
     public async Task<string> GetMapSsasActionAsync(string id)
     {
         if (!Guid.TryParse(id, out var guid) || guid == Guid.Empty || guid != _asset.AssetGuid)

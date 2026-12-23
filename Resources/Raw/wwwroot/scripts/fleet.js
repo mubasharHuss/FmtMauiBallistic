@@ -232,7 +232,7 @@ function vessel() {
             <button data-action="close"><i class="far fa-map"></i>Map</button>
             <button aria-current="${panel === 'history' ? 'page' : 'false'}" data-action="history"><i class="fas fa-clock-rotate-left"></i>History</button>
             <button aria-current="${panel === 'poll' ? 'page' : 'false'}" data-action="poll"><i class="fas fa-satellite-dish"></i>Poll</button>
-            <button data-action="home"><i class="fas fa-house"></i>Home</button></nav>`;
+            <button data-action="filter"><i class="fas fa-sliders"></i>Filter</button></nav>`;
         if (panel === 'poll') return tabs + pollOptions();
         const dates = positions.map(timestamp);
         const day = d => isNaN(d) ? '—' : d.toLocaleDateString('en-GB', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
@@ -245,13 +245,49 @@ function vessel() {
             </tbody></table>`;
     }
     const heading = title + `<small id="activation">${activationText()}</small></h2>`;
-    if (!p) return heading + '<p>No positions found</p>';
+    if (!p) return heading + '<p>No positions found</p><button class="primary" data-action="history">Position history</button>';
     const course = p.CourseOverGround;
     return heading + `
         <div class="metrics"><div>Speed<b>${speed(p) == null ? '—' : speed(p).toFixed(1) + ' kn'}</b></div>
         <div>Course<b>${course != null && course >= 0 && course < 360 ? String(Math.round(course) % 360).padStart(3, '0') + '°' : '—'}</b></div>
         <div>Source<b>${source(p)}</b></div></div>
         <button class="primary" data-action="history"><i class="fas fa-clock-rotate-left"></i> Position history</button>`;
+}
+
+function fleetList() {
+    if (!assets.length) return '<p>No assets available</p>';
+
+    // Match the latest report once per asset. Never guess between duplicate names.
+    const byId = new Map();
+    const byName = new Map();
+    assets.forEach((asset, index) => {
+        byId.set(asset.id.toLowerCase(), index);
+        if (asset.name) byName.set(asset.name, byName.has(asset.name) ? null : index);
+    });
+    const latest = new Map();
+    for (const p of positions) {
+        const id = String(p.AssetGuid || '').toLowerCase();
+        const index = id && id !== emptyId ? byId.get(id) : byName.get(p.AssetName);
+        if (index == null) continue;
+        const time = timestamp(p);
+        const previous = latest.get(index);
+        if (!previous || isNaN(previous.time) || time > previous.time)
+            latest.set(index, { p, time });
+    }
+
+    return `<div class="fleet-list">
+        <div class="fleet-columns"><span>Asset</span><span>Source</span><span>Last report (UTC)</span></div>
+        ${assets.map((asset, index) => {
+            const item = latest.get(index);
+            const date = item && !isNaN(item.time) ? item.time.toISOString() : '';
+            return `<button class="fleet-columns" data-asset="${index}">
+                <span>${escapeText(asset.name || asset.mobile)}
+                    ${byName.get(asset.name) === null && asset.mobile ? '<small>' + escapeText(asset.mobile) + '</small>' : ''}</span>
+                <span>${item ? source(item.p) : '—'}</span>
+                <span>${date ? date.slice(0, 10) + '<small>' + date.slice(11, 19) + '</small>' : '—'}</span>
+            </button>`;
+        }).join('')}
+    </div>`;
 }
 
 function render() {
@@ -265,7 +301,7 @@ function render() {
                 <i class="fas fa-ship" aria-hidden="true"></i> All assets (${assets.length})
             </button>
             <label class="names"><input type="checkbox" id="showNames" ${showNames ? 'checked' : ''}>Show names</label>
-            </div>`}`;
+            </div>${fleetList()}`}`;
     sheet.innerHTML = '<button class="handle" data-action="collapse" aria-label="Toggle panel"></button>' +
         (collapsed && report !== 1 && !panel ? '' : body);
     sheet.scrollTop = 0;
@@ -285,8 +321,9 @@ sheet.onclick = event => {
     if (base) {
         fmtMap.setBaseLayer(base);
         render();
+    } else if (target.dataset.asset != null && report === 1) {
+        select(assets[Number(target.dataset.asset)]);
     } else if (action === 'all') {
-        changePanel('');
         fit();
     } else if (index != null) {
         const p = positions[index];
@@ -300,7 +337,6 @@ sheet.onclick = event => {
         fit();
     } else if (action === 'poll') showPoll();
     else if (target.dataset.poll) openPoll(target.dataset.poll);
-    else if (action === 'home') call('MapHomeAsync');
     else if (action === 'filter') openPositionFilter();
     else if (action) changePanel('');
 };
@@ -345,7 +381,8 @@ el('layers').onclick = () => { dismiss(); changePanel(panel === 'layers' ? '' : 
 el('center').onclick = fit;
 let filterOpen = false;
 async function openPositionFilter() {
-    if (filterOpen || busy) return;
+    if (report === 1 || filterOpen || busy) return;
+    dismiss();
     filterOpen = true;
     try {
         await call('PositionFilterClickedAsync');
@@ -354,8 +391,4 @@ async function openPositionFilter() {
     }
 }
 
-el('filter').onclick = () => {
-    dismiss();
-    openPositionFilter();
-};
 start();
