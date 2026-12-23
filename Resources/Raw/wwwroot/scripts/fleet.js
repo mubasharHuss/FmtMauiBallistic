@@ -7,6 +7,8 @@ const sheet = el('sheet');
 const query = el('query');
 let assets = [], selected = all, positions = [], visible = [];
 let map, report = 1, busy = false, panel = '', statusFilter = '', collapsed = false;
+let showNames = false;
+let activation = 'Unknown', activationRequest = 0;
 const statuses = ['Moving', 'Stopped', 'Offline', 'Unknown'];
 
 function escapeText(value) {
@@ -57,12 +59,10 @@ function dismiss() {
     query.blur();
 }
 
-function selectMarker(p) {
+function markerAsset(p) {
     const matches = assets.filter(a => a.id === p.AssetGuid);
     const list = matches.length ? matches : assets.filter(a => a.name === p.AssetName);
-    if (list.length !== 1) return false;
-    select(list[0]);
-    return true;
+    return list.length === 1 ? list[0] : null;
 }
 
 async function select(asset) {
@@ -97,6 +97,16 @@ async function getPositionsList(type) {
     busy = true;
     try {
         report = type;
+        const request = ++activationRequest;
+        activation = 'Unknown';
+        if (type !== 1) {
+            call('GetMapActivationAsync').then(value => {
+                if (request !== activationRequest) return;
+                activation = ['Active', 'Inactive'].includes(value) ? value : 'Unknown';
+                const badge = el('activation');
+                if (badge) badge.innerHTML = activationText();
+            }).catch(error => console.error('Activation unavailable', error));
+        }
         el('mapStatus').hidden = true;
         const method = [null, 'GetAllAssetsPositionListAsync', 'GetAssetPositionsListAsync',
             'GetAssetPositionsListDateWiseAsync'][type];
@@ -124,7 +134,7 @@ async function getPositionsList(type) {
 
 function draw() {
     visible = positions.filter(p => !statusFilter || fleetStatus(p) === statusFilter);
-    fmtMap.drawPositions(visible, report === 1);
+    fmtMap.drawPositions(visible, report === 1, showNames);
 }
 
 function fit() {
@@ -169,6 +179,10 @@ function legend() {
     }).join('');
 }
 
+function activationText() {
+    return `<i class="dot ${activation}"></i>${activation === 'Inactive' ? 'Not active' : activation}`;
+}
+
 function vessel() {
     const p = positions[0];
     const title = `<h2><i class="fas fa-ship"></i><strong>${escapeText(selected.name)}</strong>`;
@@ -187,10 +201,10 @@ function vessel() {
             <td>${source(row)}</td><td>${escapeText(row.PositionMessageTypeName || row.PositionMessageType)}</td></tr>`).join('')}
             </tbody></table>`;
     }
-    if (!p) return title + '</h2><p>No positions found</p>';
+    const heading = title + `<small id="activation">${activationText()}</small></h2>`;
+    if (!p) return heading + '<p>No positions found</p>';
     const course = p.CourseOverGround;
-    const status = fleetStatus(p);
-    return title + `<small><i class="dot ${status}"></i>${status}</small></h2>
+    return heading + `
         <div class="metrics"><div>Speed<b>${speed(p) == null ? '—' : speed(p).toFixed(1) + ' kn'}</b></div>
         <div>Course<b>${course != null && course >= 0 && course < 360 ? String(Math.round(course) % 360).padStart(3, '0') + '°' : '—'}</b></div>
         <div>Source<b>${source(p)}</b></div></div>
@@ -211,7 +225,9 @@ function render() {
         ${collapsed ? '' : `<div class="legend">
             <button data-action="all" aria-label="Show all assets">
                 <i class="fas fa-ship" aria-hidden="true"></i> All assets (${assets.length})
-            </button></div>`}`;
+            </button>
+            <label class="names"><input type="checkbox" id="showNames" ${showNames ? 'checked' : ''}>Show names</label>
+            </div>`}`;
     sheet.innerHTML = '<button class="handle" data-action="collapse" aria-label="Toggle panel"></button>' +
         (collapsed && report !== 1 && !panel ? '' : body);
     sheet.scrollTop = 0;
@@ -255,7 +271,12 @@ sheet.onclick = event => {
     }
     else if (action) changePanel('');
 };
-sheet.onchange = e => fmtMap.toggleOverlay(e.target.dataset.overlay, e.target.checked);
+sheet.onchange = e => {
+    if (e.target.id === 'showNames') {
+        showNames = e.target.checked;
+        draw();
+    } else fmtMap.toggleOverlay(e.target.dataset.overlay, e.target.checked);
+};
 
 function dismissPanels() {
     dismiss();

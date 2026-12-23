@@ -308,6 +308,24 @@ public partial class MapView : ContentPage
         };
     }
 
+    public async Task<string> GetMapActivationAsync()
+    {
+        var id = _asset.AssetGuid;
+        if (id == Guid.Empty) return "Unknown";
+        try
+        {
+            using var service = new AssetService();
+            var terminal = await service.FetchTerminalAsync(id);
+            if (terminal?.FmtActivationCode == (short)FmtActivationStatus.Active) return "Active";
+            if (terminal?.FmtActivationCode == (short)FmtActivationStatus.NotActive) return "Inactive";
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+        }
+        return "Unknown";
+    }
+
     public async Task<bool> SelectFleetAsset(string id)
     {
         if (!Guid.TryParse(id, out var guid)) return false;

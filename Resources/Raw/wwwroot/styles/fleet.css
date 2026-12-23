@@ -89,3 +89,17 @@ th:last-child { border-radius:0 8px 8px 0 }
     .metrics,input::placeholder { color:#DFDFDF }
     .legend [aria-pressed=true],nav [aria-current],h2 .fa-ship { color:#F8F9F9 }
 }
+.names { display:flex; align-items:center; gap:6px; font-size:14px; min-height:42px }
+.names input { width:18px; height:18px; accent-color:var(--accent) }
+#activation { white-space:nowrap }
+.Active { color:#228B22 }
+.Inactive { color:indianred }
+.pin b { background:#667085; pointer-events:none }
+.fmt-popup .leaflet-popup-content-wrapper { background:white; color:#303030; border-radius:14px }
+.fmt-popup .leaflet-popup-content { margin:22px 16px 14px; font-size:13px; line-height:1.35 }
+.popup-title { display:flex; justify-content:space-between; gap:10px; padding-bottom:9px; border-bottom:2px solid #919191; overflow-wrap:anywhere }
+.popup-title span { text-align:right }
+.fmt-popup-pane { width:100%; font-size:12px; table-layout:fixed }
+.fmt-popup-pane td { padding:7px 3px; border-bottom:1px solid #aaa }
+.fmt-popup-pane td:first-child { width:39% }
+.fmt-popup .leaflet-popup-content button { width:100%; color:white; background:var(--accent); border-radius:7px; margin-top:10px }

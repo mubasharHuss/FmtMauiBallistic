@@ -324,7 +324,7 @@ function FmtLeafletMap() {
         return `<svg width="100%" height="100%" viewBox="0 0 23 23" preserveAspectRatio="xMidYMid meet"><path d="M11.437 17.608 3.354 22.828l8.336 -21.536 8.337 21.536L11.944 17.608l-0.253 -0.163 -0.254 0.163Z" fill="${color}" stroke="${darkenColor(color, 40)}"></path></svg>`;
     }
 
-    this.drawPositions = function (positions, fleet) {
+    this.drawPositions = function (positions, fleet, showNames) {
         this.clearVesselImgMarkerLayer();
         _lastVesselPositions = positions;
         const path = [];
@@ -339,14 +339,14 @@ function FmtLeafletMap() {
             const size = history ? 21 : 23;
             const angle = Number(p.CourseOverGround) || 0;
             const html = `<div style="transform:rotate(${angle}deg)">${getVesselMarkerImage(p, history)}</div>`
-                + (latest ? '<b>' + esc(p.AssetName) + '</b>' : '');
+                + (fleet && showNames && p.AssetName ? '<b>' + esc(p.AssetName) + '</b>' : '');
             const icon = L.divIcon({ html, iconSize: [size, size], className: 'pin' });
-            const marker = L.marker(point, { icon, title: String(p.AssetName || ''),
+            const marker = L.marker(point, { icon, alt: String(p.AssetName || 'Asset'),
                 zIndexOffset: latest || (fleet && isAlert(p)) ? 1000 : 0 }).addTo(vesselMarkerLayer);
             marker.ReturnMessageIndex = p.ReturnMessageIndex ?? -1;
             marker.ShouldShowRouteStatistics = latest;
             marker.on('click', () => {
-                if (!fleet || !selectMarker(p)) openMarkerPopup(marker, point);
+                openMarkerPopup(marker, point, p, fleet ? markerAsset(p) : null);
             });
         });
         if (!fleet && path.length > 1)
@@ -356,23 +356,38 @@ function FmtLeafletMap() {
     };
 
     // ---------- popup (data from .NET instead of /MapTracking/GetAssetPositionByReturnMessageIndex) ----------
-    async function openMarkerPopup(marker, latlng) {
-        const popup = L.popup({ minWidth: 220, maxWidth: 300, className: 'fmt-popup' })
-            .setLatLng(latlng)
-            .setContent("<div style='padding:12px;text-align:center'><i class='fa fa-spinner fa-spin'></i> Loading...</div>")
-            .openOn(mapobj);
+    async function openMarkerPopup(marker, latlng, position, asset) {
+        const size = mapobj.getSize();
+        const content = document.createElement('div');
+        const details = document.createElement('div');
+        details.textContent = 'Loading…';
+        content.append(details);
+        if (asset) {
+            const button = document.createElement('button');
+            button.textContent = 'View asset';
+            button.onclick = () => { mapobj.closePopup(); select(asset); };
+            content.append(button);
+        }
+        const popup = L.popup({ minWidth: 160, maxWidth: Math.min(320, size.x - 70),
+            maxHeight: Math.max(80, size.y - 84), className: 'fmt-popup' })
+            .setLatLng(latlng).setContent(content).openOn(mapobj);
         try {
-            // NOTE: method name is case-sensitive - must match the C# method exactly
             const data = await window.HybridWebView.InvokeDotNet('getMarkerDetails',
                 [marker.ReturnMessageIndex, marker.ShouldShowRouteStatistics]);
-            popup.setContent(`<div id="tabPopupContent">${markerDetailsHtml(data)}</div>`);
-        } catch (e) {
-            console.error('getMarkerDetails failed', e);
-            popup.setContent("<div style='padding:16px;text-align:center;color:#ef4444'>Unable to load vessel information.</div>");
+            if (!data) throw Error('Missing marker details');
+            const fields = Object.fromEntries(Object.entries(data).map(([key, value]) =>
+                [key[0].toUpperCase() + key.slice(1), value]));
+            fields.AssetName ||= position.AssetName;
+            fields.NetworkType ??= position.NetworkType;
+            details.innerHTML = markerDetailsHtml(fields);
+        } catch (error) {
+            details.textContent = 'Unable to load vessel information.';
         }
+        if (popup.isOpen()) popup.update();
     }
 
     function row(label, value) {
+        if (value == null || value === '') return '';
         return `<tr><td><label>${esc(label)}:</label></td><td>${esc(value)}</td></tr>`;
     }
 
@@ -398,18 +413,18 @@ function FmtLeafletMap() {
     }
 
     function rowHtml(label, value) {
+        if (value == null || value === '') return '';
         return `<tr><td><label>${esc(label)}:</label></td><td>${safeHtml(value)}</td></tr>`;
     }
 
     function markerDetailsHtml(d) {
-        const isAIS = d.NetworkType === 5;
-        let html = `<table class='fmt-popup-pane' style='font-size:10.5px;line-height:12px;width:100%'>
-          <tr><td colspan='2'><div style='display:flex'><div style='flex:35%;font-weight:bold'>${esc(d.AssetName)}</div>
-          <div style='flex:65%;text-align:right'>${esc(d.ReceiveUTCString)}</div></div></td></tr>
-          <tr><td colspan='2'><hr style='margin:5px 0'/></td></tr>`;
-        const pos = `${d.LatitudeInDegree}, ${d.LongitudeInDegree}`;
+        const isAIS = Number(d.NetworkType) === 5;
+        let html = `<div class="popup-title"><strong>${esc(d.AssetName)}</strong>
+            <span>${esc(d.ReceiveUTCString)}</span></div><table class="fmt-popup-pane">`;
+        const pair = (a, b) => [a, b].filter(v => v != null && v !== '').join(', ');
+        const pos = pair(d.LatitudeInDegree, d.LongitudeInDegree);
         if (!isAIS) {
-            html += row('Position', pos) + row('Speed, COG', `${d.Speed}, ${d.CourseOverGround}`) +
+            html += row('Position', pos) + row('Speed, COG', pair(d.Speed, d.CourseOverGround)) +
                 row('Temperature', d.TemperatureString) + row('Water Temp.', d.WaterTemperature_C) +
                 rowHtml('Wind Direction', d.WindBearing) + row('Wind Speed', d.WindSpeedInMilesPerHour) +
                 row('Wind Gust', d.WindGustInMilesPerHour) + row('Pressure', d.PressureInMB) +
@@ -418,7 +433,7 @@ function FmtLeafletMap() {
                 row('Swell Height', d.SwellHeight_m) + row('Swell Period', d.SwellPeriod_secs);
         } else {
             html += row('Position', pos) + row('Position Accuracy', d.PositionAccuracy) + row('Speed', d.Speed) +
-                row('COG, TrueHeading', `${d.CourseOverGround}, ${d.TrueHeading}`) +
+                row('COG, TrueHeading', pair(d.CourseOverGround, d.TrueHeading)) +
                 row('Rate Of Turn', d.RateOfTurn) + row('Turning Direction', d.TurningDirection) +
                 row('Special Manoeuvre', d.SpecialManoeuvre) + row('Navigation Status', d.NavigationStatus) +
                 row('Max Draught', d.MaxDraught) + row('Destination', d.Destination) + row('ETA', d.ETA);

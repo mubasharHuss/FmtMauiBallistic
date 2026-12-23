@@ -65,16 +65,20 @@ namespace FmtMauiBallistic.Services
             return assetDetail;
         }
 
+        // Let callers distinguish a failed request from an inactive terminal.
+        internal async Task<AssetTerminal?> FetchTerminalAsync(Guid ag)
+        {
+            using IinternetApiCallService gw = new InternetApiCallService();
+            return await gw.GetDataFromInternetApiAsync<AssetTerminal>(
+                $"{urlInitials}/getassetterminalbyassetguidasync/{ag}");
+        }
+
         public async Task<AssetTerminal?> GetAssetTerminalByAssetGuidAsync(Guid ag)
         {
             var assetTerminal = new AssetTerminal();
             try
             {
-                string url = $"{urlInitials}/getassetterminalbyassetguidasync/{ag}";
-                using (IinternetApiCallService gw = new InternetApiCallService())
-                {
-                    assetTerminal = await gw.GetDataFromInternetApiAsync<AssetTerminal>(url);
-                }
+                assetTerminal = await FetchTerminalAsync(ag);
             }
             catch (Exception ex)
             {
