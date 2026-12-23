@@ -145,6 +145,10 @@
 		<!-- Older local copies may still contain the retired foreground service and boot receiver. -->
 		<Compile Remove="Platforms/Android/FmtForgroundService.cs;Platforms/Android/BootReceiver.cs" />
 		<AndroidResource Remove="Resources\Scripts\**" />
+		<!-- The map bottom sheet replaces the popup. Ignore files left by copy-based updates. -->
+		<Compile Remove="Views/PositionsFilterPopUpView.xaml.cs;ViewModel/PositionsFilterPopUpViewModel.cs" />
+		<MauiXaml Remove="Views/PositionsFilterPopUpView.xaml" />
+		<EmbeddedResource Remove="Views/PositionsFilterPopUpView.xaml" />
 		<Compile Remove="tests/**/*.cs" />
 		<Compile Remove="Resources\Scripts\**" />
 		<EmbeddedResource Remove="Resources\Scripts\**" />
