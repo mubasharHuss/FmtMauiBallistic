@@ -2,41 +2,60 @@
 <mct:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
            xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
            xmlns:mct="clr-namespace:CommunityToolkit.Maui.Views;assembly=CommunityToolkit.Maui"
-           x:Class="FmtMauiBallistic.Views.PositionsFilterPopUpView">
+           x:Class="FmtMauiBallistic.Views.PositionsFilterPopUpView"
+           Padding="0"
+           BackgroundColor="{AppThemeBinding Light={StaticResource WindowBackGroundLightModeColor}, Dark={StaticResource WindowBackGroundDarkModeColor}}">
+    <mct:Popup.Resources>
+        <Style x:Key="Choice" TargetType="Button">
+            <Setter Property="MinimumHeightRequest" Value="46" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="4,8" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark={StaticResource ListEvenItemColorDarkMode}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextHeadingLightModeColor}, Dark={StaticResource TextHeadingDarkModeColor}}" />
+        </Style>
+        <Style x:Key="SelectedChoice" TargetType="Button" BasedOn="{StaticResource Choice}">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ButtonLightModeColor}, Dark={StaticResource ButtonDarkModeColor}}" />
+            <Setter Property="TextColor" Value="White" />
+        </Style>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextHeadingLightModeColor}, Dark={StaticResource TextHeadingDarkModeColor}}" />
+            <Setter Property="VerticalOptions" Value="Center" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+    </mct:Popup.Resources>
 
-    <VerticalStackLayout HeightRequest="450" WidthRequest="350" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}">
-        <Grid RowDefinitions="*,*,*,*,*,*,*" ColumnDefinitions="180, *">
+    <ScrollView>
+        <VerticalStackLayout Padding="18,20" Spacing="18">
+            <Label Text="Filter positions" FontSize="22" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level1" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                <Button x:Name="RecentButton" Text="Recent" Clicked="ChangeMode" />
+                <Button x:Name="DatesButton" Grid.Column="1" Text="Date range" Clicked="ChangeMode" />
+            </Grid>
 
-            <Label Grid.Row="0" Grid.Column="0" Text="Search By" FontAttributes="Bold" FontSize="Medium" VerticalOptions="Center" HorizontalOptions="Start" FontFamily="OpenSansSemibold" TextColor="{AppThemeBinding Dark={StaticResource TextHeadingDarkModeColor}, Light={StaticResource TextHeadingLightModeColor}}" Margin="20,20,0,0"/>
+            <VerticalStackLayout x:Name="RecentFields" Spacing="10">
+                <Label Text="Number of latest positions" />
+                <Grid x:Name="CountGrid" RowDefinitions="Auto,Auto" ColumnDefinitions="*,*,*"
+                      RowSpacing="8" ColumnSpacing="8" />
+            </VerticalStackLayout>
 
-            <StackLayout RadioButtonGroup.GroupName="filter" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="10,10,0,0">
-                <RadioButton x:Name="btn_Pos" Margin="10,0,0,0" TextColor="{AppThemeBinding Dark={StaticResource TextHeadingDarkModeColor}, Light={StaticResource TextHeadingLightModeColor}}" Content="By Number of Positions" CheckedChanged="RadioButton_CheckedChanged" Value="0"/>
-                <RadioButton x:Name="btn_Date" Margin="10,0,0,0" TextColor="{AppThemeBinding Dark={StaticResource TextHeadingDarkModeColor}, Light={StaticResource TextHeadingLightModeColor}}" Content="By Date and Time" CheckedChanged="RadioButton_CheckedChanged" Value="1" />
-            </StackLayout>
+            <VerticalStackLayout x:Name="DateFields" IsVisible="False" Spacing="10">
+                <Label Text="Position dates (UTC)" />
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="18" RowSpacing="8">
+                    <Label Text="From" />
+                    <DatePicker x:Name="FromDate" Grid.Column="1" Format="dd MMM yyyy"
+                                MinimumHeightRequest="46" SemanticProperties.Description="Start date" />
+                    <Label Grid.Row="1" Text="To" />
+                    <DatePicker x:Name="ToDate" Grid.Row="1" Grid.Column="1" Format="dd MMM yyyy"
+                                MinimumHeightRequest="46" SemanticProperties.Description="End date" />
+                </Grid>
+            </VerticalStackLayout>
 
-            <Label x:Name="positionPickerLabel" TextColor="{AppThemeBinding Dark={StaticResource TextHeadingDarkModeColor}, Light={StaticResource TextHeadingLightModeColor}}" Grid.Row="2" Grid.Column="0" Margin="20,40,0,0">Last Positions</Label>
-
-            <Picker HorizontalTextAlignment="Center" VerticalTextAlignment="Center" x:Name="numberOfPositionsPicker" SelectedIndex="0" Grid.Row="2" Grid.Column="1" WidthRequest="40"
-                    Margin="-133,20,0,0" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" TextColor="{AppThemeBinding Dark={StaticResource TextHeadingDarkModeColor}, Light={StaticResource TextHeadingLightModeColor}}"
-                    SelectedIndexChanged="onChangedNumberOfPosition">
-                <Picker.Items>
-                    <x:String>5</x:String>
-                    <x:String>10</x:String>
-                    <x:String>15</x:String>
-                    <x:String>20</x:String>
-                    <x:String>25</x:String>
-                    <x:String>30</x:String>
-                </Picker.Items>
-            </Picker>
-
-            <Label x:Name="LabelFrmDatePckr" Grid.Row="3" Grid.Column="0" Margin="20,40,0,0" TextColor="{AppThemeBinding Dark={StaticResource TextHeadingDarkModeColor}, Light={StaticResource TextHeadingLightModeColor}}">From Date and Time</Label>
-            <DatePicker Format="dd-MMM-yyyy" x:Name="fromDateTimePicker" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" TextColor="{AppThemeBinding Dark={StaticResource TextHeadingDarkModeColor}, Light={StaticResource TextHeadingLightModeColor}}" Grid.Row="3" Grid.Column="1" WidthRequest="120"  Margin="-50,20,0,0" DateSelected="onChangedFromDatePicker"/>
-
-            <Label x:Name="LabelToDatePckr" Grid.Row="4" Grid.Column="0" Margin="20,40,0,0" TextColor="{AppThemeBinding Dark={StaticResource TextHeadingDarkModeColor}, Light={StaticResource TextHeadingLightModeColor}}">To Date and Time</Label>
-            <DatePicker Format="dd-MMM-yyyy" x:Name="toDateTimePicker" BackgroundColor="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}" TextColor="{AppThemeBinding Dark={StaticResource TextHeadingDarkModeColor}, Light={StaticResource TextHeadingLightModeColor}}" Grid.Row="4" Grid.Column="1"  WidthRequest="120"  Margin="-50,20,0,0" DateSelected="onChangedToDatePicker" />
-
-            <Button WidthRequest="150" Clicked="searchPositionsWithFilterClicked" HeightRequest="50" FontSize="Small" Text="Refresh Map" Grid.Row="5" Grid.Column="0" IsEnabled="True"  Margin="10,50,0,0"/>
-
-        </Grid>
-    </VerticalStackLayout>
+            <Grid ColumnDefinitions="2*,3*" ColumnSpacing="10">
+                <Button Text="Cancel" Style="{StaticResource Choice}" Clicked="CancelFilter" />
+                <Button Grid.Column="1" Text="Apply filter" Style="{StaticResource SelectedChoice}" Clicked="ApplyFilter" />
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
 </mct:Popup>

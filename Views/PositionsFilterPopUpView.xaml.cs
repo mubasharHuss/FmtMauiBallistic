@@ -4,165 +4,120 @@ namespace FmtMauiBallistic.Views;
 
 public partial class PositionsFilterPopUpView : Popup
 {
-    enum PositionsFilterByType
-    {
-        FilterByPositions = 0,
-        FilterByDateInterval = 1
-    }
+    private static readonly int[] Counts = [5, 10, 15, 20, 25, 30];
+    private readonly MapView _mapView;
+    private readonly List<Button> _choices = new();
+    private int _index;
+    private bool _byDate;
+    private bool _closing;
 
-    MapView _mapView;
-    int numberOfPosition = 5;
-    int positionFilterIndex = -1;
-    bool isPositionFilter;
-    int _isPosFilter = -1;
-    int isPopUpSetBefore;
-
-    DateTime? fromDate;
     public PositionsFilterPopUpView(MapView mapView)
     {
         InitializeComponent();
-        if (mapView != null)
+        _mapView = mapView;
+        WidthRequest = mapView.Width > 0 ? Math.Min(360, mapView.Width - 40) : 300;
+        if (mapView.Height > 60)
+            MaximumHeightRequest = mapView.Height - 48;
+
+        var prefs = Preferences.Default;
+        var saved = prefs.Get("isPopupSetBefore", 0) == 1;
+        _index = saved ? Math.Clamp(prefs.Get("positionFilterIndex", 0), 0, Counts.Length - 1) : 0;
+        for (int i = 0; i < Counts.Length; i++)
         {
-            _mapView = mapView;
-
-            isPopUpSetBefore = Preferences.Default.Get("isPopupSetBefore", 0);
-
-            _isPosFilter = Preferences.Default.Get("isPositionFilter", 1);
-
-            if (isPopUpSetBefore == 1)
-            {
-                _isPosFilter = Preferences.Default.Get("isPositionFilter", 1);
-
-                if (_isPosFilter == 1)
-                {
-                    numberOfPosition = Preferences.Get("numberOfPositions", 5);
-                    positionFilterIndex = Preferences.Get("positionFilterIndex", 0);
-                    isPositionFilter = true;
-                }
-                else
-                {
-                    isPositionFilter = false;
-                }
-            }
-            else
-            {
-                Preferences.Default.Set("isPositionFilter", 1);
-                Preferences.Default.Set("positionFilterIndex", 0);
-                Preferences.Default.Set("numberOfPositions", 5);
-                isPositionFilter = true;
-            }
+            var choice = new Button { Text = Counts[i].ToString() };
+            choice.Clicked += ChangeCount;
+            CountGrid.Add(choice, i % 3, i / 3);
+            _choices.Add(choice);
         }
 
-
-        if (isPopUpSetBefore == 1)
-        {
-            if (isPositionFilter)
-            {
-                numberOfPositionsPicker.SelectedIndex = positionFilterIndex != -1 ? positionFilterIndex : 0;
-                btn_Pos.IsChecked = true;
-                btn_Date.IsChecked = false;
-            }
-            else
-            {
-                btn_Pos.IsChecked = false;
-                btn_Date.IsChecked = true;
-            }
-        }
-        else
-        {
-            numberOfPositionsPicker.SelectedIndex = 0;
-            btn_Pos.IsChecked = true;
-        }
+        var today = DateTime.UtcNow.Date;
+        FromDate.MinimumDate = today.AddYears(-2);
+        FromDate.MaximumDate = today.AddDays(-1);
+        FromDate.Date = ClampDate(prefs.Get("fromDate", today.AddDays(-7)), today.AddYears(-2), today.AddDays(-1));
+        ToDate.MaximumDate = today;
+        UpdateEndDate(prefs.Get("toDate", today));
+        FromDate.DateSelected += (_, _) => UpdateEndDate(ToDate.Date ?? today);
+        SetMode(saved && prefs.Get("isPositionFilter", 1) == 0);
     }
-    private void onChangedNumberOfPosition(object sender, EventArgs e)
-    {
-        var picker = (Picker)sender;
-        var pickerSelectedIndex = picker.SelectedIndex;
-        if (pickerSelectedIndex != -1)
-        {
-            int.TryParse(picker.Items[pickerSelectedIndex], out numberOfPosition);
-        }
-    }
-    private void onChangedFromDatePicker(object sender, EventArgs e)
-    {
-        fromDate = fromDateTimePicker.Date;
-        toDateTimePicker.MinimumDate = fromDate.Value.AddDays(1);
-    }
-    private void onChangedToDatePicker(object sender, EventArgs e)
-    {
-        bool isToDatePresentInPreference = Preferences.Default.ContainsKey("ToDate");
 
-        if (isToDatePresentInPreference)
-            toDateTimePicker.Date = Preferences.Default.Get("toDate", DateTime.UtcNow);
-    }
-    private async void searchPositionsWithFilterClicked(object sender, EventArgs e)
+    private static DateTime ClampDate(DateTime value, DateTime min, DateTime max) =>
+        value.Date < min ? min : value.Date > max ? max : value.Date;
+
+    private void UpdateEndDate(DateTime end)
     {
-        if (btn_Pos.IsChecked == true && btn_Date.IsChecked == false)
-        {
-            Preferences.Default.Set("isPositionFilter", 1);
-            Preferences.Default.Set("positionFilterIndex", numberOfPositionsPicker.SelectedIndex);
-            Preferences.Default.Set("numberOfPositions", numberOfPosition);
-            Preferences.Default.Set("isPopupSetBefore", 1);
-            await _mapView.getPositionOnSearchCriteria(numberOfPosition);
-        }
-        else if (btn_Pos.IsChecked == false && btn_Date.IsChecked == true)
-        {
-            Preferences.Default.Set("toDate", toDateTimePicker.Date);
-            Preferences.Default.Set("fromDate", fromDateTimePicker.Date);
-            Preferences.Default.Set("isPositionFilter", 0);
-            Preferences.Default.Set("isPopupSetBefore", 1);
-            _mapView.loadPositionsByDateInterval(fromDateTimePicker.Date, toDateTimePicker.Date);
-        }
+        if (FromDate.Date is not DateTime start) return;
+        var earliest = start.Date.AddDays(1);
+        ToDate.MinimumDate = earliest;
+        ToDate.Date = ClampDate(end, earliest, DateTime.UtcNow.Date);
+    }
+
+    private void MarkChoice(Button button, bool selected)
+    {
+        button.Style = (Style)Resources[selected ? "SelectedChoice" : "Choice"];
+        SemanticProperties.SetHint(button, selected ? "Selected" : string.Empty);
+    }
+
+    private void ChangeMode(object sender, EventArgs e) => SetMode(sender == DatesButton);
+
+    private void SetMode(bool byDate)
+    {
+        _byDate = byDate;
+        MarkChoice(RecentButton, !byDate);
+        MarkChoice(DatesButton, byDate);
+        DateFields.IsVisible = byDate;
+        RecentFields.IsVisible = !byDate;
+        UpdateChoices();
+    }
+
+    private void ChangeCount(object sender, EventArgs e)
+    {
+        _index = _choices.IndexOf((Button)sender);
+        UpdateChoices();
+    }
+
+    private void UpdateChoices()
+    {
+        for (int i = 0; i < _choices.Count; i++)
+            MarkChoice(_choices[i], i == _index);
+    }
+
+    private async void CancelFilter(object sender, EventArgs e)
+    {
+        if (_closing) return;
+        _closing = true;
         await CloseAsync();
     }
 
-    private void RadioButton_CheckedChanged(object sender, CheckedChangedEventArgs e)
+    private async void ApplyFilter(object sender, EventArgs e)
     {
-        if (btn_Pos.IsChecked == true && btn_Date.IsChecked == false)
+        if (_closing) return;
+        var start = FromDate.Date;
+        var end = ToDate.Date;
+        if (_byDate && (start == null || end == null || start >= end))
         {
-            positionFilterSelected();
+            await Shell.Current.DisplayAlertAsync("Date range", "Choose an end date after the start date.", "OK");
+            return;
         }
-        else if (btn_Pos.IsChecked == false && btn_Date.IsChecked == true)
+
+        _closing = true;
+        var prefs = Preferences.Default;
+        prefs.Set("isPopupSetBefore", 1);
+        prefs.Set("isPositionFilter", _byDate ? 0 : 1);
+        if (_byDate)
         {
-            dateFilterSelected();
+            prefs.Set("fromDate", start!.Value);
+            prefs.Set("toDate", end!.Value);
         }
-    }
+        else
+        {
+            prefs.Set("positionFilterIndex", _index);
+            prefs.Set("numberOfPositions", Counts[_index]);
+        }
 
-    private void positionFilterSelected()
-    {
-        positionPickerLabel.IsVisible = true;
-        numberOfPositionsPicker.IsVisible = true;
-        isPositionFilter = true;
-        toDateTimePicker.IsVisible = false;
-        fromDateTimePicker.IsVisible = false;
-        LabelToDatePckr.IsVisible = false;
-        LabelFrmDatePckr.IsVisible = false;
-        btn_Pos.IsChecked = true;
-        btn_Date.IsChecked = false;
-        numberOfPositionsPicker.SelectedIndex = positionFilterIndex != -1 ? positionFilterIndex : 0;
-    }
-
-    private void dateFilterSelected()
-    {
-        positionPickerLabel.IsVisible = false;
-        numberOfPositionsPicker.IsVisible = false;
-        toDateTimePicker.IsVisible = true;
-        fromDateTimePicker.IsVisible = true;
-        LabelToDatePckr.IsVisible = true;
-        LabelFrmDatePckr.IsVisible = true;
-        isPositionFilter = false;
-        btn_Pos.IsChecked = false;
-        btn_Date.IsChecked = true;
-
-        toDateTimePicker.Date = Preferences.Default.Get("toDate", DateTime.UtcNow);
-        fromDateTimePicker.Date = Preferences.Default.Get("fromDate", DateTime.UtcNow.AddDays(-7));
-
-        toDateTimePicker.MinimumDate = DateTime.UtcNow.AddDays(1);
-
-        toDateTimePicker.MaximumDate = DateTime.UtcNow;
-
-        fromDateTimePicker.MinimumDate = DateTime.UtcNow.AddYears(-2);
-
-        fromDateTimePicker.MaximumDate = DateTime.UtcNow.AddDays(-1);
+        await CloseAsync();
+        if (_byDate)
+            _mapView.loadPositionsByDateInterval(start, end);
+        else
+            await _mapView.getPositionOnSearchCriteria(Counts[_index]);
     }
 }
