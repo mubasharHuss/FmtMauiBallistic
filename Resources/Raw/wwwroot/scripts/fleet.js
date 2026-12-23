@@ -283,6 +283,7 @@ function fleetList() {
 }
 
 function render() {
+    sheet.classList.remove("calendar-open");
     sheet.classList.toggle('filter-panel', panel === 'filter');
     let body;
     if (panel === 'layers') body = layers();
@@ -311,6 +312,10 @@ sheet.onclick = event => {
     const target = event.target.closest('button,tr');
     if (!target) return;
     const { base, action, index } = target.dataset;
+    if (target.dataset.dateField) {
+        openCalendar(target.dataset.dateField);
+        return;
+    }
     if (base) {
         fmtMap.setBaseLayer(base);
         render();
@@ -401,6 +406,78 @@ function openPositionFilter() {
     changePanel('filter');
 }
 
+const dayFormat = new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC'
+});
+const formatDay = value => dayFormat.format(new Date(value));
+
+function openCalendar(key) {
+    const from = key === 'from';
+    const min = from ? draft.min : isoDay(new Date(draft.from), 1);
+    const max = from ? isoDay(new Date(draft.max), -1) : draft.max;
+    let pending = draft[key];
+    let month = new Date(pending);
+    month.setUTCDate(1);
+
+    const calendar = document.createElement('div');
+    calendar.className = 'date-calendar';
+    calendar.innerHTML = `<h3>${from ? 'From' : 'To'} date <span aria-live="polite"></span></h3>
+        <div class="month-nav">
+            <button data-step="-1" aria-label="Previous month">‹</button>
+            <strong aria-live="polite"></strong>
+            <button data-step="1" aria-label="Next month">›</button>
+        </div>
+        <div class="days"></div>
+        <div class="date-actions"><button data-cancel>Cancel</button><button data-ok>OK</button></div>`;
+    sheet.classList.add("calendar-open");
+    sheet.replaceChildren(calendar);
+    sheet.scrollTop = 0;
+    map.invalidateSize({ animate: false });
+
+    function drawMonth() {
+        const current = isoDay(month).slice(0, 7);
+        calendar.querySelector('h3 span').textContent = formatDay(pending);
+        calendar.querySelector('strong').textContent = month.toLocaleDateString('en-GB',
+            { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        calendar.querySelector('[data-step="-1"]').disabled = current <= min.slice(0, 7);
+        calendar.querySelector('[data-step="1"]').disabled = current >= max.slice(0, 7);
+        const count = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0)).getUTCDate();
+        let html = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => `<span>${d}</span>`).join('');
+        html += '<span></span>'.repeat(month.getUTCDay());
+        for (let n = 1; n <= count; n++) {
+            const date = isoDay(month, n - 1);
+            html += `<button data-day="${date}" aria-label="${formatDay(date)}" aria-pressed="${date === pending}"
+                ${date < min || date > max ? 'disabled' : ''}>${n}</button>`;
+        }
+        calendar.querySelector('.days').innerHTML = html;
+    }
+
+    calendar.onclick = event => {
+        event.stopPropagation();
+        const button = event.target.closest('button');
+        if (!button || button.disabled) return;
+        const { step, day } = button.dataset;
+        if (step) {
+            month.setUTCMonth(month.getUTCMonth() + Number(step));
+            drawMonth();
+        } else if (day) {
+            pending = day;
+            calendar.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
+            button.setAttribute('aria-pressed', 'true');
+            calendar.querySelector('h3 span').textContent = formatDay(day);
+        } else {
+            if (button.hasAttribute('data-ok')) {
+                draft[key] = pending;
+                if (from && draft.to <= pending) draft.to = isoDay(new Date(pending), 1);
+            }
+            render();
+            sheet.querySelector(`[data-date-field="${key}"]`).focus();
+        }
+    };
+    drawMonth();
+    calendar.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+}
+
 function filterControls() {
     const choice = (name, value, label, checked) =>
         `<label><input type="radio" name="${name}" value="${value}" ${checked ? 'checked' : ''}><span>${label}</span></label>`;
@@ -418,8 +495,11 @@ function filterControls() {
         </div>
         <div id="dates" ${draft.byDate ? '' : 'hidden'}>
             <p>Position dates (UTC)</p>
-            <label>From<input type="date" name="from" min="${draft.min}" max="${isoDay(new Date(draft.max), -1)}" value="${draft.from}"></label>
-            <label>To<input type="date" name="to" min="${draft.min}" max="${draft.max}" value="${draft.to}"></label>
+            ${['from', 'to'].map(key => `<div class="date-row">
+                <span>${key === 'from' ? 'From' : 'To'}</span>
+                <button data-date-field="${key}" aria-label="${key} ${formatDay(draft[key])}">
+                    <i class="far fa-calendar" aria-hidden="true"></i>${formatDay(draft[key])}
+                </button></div>`).join('')}
         </div>
         <div id="filterError" role="alert"></div>
         <button class="primary" data-action="apply-filter">Apply filter</button>

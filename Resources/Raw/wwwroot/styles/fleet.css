@@ -145,19 +145,42 @@ button.fleet-columns { border-bottom:1px solid var(--line); min-height:48px }
 .choices.counts { grid-template-columns:repeat(3,1fr) }
 .choices label { position:relative }
 .choices input { position:absolute; inset:0; height:100%; margin:0; opacity:0; cursor:pointer }
-.choices span,.position-filter input[type=date] {
+.choices span,#dates button {
     display:grid; place-items:center; min-height:44px; font-size:15px; font-weight:600;
     border-radius:9px; background:#edf1f5; text-align:center
 }
 .choices input:checked + span { color:white; background:var(--accent) }
 .choices input:focus-visible + span { outline:2px solid currentColor; outline-offset:2px }
-#dates label { display:grid; grid-template-columns:1fr 2fr; align-items:center; margin-top:7px }
+#dates .date-row { display:grid; grid-template-columns:1fr 2fr; align-items:center; margin-top:7px }
 #filterError:not(:empty) { margin-top:10px; font-size:14px; color:#b42318 }
 .position-filter button:disabled { opacity:.6 }
 @media(prefers-color-scheme:dark) {
-    .choices span,.position-filter input[type=date] { background:#313540; color-scheme:dark }
+    .choices span,#dates button { background:#313540; color-scheme:dark }
     #filterError:not(:empty) { color:#ffadad }
 }
 @media(min-height:500px) {
     #sheet.filter-panel { max-height:62vh; padding-bottom:14px }
+}
+
+#dates button { display:flex; align-items:center; justify-content:center; gap:10px }
+.date-calendar { display:flex; flex-direction:column; max-height:inherit; padding:0 0 8px }
+.date-calendar h3 { margin:12px 0 0; font-size:17px }
+.date-calendar h3 span { font-size:15px; font-weight:500 }
+.month-nav,.date-actions { display:flex; align-items:center; justify-content:space-between }
+.month-nav button { width:44px; font-size:26px }
+.days { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; overflow-y:auto; min-height:0 }
+.days span { font-size:13px; line-height:24px; font-weight:600 }
+.days button { min-height:clamp(36px,5.4vh,44px); font-size:15px; border-radius:12px }
+.date-calendar button:disabled { opacity:.38 }
+.date-actions { gap:12px; padding-top:10px; border-top:1px solid var(--line); margin-top:6px }
+.date-actions button { flex:1; border-radius:10px; min-height:44px; font-weight:bold }
+.date-actions [data-cancel] { color:var(--ink); border:1px solid var(--line) }
+.date-actions [data-ok],.days [aria-pressed=true] { background:#1768aa; color:white; font-weight:bold }
+@media(prefers-color-scheme:dark) {
+    .date-actions [data-ok],.days [aria-pressed=true] { background:#667085 }
+}
+#sheet.calendar-open { padding-bottom:0 }
+.month-nav,.date-actions,.date-calendar h3 { flex-shrink:0 }
+@media(max-height:499px) {
+    #sheet.calendar-open { max-height:76vh }
 }
