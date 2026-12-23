@@ -2,11 +2,21 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="FmtMauiBallistic.Views.LoadingView"
-             Title="LoadingView">
-    <VerticalStackLayout>
-        <Label 
-            Text="Loading..."
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+             BackgroundColor="{AppThemeBinding Light=#F3F8FC, Dark=#091D30}"
+             Title="Falcon Mega Track">
+    <Grid Padding="28">
+        <VerticalStackLayout x:Name="Brand" VerticalOptions="Center" Spacing="18">
+            <Border StrokeThickness="0" BackgroundColor="White" Padding="22,12"
+                    StrokeShape="RoundRectangle 24" HorizontalOptions="Center">
+                <Image Source="fmticon.png" Aspect="AspectFit" WidthRequest="156" HeightRequest="96"
+                       SemanticProperties.Description="Falcon Mega Track" />
+            </Border>
+            <ActivityIndicator x:Name="Progress" IsRunning="True"
+                               Color="{AppThemeBinding Light=#007672, Dark=#5BE1CF}" />
+            <Label x:Name="Status" Text="Opening your account…" HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light=#153854, Dark=#DAEAF7}" />
+            <Button x:Name="Retry" Text="Try again" Clicked="RetryClicked" IsVisible="False"
+                    HorizontalOptions="Center" BackgroundColor="#006F6B" TextColor="White" />
+        </VerticalStackLayout>
+    </Grid>
 </ContentPage>
