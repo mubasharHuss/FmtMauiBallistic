@@ -1,6 +1,6 @@
 using FmtMauiBallistic.Models;
 using FmtMauiBallistic.Views.Controls;
-using Newtonsoft.Json;
+using FmtMauiBallistic.Services;
 
 namespace FmtMauiBallistic.Views;
 
@@ -13,34 +13,37 @@ public partial class LoadingView : ContentPage
 
     protected async override void OnNavigatedTo(NavigatedToEventArgs args)
     {
-        var loggedInUserStr = Preferences.Get(nameof(App.LoggedInUser), string.Empty);
-
-        if (loggedInUserStr == string.Empty)
+        LoggedInUser? user = null;
+        try
         {
+            Preferences.Remove(nameof(App.LoggedInUser));
+            using var db = new Data.DatabaseContext();
+            await db.RemoveLegacyPasswordsAsync();
+            user = await SessionStore.ReadAsync(SessionStore.Snapshot);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Startup session unavailable: {ex.GetType().Name}");
+        }
+
+        App.LoggedInUser = user;
+        if (user == null)
+        {
+            SessionStore.Clear();
 #if ANDROID
-            FmtMauiBallistic.Platforms.Android.AndroidServiceManager.StopMyService();
+            Platforms.Android.AndroidServiceManager.StopMyService();
 #endif
             await Shell.Current.GoToAsync($"//{nameof(LoginView)}");
         }
         else
         {
-            var loggedInUser = JsonConvert.DeserializeObject<LoggedInUser>(loggedInUserStr);
-            if (loggedInUser?.JwtToken != null && loggedInUser?.JwtToken.ExpiresOn > DateTime.Now)
-            {
-                App.LoggedInUser = loggedInUser;
-                AppShell.Current.FlyoutHeader = new FlyoutHeaderControlView();
+            AppShell.Current.FlyoutHeader = new FlyoutHeaderControlView();
 #if ANDROID
-                FmtMauiBallistic.Platforms.Android.AndroidServiceManager.StartMyService();
+            Platforms.Android.AndroidServiceManager.StartMyService();
 #elif IOS
-                _ = AppDelegate.SyncNotificationsAsync("restore");
+            _ = AppDelegate.SyncNotificationsAsync("restore");
 #endif
-                await Shell.Current.GoToAsync($"//{nameof(HomeView)}");
-            }
-            else
-            {
-                Preferences.Clear();
-                await Shell.Current.GoToAsync($"//{nameof(LoginView)}");
-            }
+            await Shell.Current.GoToAsync($"//{nameof(HomeView)}");
         }
         base.OnNavigatedTo(args);
     }

@@ -22,8 +22,7 @@ internal static class AndroidServiceManager
 
     internal static void StartMyService()
     {
-        using var session = BackgroundFetchService.ReadSession(BackgroundFetchService.Snapshot);
-        if (session == null)
+        if (SessionStore.Snapshot.Length == 0)
         {
             StopMyService();
             return;
@@ -60,8 +59,7 @@ internal static class AndroidServiceManager
         {
             while (!source.IsCancellationRequested)
             {
-                using var user = BackgroundFetchService.ReadSession(BackgroundFetchService.Snapshot);
-                if (user == null)
+                if (SessionStore.Snapshot.Length == 0)
                 {
                     StopMyService();
                     break;

@@ -17,7 +17,7 @@ namespace FmtMauiBallistic.Services
             string userName, int notificationIndexAfter = 0)
         {
             var snapshot = BackgroundFetchService.Snapshot;
-            using var user = BackgroundFetchService.ReadSession(snapshot);
+            using var user = await SessionStore.ReadAsync(snapshot);
             if (user == null || user.UserName != userName) return null;
             using var profiles = new UserProfileGateway();
             var profile = await profiles.GetLogedInUser();

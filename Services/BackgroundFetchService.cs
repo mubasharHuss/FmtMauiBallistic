@@ -1,32 +1,15 @@
 using FmtMauiBallistic.Data;
-using FmtMauiBallistic.Models;
-using Newtonsoft.Json;
 
 namespace FmtMauiBallistic.Services;
 
 internal static class BackgroundFetchService
 {
     private static readonly SemaphoreSlim Gate = new(1, 1);
-    private static Guid lastUser;
+    private static string? lastSession;
     private static long lastSuccess;
     internal const string CleanupKey = "NotificationCleanupUtcTicks";
 
-    internal static string Snapshot => Preferences.Get(nameof(App.LoggedInUser), string.Empty);
-
-    internal static LoggedInUser? ReadSession(string snapshot)
-    {
-        if (string.IsNullOrWhiteSpace(snapshot)) return null;
-        try
-        {
-            var user = JsonConvert.DeserializeObject<LoggedInUser>(snapshot);
-            if (string.IsNullOrWhiteSpace(user?.UserName) ||
-                string.IsNullOrWhiteSpace(user.JwtToken?.AccessToken) ||
-                user.JwtToken.ExpiresOn.ToUniversalTime() <= DateTime.UtcNow)
-                return null;
-            return user;
-        }
-        catch (JsonException) { return null; }
-    }
+    internal static string Snapshot => SessionStore.Snapshot;
 
     internal static async Task<bool> SyncAsync(CancellationToken token = default)
     {
@@ -39,9 +22,9 @@ internal static class BackgroundFetchService
             try
             {
                 var snapshot = Snapshot;
-                using var user = ReadSession(snapshot);
+                using var user = await SessionStore.ReadAsync(snapshot);
                 if (user == null) return false;
-                if (lastSuccess != 0 && lastUser == user.UserGuid &&
+                if (lastSuccess != 0 && lastSession == snapshot &&
                     Environment.TickCount64 - lastSuccess < 30000)
                     return true;
 
@@ -56,7 +39,7 @@ internal static class BackgroundFetchService
                 var result = await service.FetchAsync(user, snapshot, profile, ct);
                 if (result == null) return false;
                 lastSuccess = Environment.TickCount64;
-                lastUser = user.UserGuid;
+                lastSession = snapshot;
                 return true;
             }
             finally { Gate.Release(); }

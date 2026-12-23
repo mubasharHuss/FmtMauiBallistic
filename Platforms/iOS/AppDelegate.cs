@@ -45,8 +45,7 @@ public class AppDelegate : MauiUIApplicationDelegate
 
     private void ScheduleBackgroundRefresh()
     {
-        using var session = BackgroundFetchService.ReadSession(BackgroundFetchService.Snapshot);
-        if (!_refreshRegistered || session == null)
+        if (!_refreshRegistered || SessionStore.Snapshot.Length == 0)
             return;
 
         using var request = new BGAppRefreshTaskRequest(RefreshIdentifier)

@@ -24,8 +24,7 @@ public sealed class NotificationJobService : JobService
             await Task.Run(() => BackgroundFetchService.SyncAsync(source.Token));
             if (!source.IsCancellationRequested)
             {
-                using var user = BackgroundFetchService.ReadSession(BackgroundFetchService.Snapshot);
-                if (user == null) AndroidServiceManager.StopMyService();
+                if (SessionStore.Snapshot.Length == 0) AndroidServiceManager.StopMyService();
             }
         }
         finally

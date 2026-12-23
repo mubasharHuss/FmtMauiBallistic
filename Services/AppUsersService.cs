@@ -30,6 +30,7 @@ namespace FmtMauiBallistic.Services
 
             try
             {
+                var requestedUtc = DateTime.UtcNow;
                 using var response = await s_client.PostAsync(url, content);
 
                 if (response.StatusCode != HttpStatusCode.OK)
@@ -43,11 +44,7 @@ namespace FmtMauiBallistic.Services
                 if (jwtToken is null)
                     return null;
 
-                // Wipe the previous session's data only once the new login has succeeded,
-                // so a failed attempt can't destroy an existing session's cache.
-                Preferences.Clear();
-                Barrel.Current.EmptyAll();
-
+                SessionStore.SetExpiry(jwtToken, requestedUtc);
                 return jwtToken;
             }
             catch (TaskCanceledException)   // HttpClient.Timeout surfaces as TaskCanceledException
@@ -91,7 +88,8 @@ namespace FmtMauiBallistic.Services
                 App.LoggedInUser?.Dispose();
                 App.LoggedInUser = null;
 
-                Preferences.Clear();
+                SessionStore.Clear();
+                AppShell.Current.FlyoutHeader = null;
                 Barrel.Current.EmptyAll();
 
                 await Shell.Current.GoToAsync($"//{nameof(LoginView)}");

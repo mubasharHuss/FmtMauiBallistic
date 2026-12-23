@@ -38,6 +38,14 @@ namespace FmtMauiBallistic.Services
             return customer;
         }
 
+        internal Task<CustomerDetail?> GetLoginProfileAsync(string token) =>
+            InternetApiCallService.BackgroundGetAsync<CustomerDetail>(
+                $"{urlInitials}/getbillablecompanyprofile/", token, CancellationToken.None);
+
+        internal Task<List<FmtUserRole>?> GetLoginRolesAsync(string token) =>
+            InternetApiCallService.BackgroundGetAsync<List<FmtUserRole>>(
+                $"{urlInitials}/getloggedinuserroles/", token, CancellationToken.None);
+
         public async Task<CustomerDetail?> GetBillableCompanyProfile()
         {
             CustomerDetail customer = new CustomerDetail();

@@ -1,7 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using FalconMegaSolutions.BaseStandard.Security;
-using FalconMegaSolutions.Security;
 using FmtMauiBallistic.Data;
 using FmtMauiBallistic.Exceptions;
 using FmtMauiBallistic.Interfaces;
@@ -10,21 +8,12 @@ using FmtMauiBallistic.Services;
 using FmtMauiBallistic.Validations;
 using FmtMauiBallistic.Views;
 using FmtMauiBallistic.Views.Controls;
-using Newtonsoft.Json;
 using System.Security.Authentication;
 
 namespace FmtMauiBallistic.ViewModel
 {
     public partial class LoginViewModel : BaseViewModel
     {
-        private const int TokenLifetimeMinutes = 30;
-
-        // Profile row currently saved in the local DB (null = nothing remembered yet).
-        private UserProfileModel? _storedProfile;
-        // Plain-text values as loaded, used to detect changes. (Encrypt() output can differ
-        // on every call, so comparing ciphertext is unreliable.)
-        private string _storedUsername = string.Empty;
-        private string _storedPassword = string.Empty;
         private bool _initialized;
 
         public LoginViewModel()
@@ -61,25 +50,12 @@ namespace FmtMauiBallistic.ViewModel
                 using var userGw = new UserProfileGateway();
                 var profile = await userGw.GetLogedInUser();
 
-                if (profile is null
-                    || string.IsNullOrWhiteSpace(profile.UserName)
-                    || string.IsNullOrEmpty(profile.Password))
-                    return;
-
-                string plainPassword = FmtCryptographer.Decrypt(profile.Password);
-
-                LoginID.Value = profile.UserName;
-                Password.Value = plainPassword;
-
-                _storedProfile = profile;
-                _storedUsername = profile.UserName;
-                _storedPassword = plainPassword;
+                if (!string.IsNullOrWhiteSpace(profile?.UserName) && string.IsNullOrEmpty(LoginID.Value))
+                    LoginID.Value = profile.UserName;
             }
             catch (Exception ex)
             {
-                // Corrupt/undecryptable saved credentials shouldn't block login.
-                System.Diagnostics.Debug.WriteLine($"Load credentials failed: {ex}");
-                _storedProfile = null;
+                System.Diagnostics.Debug.WriteLine($"Profile unavailable: {ex.GetType().Name}");
             }
         }
 
@@ -116,21 +92,18 @@ namespace FmtMauiBallistic.ViewModel
                 JwtTokenModel? jwtToken = await new AppUsersService()
                     .AuthenticateUser(userName, Password.Value);
 
-                if (jwtToken is null)
-                {
-                    await Shell.Current.DisplayAlertAsync("Login Error",
-                        "The server returned an empty response. Please try again.", "OK");
-                    return;
-                }
-
-                jwtToken.ExpiresOn = DateTime.Now.AddMinutes(TokenLifetimeMinutes);
-
-                // The services below read the token from App.LoggedInUser, so set it first.
-                App.LoggedInUser = new LoggedInUser { JwtToken = jwtToken };
+                if (jwtToken == null || !SessionStore.IsValid(jwtToken))
+                    throw new AuthenticationException("No valid session was returned. Please sign in again.");
 
                 using var userService = new UserManagerService();
-                var userDetails = await userService.GetBillableCompanyProfile();
-                var roles = await userService.GetLoggedInUserRoles();
+                var profileTask = userService.GetLoginProfileAsync(jwtToken.AccessToken);
+                var rolesTask = userService.GetLoginRolesAsync(jwtToken.AccessToken);
+                await Task.WhenAll(profileTask, rolesTask);
+                var userDetails = await profileTask;
+                var roles = await rolesTask;
+                if (userDetails == null || userDetails.UserGuid == Guid.Empty ||
+                    string.IsNullOrWhiteSpace(userDetails.LoginID) || roles == null)
+                    throw new AuthenticationException("Unable to load account details. Please retry.");
 
                 var loggedInUser = new LoggedInUser
                 {
@@ -144,30 +117,50 @@ namespace FmtMauiBallistic.ViewModel
                     JwtToken = jwtToken
                 };
 
+                SessionStore.Clear();
+                MonkeyCache.FileStore.Barrel.Current.EmptyAll();
+                using var db = new DatabaseContext();
+                await db.PrepareProfileAsync(userName, loggedInUser.UserGuid);
+                await SessionStore.SaveAsync(loggedInUser);
                 App.LoggedInUser = loggedInUser;
+                try
+                {
+                    AppShell.Current.FlyoutHeader = new FlyoutHeaderControlView();
+                    await Shell.Current.GoToAsync($"//{nameof(HomeView)}");
+                }
+                catch
+                {
+                    SessionStore.Clear();
+                    App.LoggedInUser = null;
+                    AppShell.Current.FlyoutHeader = null;
+                    throw;
+                }
 
-                AppShell.Current.FlyoutHeader = new FlyoutHeaderControlView();
-
-                await SaveCredentialsAsync(userName);
-                Preferences.Set(nameof(App.LoggedInUser), JsonConvert.SerializeObject(loggedInUser));
-
+                Password.Value = string.Empty;
+                IsPassword = true;
+                IsPasswordIcon = "eye";
+                try
+                {
 #if ANDROID
-                FmtMauiBallistic.Platforms.Android.AndroidServiceManager.StartMyService();
+                    FmtMauiBallistic.Platforms.Android.AndroidServiceManager.StartMyService();
 #elif IOS
-                global::UserNotifications.UNUserNotificationCenter.Current.RequestAuthorization(
-                    global::UserNotifications.UNAuthorizationOptions.Alert |
-                    global::UserNotifications.UNAuthorizationOptions.Sound,
-                    (granted, error) =>
-                    {
-                        if (error != null)
-                            System.Diagnostics.Debug.WriteLine($"[iOS notification permission] {error}");
-                        _ = global::FmtMauiBallistic.AppDelegate.SyncNotificationsAsync("login");
-                    });
+                    global::UserNotifications.UNUserNotificationCenter.Current.RequestAuthorization(
+                        global::UserNotifications.UNAuthorizationOptions.Alert |
+                        global::UserNotifications.UNAuthorizationOptions.Sound,
+                        (granted, error) =>
+                        {
+                            if (error != null)
+                                System.Diagnostics.Debug.WriteLine($"[iOS notification permission] {error}");
+                            _ = global::FmtMauiBallistic.AppDelegate.SyncNotificationsAsync("login");
+                        });
 #endif
 
-                await showToast($"{App.LoggedInUser.UserName} logged in successfully.");
-                await Shell.Current.GoToAsync($"//{nameof(HomeView)}");
-
+                    await showToast($"{loggedInUser.UserName} logged in successfully.");
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Post-login setup: {ex.GetType().Name}");
+                }
             }
             catch (Exception ex) when (ex is AuthenticationException or FmtException)
             {
@@ -175,7 +168,7 @@ namespace FmtMauiBallistic.ViewModel
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Login failed: {ex}");
+                System.Diagnostics.Debug.WriteLine($"Login failed: {ex.GetType().Name}");
                 await Shell.Current.DisplayAlertAsync("Login Error",
                     "Something went wrong while signing in. Please try again.", "OK");
             }
@@ -183,53 +176,6 @@ namespace FmtMauiBallistic.ViewModel
             {
                 IsBusy = false;
             }
-        }
-
-        // ---------- Remember credentials ----------
-        private async Task SaveCredentialsAsync(string userName)
-        {
-            string password = Password.Value;
-
-            using var userGw = new UserProfileGateway();
-
-            // First time: nothing stored yet.
-            if (_storedProfile is null)
-            {
-                var newProfile = new UserProfileModel
-                {
-                    UserName = userName,
-                    Password = FmtCryptographer.Encrypt(password)
-                };
-                await userGw.AddUserProfileSettings(newProfile);
-                _storedProfile = newProfile;
-                _storedUsername = userName;
-                _storedPassword = password;
-                return;
-            }
-
-            bool userChanged = !string.Equals(userName, _storedUsername, StringComparison.Ordinal);
-            bool passwordChanged = !string.Equals(password, _storedPassword, StringComparison.Ordinal);
-            if (!userChanged && !passwordChanged) return;
-
-            // Update the existing row (keeps its key) instead of sending a keyless model.
-            if (userChanged)
-                _storedProfile.LastIndexOfNotificationReceived = 0;
-            else
-                _storedProfile.LastIndexOfNotificationReceived =
-                    (await userGw.GetLogedInUser())?.LastIndexOfNotificationReceived ?? 0;
-            _storedProfile.UserName = userName;
-            _storedProfile.Password = FmtCryptographer.Encrypt(password);
-            await userGw.UpdateUserNameAndPassword(_storedProfile);
-
-            if (userChanged)
-            {
-                // Notifications belong to the previous user.
-                using INotificationsGateway ngw = new NotificationsGateway();
-                await ngw.DeleteAllNotifications();
-            }
-
-            _storedUsername = userName;
-            _storedPassword = password;
         }
 
         // ---------- Other commands ----------
@@ -243,21 +189,14 @@ namespace FmtMauiBallistic.ViewModel
         [RelayCommand]
         private async Task ClearCredentialsTappedAsync()
         {
+            if (IsBusy) return;
             bool confirmed = await Shell.Current.DisplayAlertAsync("Confirm", "Clear saved credentials?", "Yes", "No");
-            if (!confirmed) return;
+            if (!confirmed || IsBusy) return;
 
             try
             {
-                if (_storedProfile is not null)
-                {
-                    using var userGw = new UserProfileGateway();
-                    await userGw.ClearUserCredentials(_storedProfile);
-                }
-
-                _storedProfile = null;
-                _storedUsername = string.Empty;
-                _storedPassword = string.Empty;
-
+                using var db = new DatabaseContext();
+                await db.ForgetLoginNameAsync();
                 LoginID.Value = string.Empty;
                 Password.Value = string.Empty;
             }

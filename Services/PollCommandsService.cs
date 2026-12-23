@@ -18,7 +18,7 @@ namespace FmtMauiBallistic.Services
             var client = new HttpClient();
             try
             {
-                var token = App.LoggedInUser.JwtToken?.AccessToken;
+                var token = SessionStore.RequireAccessToken();
                 string url = $"{urlInitials}/pollcurrentpositionrequesttobackendservice/{assetGuid}";
                 client.BaseAddress = new Uri(url);
                 client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -54,7 +54,7 @@ namespace FmtMauiBallistic.Services
                 if (serviceProviders == (short)SbdTrackingServiceProviders.OrbComm_IDP_FMT)
                 {
 
-                    var token = App.LoggedInUser.JwtToken?.AccessToken;
+                    var token = SessionStore.RequireAccessToken();
                     string url = $"{urlInitials}/Pollcurrentpowertestrequesttobackendservice/{assetGuid}";
                     client.BaseAddress = new Uri(url);
                     client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -85,7 +85,7 @@ namespace FmtMauiBallistic.Services
             var client = new HttpClient();
             try
             {
-                var token = App.LoggedInUser.JwtToken?.AccessToken;
+                var token = SessionStore.RequireAccessToken();
                 string url = $"{urlInitials}/resetSecurityAlert/{assetGuid}";
                 client.BaseAddress = new Uri(url);
                 client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -133,7 +133,7 @@ namespace FmtMauiBallistic.Services
             var client = new HttpClient();
             try
             {
-                var token = App.LoggedInUser.JwtToken?.AccessToken;
+                var token = SessionStore.RequireAccessToken();
                 string url = $"{urlInitials}/setSsasStatus/{assetGuid}/{messageStatus}";
                 client.BaseAddress = new Uri(url);
                 client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -170,7 +170,7 @@ namespace FmtMauiBallistic.Services
             var client = new HttpClient();
             try
             {
-                var token = App.LoggedInUser.JwtToken?.AccessToken;
+                var token = SessionStore.RequireAccessToken();
                 string url = $"{urlInitials}/setSsasWebTestModeON/{assetGuid}";
                 client.BaseAddress = new Uri(url);
                 client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -213,7 +213,7 @@ namespace FmtMauiBallistic.Services
                 if (assetGuid != Guid.Empty && forwardMessageID > 0)
                 {
                     var client = new HttpClient();
-                    var token = App.LoggedInUser.JwtToken?.AccessToken;
+                    var token = SessionStore.RequireAccessToken();
                     string url = $"{urlInitials}/getForwardMessageStatus/{assetGuid}/{forwardMessageID}";
                     client.BaseAddress = new Uri(url);
                     client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);

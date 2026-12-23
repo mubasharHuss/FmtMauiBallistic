@@ -25,7 +25,31 @@ namespace FmtMauiBallistic.Services
 
         private static bool HasInternet => Connectivity.Current.NetworkAccess == NetworkAccess.Internet;
 
-        private static bool IsLoggedIn => App.LoggedInUser?.JwtToken != null;
+        private static bool IsLoggedIn
+        {
+            get
+            {
+                var user = App.LoggedInUser;
+                if (user == null) return false;
+                if (SessionStore.IsValid(user.JwtToken)) return true;
+                MainThread.BeginInvokeOnMainThread(async () =>
+                {
+                    if (!ReferenceEquals(user, App.LoggedInUser)) return;
+                    try
+                    {
+                        App.LoggedInUser = null;
+                        SessionStore.Clear();
+                        Shell.Current.FlyoutHeader = null;
+                        await Shell.Current.GoToAsync("//LoginView");
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Session expiration: {ex.GetType().Name}");
+                    }
+                });
+                return false;
+            }
+        }
 
         private static async Task ShowToast(string message, CancellationToken token)
         {
@@ -60,7 +84,7 @@ namespace FmtMauiBallistic.Services
         /// </summary>
         private static async Task<T?> SendAsync<T>(HttpMethod method, string url, HttpContent? content, CancellationToken token, string? backgroundToken = null)
         {
-            if (token.IsCancellationRequested) return default;
+            if (token.IsCancellationRequested || (backgroundToken == null && !IsLoggedIn)) return default;
 
             if (!HasInternet)
             {
@@ -114,17 +138,19 @@ namespace FmtMauiBallistic.Services
             if (token.IsCancellationRequested || !IsLoggedIn)
                 return default;
 
-            bool cacheFresh = !Barrel.Current.IsExpired(url);
+            var session = SessionStore.Snapshot;
+            var cacheKey = $"{session}:{url}";
+            bool cacheFresh = !Barrel.Current.IsExpired(cacheKey);
 
             // Fresh cache and no forced refresh -> no network needed.
             if (cacheFresh && !forceRefresh)
-                return Barrel.Current.Get<T>(url);
+                return Barrel.Current.Get<T>(cacheKey);
 
             // Offline: fall back to whatever is cached (even if stale) rather than showing nothing.
             if (!HasInternet)
             {
-                if (Barrel.Current.Exists(url))
-                    return Barrel.Current.Get<T>(url);
+                if (Barrel.Current.Exists(cacheKey))
+                    return Barrel.Current.Get<T>(cacheKey);
 
                 await ShowToast(NoInternetMessage, token);
                 return default;
@@ -132,8 +158,9 @@ namespace FmtMauiBallistic.Services
 
             var result = await SendAsync<T>(HttpMethod.Get, url, null, token);
 
+            if (session != SessionStore.Snapshot) return default;
             if (result != null)
-                Barrel.Current.Add(url, result, TimeSpan.FromMinutes(minutes));
+                Barrel.Current.Add(cacheKey, result, TimeSpan.FromMinutes(minutes));
 
             return result;
         }

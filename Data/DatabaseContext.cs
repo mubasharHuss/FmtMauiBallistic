@@ -43,6 +43,40 @@ namespace FmtMauiBallistic.Data
             }
         }
 
+        internal async Task ForgetLoginNameAsync()
+        {
+            await CreateTableIfNotExists<Models.UserProfileModel>();
+            await _connection!.ExecuteAsync("UPDATE UserProfileModel SET UserName = '', Password = ''");
+        }
+
+        internal async Task RemoveLegacyPasswordsAsync()
+        {
+            await CreateTableIfNotExists<Models.UserProfileModel>();
+            await _connection!.ExecuteAsync("UPDATE UserProfileModel SET Password = '' WHERE Password <> ''");
+        }
+
+        internal async Task PrepareProfileAsync(string name, Guid userId)
+        {
+            await CreateTableIfNotExists<Models.UserProfileModel>();
+            await CreateTableIfNotExists<Models.NotificationsModel>();
+            await _connection!.RunInTransactionAsync(db =>
+            {
+                var profile = db.Table<Models.UserProfileModel>().FirstOrDefault();
+                bool sameAccount = profile != null && (profile.UserGuid == Guid.Empty
+                    ? string.Equals(profile.UserName, name, StringComparison.Ordinal)
+                    : profile.UserGuid == userId);
+                if (!sameAccount)
+                    db.DeleteAll<Models.NotificationsModel>();
+
+                var row = profile ?? new Models.UserProfileModel();
+                row.UserGuid = userId;
+                row.UserName = name;
+                row.Password = string.Empty;
+                if (!sameAccount) row.LastIndexOfNotificationReceived = 0;
+                db.InsertOrReplace(row);
+            });
+        }
+
         internal async Task DeleteExpiredNotificationsAsync(DateTime cutoff)
         {
             await CreateTableIfNotExists<Models.NotificationsModel>();
