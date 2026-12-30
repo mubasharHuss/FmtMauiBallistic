@@ -12,6 +12,13 @@ public partial class LoginView : ContentPage
         BindingContext = _vm = vm;
     }
 
+    private void OnViewportChanged(object? sender, EventArgs e)
+    {
+        // Keep the form independent of the measured width of validation messages.
+        if (sender is ScrollView viewport && viewport.Width > 40)
+            LoginForm.WidthRequest = Math.Min(360, viewport.Width - 40);
+    }
+
     private void FocusPassword(object? sender, EventArgs e) => PasswordField.Focus();
 
     private void LoginChanged(object? sender, TextChangedEventArgs e)
