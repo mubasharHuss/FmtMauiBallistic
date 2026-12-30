@@ -30,8 +30,8 @@ namespace FmtMauiBallistic.ViewModel
                 IsBusy = true;
                 if (lastAccount != user.UserGuid)
                 {
-                    ActivatedAssets = "—";
-                    DeActivatedAssets = "—";
+                    ActivatedAssets = "— Active assets";
+                    DeActivatedAssets = "— Deactivated assets";
                     lastAccount = user.UserGuid;
                 }
                 LoadUserInformation();
@@ -47,8 +47,8 @@ namespace FmtMauiBallistic.ViewModel
                     return;
                 }
 
-                ActivatedAssets = data.TryGetValue("Online", out int online) ? online.ToString("N0") : "—";
-                DeActivatedAssets = data.TryGetValue("Deactivated", out int inactive) ? inactive.ToString("N0") : "—";
+                ActivatedAssets = data.TryGetValue("Online", out int online) ? $"{online} Active assets" : "— Active assets";
+                DeActivatedAssets = data.TryGetValue("Deactivated", out int inactive) ? $"{inactive} Deactivated assets" : "— Deactivated assets";
                 FleetStatus = Connectivity.Current.NetworkAccess == NetworkAccess.Internet
                     ? string.Empty : "Offline · Showing saved counts";
             }
@@ -116,10 +116,10 @@ namespace FmtMauiBallistic.ViewModel
         public partial string NameInitials { get; set; }
 
         [ObservableProperty]
-        public partial string ActivatedAssets { get; set; } = "—";
+        public partial string ActivatedAssets { get; set; } = "— Active assets";
 
         [ObservableProperty]
-        public partial string DeActivatedAssets { get; set; } = "—";
+        public partial string DeActivatedAssets { get; set; } = "— Deactivated assets";
 
         [ObservableProperty]
         public partial bool IsShadow { get; set; }

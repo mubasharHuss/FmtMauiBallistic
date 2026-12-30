@@ -10,309 +10,312 @@
              Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
              Title="Home">
 
-    <ContentPage.Resources>
-        <Style x:Key="Shortcut" TargetType="Border">
-            <Setter Property="Margin" Value="4" />
-            <Setter Property="Padding" Value="2,12,2,10" />
-            <Setter Property="MinimumHeightRequest" Value="80" />
-            <Setter Property="StrokeShape" Value="RoundRectangle 15" />
-            <Setter Property="StrokeThickness" Value="1" />
-            <Setter Property="Stroke" Value="{AppThemeBinding Light=#E4E7EC, Dark=#414956}" />
-            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource BorderDarkModeColor}}" />
-        </Style>
-        <Style x:Key="ShortcutIcon" TargetType="Label">
-            <Setter Property="FontFamily" Value="FAS" />
-            <Setter Property="FontSize" Value="22" />
-            <Setter Property="HorizontalTextAlignment" Value="Center" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ButtonLightModeColor}, Dark={StaticResource IconDarkModeColor}}" />
-        </Style>
-        <Style x:Key="ShortcutTitle" TargetType="Label">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="HorizontalTextAlignment" Value="Center" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" />
-        </Style>
-        <Style x:Key="SectionTitle" TargetType="Label">
-            <Setter Property="Margin" Value="5,14,5,4" />
-            <Setter Property="FontSize" Value="17" />
-            <Setter Property="FontAttributes" Value="Bold" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextHeadingLightModeColor}, Dark={StaticResource TextHeadingDarkModeColor}}" />
-        </Style>
-    </ContentPage.Resources>
 
-    <Grid RowDefinitions="Auto,*,Auto">
-        <Controls:ActivityIndicatorContentView Grid.RowSpan="3" ZIndex="5" IsVisible="{Binding IsBusy}" />
-        <Grid ColumnDefinitions="44,*,48,44" Margin="4,8,14,8" MinimumHeightRequest="48">
-            <Grid BackgroundColor="Transparent" SemanticProperties.Description="Open menu">
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="btnFlyOutBar_Pressed" />
-                </Grid.GestureRecognizers>
-                <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconBars}" VerticalOptions="Center" />
+
+    <Grid RowDefinitions="170,*,Auto" Margin="-6,-6,-6,0">
+        <Controls:ActivityIndicatorContentView Grid.RowSpan="3" IsVisible="{Binding IsBusy}"/>
+
+        <Grid HeightRequest="170" Grid.Row="0" RowSpacing="0">
+            <Border StrokeThickness="0" BackgroundColor="{AppThemeBinding Light={StaticResource ShellBackgroundLightModeColor}, Dark={StaticResource ShellBackgroundDarkModeColor}}" StrokeShape="RoundRectangle 0,0,30,30" />
+            <Grid RowDefinitions="40,*">
+                <Grid VerticalOptions="Start" Grid.Row="0" ColumnDefinitions="50,*,60,35" Margin="0,18,15,0">
+                    <Grid Grid.Column="0" HeightRequest="24">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="btnFlyOutBar_Pressed" NumberOfTapsRequired="1"/>
+                        </Grid.GestureRecognizers>
+                        <Image>
+                            <Image.Source>
+                                <FontImageSource FontFamily="FAS"  Glyph='{StaticResource IconBars}' Color="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}"/>
+                            </Image.Source>
+                        </Image>
+                    </Grid>
+
+                    <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center">
+                        <Label Text="{Binding LoggedInUserFirstAndLastName}" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" FontAttributes="Bold" FontSize="16" HorizontalOptions="Center"/>
+                        <HorizontalStackLayout Spacing="7" HorizontalOptions="Center">
+                            <Label Text="{Binding LoggedInUserName}" TextColor="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}"/>
+                            <Label Text="-" TextColor="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}" FontAttributes="Bold"/>
+                            <Label Text="{Binding LoggedUserRole}" TextColor="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}"/>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+
+                    <Grid Grid.Column="2" HeightRequest="24" Margin="0,10,5,0">
+                        <Border x:Name="notificationCounterFrame" Margin="18,0,4,20" Padding="1" MinimumWidthRequest="21" HeightRequest="20" MaximumWidthRequest="40" ZIndex="1" BackgroundColor="Red">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="30,30,30,30"/>
+                            </Border.StrokeShape>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="btnNotifications_Pressed"/>
+                            </Border.GestureRecognizers>
+                            <Label x:Name="notificationCounterLable" TextColor="White" FontSize="8" Margin="0,0,0,3" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
+                        </Border>
+                        <Image>
+                            <Image.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="btnNotifications_Pressed"/>
+                            </Image.GestureRecognizers>
+                            <Image.Source>
+                                <FontImageSource FontFamily="FAS"  Glyph='{StaticResource IconBell}' Color="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}"/>
+                            </Image.Source>
+                        </Image>
+                    </Grid>
+
+                    <Grid Grid.Column="3" HeightRequest="24" Margin="0,5,0,0">
+                        <Border HeightRequest="45" WidthRequest="45" Stroke="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}" StrokeThickness="3" StrokeShape="RoundRectangle 26"
+                         Background="Transparent">
+                            <Border StrokeShape="RoundRectangle 18" HeightRequest="35" WidthRequest="35" Padding="1">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="btnNameInitials_Pressed" NumberOfTapsRequired="1"/>
+                                </Border.GestureRecognizers>
+                                <Label TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}"
+                                   Text="{Binding NameInitials}" FontSize="16" FontAttributes="Bold" VerticalTextAlignment="Center" HorizontalOptions="Center"/>
+                            </Border>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <Grid Grid.Row="1">
+                    <Grid RowDefinitions="45,80">
+                        <Grid Grid.Row="1">
+                            <HorizontalStackLayout HorizontalOptions="Center" Spacing="10">
+                                <Border HeightRequest="40" StrokeShape="RoundRectangle 8" Padding="10,0,10,0" BackgroundColor="{AppThemeBinding Light={StaticResource ButtonLightModeColor}, Dark={StaticResource ButtonDarkModeColor}}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="ActivatedAssetsTapGesture_Tapped"/>
+                                    </Border.GestureRecognizers>
+                                    <Label Text="{Binding ActivatedAssets}" TextColor="{StaticResource White}" VerticalTextAlignment="Center" HorizontalOptions="Center"/>
+                                </Border>
+
+                                <Border HeightRequest="40" StrokeShape="RoundRectangle 8" Padding="10,0,10,0" BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource PrimaryDark}}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="DeActivatedAssetsTapGesture_Tapped"/>
+                                    </Border.GestureRecognizers>
+                                    <Label Text="{Binding DeActivatedAssets}" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" VerticalTextAlignment="Center" HorizontalOptions="Center"/>
+                                </Border>
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Grid>
+                </Grid>
             </Grid>
-            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                <Label Text="{Binding LoggedInUserFirstAndLastName}" FontAttributes="Bold" FontSize="16" LineBreakMode="TailTruncation" />
-                <Label FontSize="12" TextColor="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}" LineBreakMode="TailTruncation">
-                    <Label.FormattedText>
-                        <FormattedString>
-                            <Span Text="{Binding LoggedInUserName}" />
-                            <Span Text="  ·  " />
-                            <Span Text="{Binding LoggedUserRole}" />
-                        </FormattedString>
-                    </Label.FormattedText>
-                </Label>
-            </VerticalStackLayout>
-            <Grid Grid.Column="2" BackgroundColor="Transparent" SemanticProperties.Description="Notifications">
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="btnNotifications_Pressed" />
-                </Grid.GestureRecognizers>
-                <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconBell}" VerticalOptions="Center" />
-                <Border x:Name="notificationCounterFrame" VerticalOptions="Start" HorizontalOptions="End" InputTransparent="True"
-                        Padding="4,1" MinimumWidthRequest="18" BackgroundColor="{StaticResource Red}" StrokeThickness="0" StrokeShape="RoundRectangle 12">
-                    <Label x:Name="notificationCounterLable" TextColor="White" FontSize="10" HorizontalTextAlignment="Center" />
-                </Border>
-            </Grid>
-            <Border Grid.Column="3" StrokeThickness="0" StrokeShape="RoundRectangle 22" HeightRequest="44"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource ListIconBorderLightModeColor}, Dark={StaticResource BorderDarkModeColor}}">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="btnNameInitials_Pressed" />
-                </Border.GestureRecognizers>
-                <Label Text="{Binding NameInitials}" FontSize="16" FontAttributes="Bold" VerticalOptions="Center" HorizontalOptions="Center" />
-            </Border>
         </Grid>
 
+
         <RefreshView Grid.Row="1" x:Name="Dashboard" Refreshing="RefreshDashboard">
-            <ScrollView x:Name="myCollection">
-                <VerticalStackLayout Padding="10,4,10,16">
-                    <Border Margin="4,0" StrokeThickness="0" StrokeShape="RoundRectangle 20">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="{StaticResource ButtonLightModeColor}" Offset="0" />
-                                <GradientStop Color="{StaticResource BorderDarkModeColor}" Offset="1" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Grid ColumnDefinitions="*,1,*" Padding="0,16">
-                            <BoxView Grid.Column="1" Color="White" Opacity="0.24" Margin="0,5" />
-                            <VerticalStackLayout Grid.Column="0" BackgroundColor="Transparent" Spacing="3">
-                                <VerticalStackLayout.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="ActivatedAssetsTapGesture_Tapped" />
-                                </VerticalStackLayout.GestureRecognizers>
-                                <Label Text="{Binding ActivatedAssets}" TextColor="White" FontAttributes="Bold" FontSize="28" HorizontalTextAlignment="Center" />
-                                <Label Text="Active assets" TextColor="#E5E8ED" FontSize="13" HorizontalTextAlignment="Center" />
-                            </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Column="2" BackgroundColor="Transparent" Spacing="3">
-                                <VerticalStackLayout.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="DeActivatedAssetsTapGesture_Tapped" />
-                                </VerticalStackLayout.GestureRecognizers>
-                                <Label Text="{Binding DeActivatedAssets}" TextColor="White" FontAttributes="Bold" FontSize="28" HorizontalTextAlignment="Center" />
-                                <Label Text="Deactivated assets" TextColor="#E5E8ED" FontSize="13" HorizontalTextAlignment="Center" />
-                            </VerticalStackLayout>
-                        </Grid>
-                    </Border>
-                    <Label Text="{Binding FleetStatus}" IsVisible="{Binding HasFleetStatus}" Margin="5,8,5,0" FontSize="13" />
-                    <Label Style="{StaticResource SectionTitle}" Text="Fleet" />
-                    <FlexLayout Wrap="Wrap">
-                        <Grid FlexLayout.Basis="25%">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding AssetsTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconShip}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="Assets" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                        <Grid FlexLayout.Basis="25%">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding NotificationsTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconEnvelope}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="Notifications" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                        <Grid FlexLayout.Basis="25%">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding AprIntervalTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconRoute}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="APR Interval" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                        <Grid FlexLayout.Basis="25%">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SsasTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconTriangleExclamation}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="SSAS" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                        <Grid FlexLayout.Basis="25%">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding PollPositionTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconMapLocation}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="Poll Position" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                        <Grid FlexLayout.Basis="25%">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding PollPowerTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconBoltLightning}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="Poll Power" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                        <Grid FlexLayout.Basis="25%">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding PowerAlertSettingTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconPlugCircleCheck}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="Power Alerts" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                        <Grid FlexLayout.Basis="25%">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding MapTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconMap}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="Map" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                    </FlexLayout>
-                    <Label Style="{StaticResource SectionTitle}" Text="Services" />
-                    <FlexLayout Wrap="Wrap">
-                        <Grid FlexLayout.Basis="25%">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SatVmailTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconAt}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="Sat V-Mail" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                        <Grid FlexLayout.Basis="25%">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding IdpVmailTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconEnvelopeOpenText}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="IDP V-Mail" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                        <Grid FlexLayout.Basis="25%">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding AisTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconTowerCell}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="AIS" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                        <Grid FlexLayout.Basis="25%">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding NauticalChartTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconEarthAsia}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="Nautical Chart" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                    </FlexLayout>
-                    <Label Style="{StaticResource SectionTitle}" Text="Account">
-                        <Label.Triggers>
-                            <DataTrigger TargetType="Label" Binding="{Binding ShowBillingSection}" Value="True">
-                                <Setter Property="Text" Value="Account and billing" />
-                            </DataTrigger>
-                        </Label.Triggers>
-                    </Label>
-                    <FlexLayout Wrap="Wrap">
-                        <Grid FlexLayout.Basis="25%">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding MyAccountTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconUser}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="My Account" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                        <Grid FlexLayout.Basis="25%" IsVisible="{Binding IsCustomerTabShow}">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding CustomersTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconUsers}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="Customers" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                        <Grid FlexLayout.Basis="25%" IsVisible="{Binding IsResellerTabShow}">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding ResellersTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconUsers}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="Resellers" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                        <Grid FlexLayout.Basis="25%" IsVisible="{Binding IsSellUnitsTabShow}">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SellUnitsTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconDollarSign}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="Sell Units" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                        <Grid FlexLayout.Basis="25%" IsVisible="{Binding IsBillingTabShow}">
-                            <Border Style="{StaticResource Shortcut}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding BillingSummaryTappedCommand}" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="8" VerticalOptions="Center" InputTransparent="True">
-                                    <Label Style="{StaticResource ShortcutIcon}" Text="{StaticResource IconReceipt}" />
-                                    <Label Style="{StaticResource ShortcutTitle}" Text="Billing Summary" />
-                                </VerticalStackLayout>
-                            </Border>
-                        </Grid>
-                    </FlexLayout>
-                </VerticalStackLayout>
-            </ScrollView>
+        <ScrollView x:Name="myCollection" Margin="20,15,20,0">
+            <VerticalStackLayout>
+                <Label Text="{Binding FleetStatus}" IsVisible="{Binding HasFleetStatus}" FontSize="13"
+                       TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}" />
+                <Label Text="Account" Margin="0,10,0,10" FontSize="15" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Dark={StaticResource TextHeadingDarkModeColor}, Light={StaticResource TextHeadingLightModeColor}}"/>
+                <FlexLayout Wrap="Wrap">
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding MyAccountTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconUser}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                            VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="My Account" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70" IsVisible="{Binding IsCustomerTabShow}">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding CustomersTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconUsers}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                            VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="Customers" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70" IsVisible="{Binding IsResellerTabShow}">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ResellersTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconUsers}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                            VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="Resellers" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                </FlexLayout>
+
+                <Label Text="Billing" Margin="0,10,0,10" FontSize="15" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Dark={StaticResource TextHeadingDarkModeColor}, Light={StaticResource TextHeadingLightModeColor}}" IsVisible="{Binding ShowBillingSection}"/>
+                <FlexLayout Wrap="Wrap">
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70" IsVisible="{Binding IsSellUnitsTabShow}">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SellUnitsTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconDollarSign}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                            VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="Sell Units" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70" IsVisible="{Binding IsBillingTabShow}">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding BillingSummaryTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconReceipt}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                            VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="Billing Summary" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                </FlexLayout>
+
+                <Label Text="Fleet" Margin="0,10,0,10" FontSize="15" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Dark={StaticResource TextHeadingDarkModeColor}, Light={StaticResource TextHeadingLightModeColor}}"/>
+                <FlexLayout Wrap="Wrap" Direction="Row">
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AssetsTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconShip}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                            VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="Assets" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding NotificationsTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconEnvelope}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                            VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="Notifications" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AprIntervalTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconRoute}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                            VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="APR Interval" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SsasTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconTriangleExclamation}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                            VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="SSAS" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding PollPositionTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconMapLocation}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                            VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="Poll Position" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding PollPowerTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconBoltLightning}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                               VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="Poll Power" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding PowerAlertSettingTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconPlugCircleCheck}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                                VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="Power Alerts" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding MapTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconMap}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                            VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="Map" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                </FlexLayout>
+
+                <Label Text="Services" Margin="0,10,0,10" FontSize="15" FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Dark={StaticResource TextHeadingDarkModeColor}, Light={StaticResource TextHeadingLightModeColor}}"/>
+                <FlexLayout Wrap="Wrap">
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SatVmailTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconAt}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                             VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="Sat V-Mail" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding IdpVmailTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconEnvelopeOpenText}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                             VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="IDP V-Mail" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AisTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconTowerCell}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                             VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="AIS" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                    <StackLayout Margin="0,0,0,10" FlexLayout.Basis="70">
+                        <Border HeightRequest="55" WidthRequest="55" Padding="0" Style="{StaticResource FmtBorder}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding NauticalChartTappedCommand}" NumberOfTapsRequired="1" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{StaticResource IconEarthAsia}" FontFamily="FAS" FontSize="24" HorizontalOptions="Center"
+                               VerticalTextAlignment="Center" TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}"/>
+                        </Border>
+                        <Label FontSize="11" Margin="0,5,0,0" VerticalTextAlignment="Center" HorizontalTextAlignment="Center" Text="Nautical Chart" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
+                    </StackLayout>
+
+                </FlexLayout>
+            </VerticalStackLayout>
+        </ScrollView>
         </RefreshView>
-        <Controls:TabBar Grid.Row="2" />
+        <Controls:TabBar Grid.Row="2"/>
     </Grid>
 </ContentPage>
