@@ -14,9 +14,12 @@
     </Frame>
     <Label x:Name="loggedInUserFirstAndLastName" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}" FontAttributes="Bold" FontSize="16" Margin="0,10,0,0"/>
 
-    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" Padding="0,0,12,0">
-        <Label x:Name="loggedInUserName" ClassId="loggedInUserName" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
-        <Label Grid.Column="1" Text="-" TextColor="{AppThemeBinding Dark={StaticResource Gray300}, Light={StaticResource NoteTextColor}}" FontAttributes="Bold"/>
-        <Label Grid.Column="2" x:Name="loggedUserRole" TextColor="{AppThemeBinding Dark={StaticResource Gray300}, Light={StaticResource NoteTextColor}}"/>
-    </Grid>
+    <Label ClassId="loggedInUserName" Margin="0,0,12,0" LineBreakMode="WordWrap">
+        <Label.FormattedText>
+            <FormattedString>
+                <Span x:Name="loggedInUserName" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}" />
+                <Span x:Name="loggedUserRole" TextColor="{AppThemeBinding Dark={StaticResource Gray300}, Light={StaticResource NoteTextColor}}" />
+            </FormattedString>
+        </Label.FormattedText>
+    </Label>
 </StackLayout>
