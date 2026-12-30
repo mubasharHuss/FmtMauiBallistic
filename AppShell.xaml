@@ -93,11 +93,16 @@
 
     <Shell.FlyoutFooterTemplate>
         <DataTemplate>
-            <Button Text="Logout" Clicked="LogoutButton_Clicked" StyleClass="MenuItemLogoutStyle" CornerRadius="0">
-                <Button.ImageSource>
-                    <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconCircleArrowLeft}" Size="20"/>
-                </Button.ImageSource>
-            </Button>
+            <VerticalStackLayout Spacing="0">
+                <Label Text="{x:Static local:AppShell.FlyoutVersion}" FontSize="12"
+                       HorizontalTextAlignment="Center" Margin="12,8"
+                       TextColor="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}" />
+                <Button Text="Logout" Clicked="LogoutButton_Clicked" StyleClass="MenuItemLogoutStyle" CornerRadius="0">
+                    <Button.ImageSource>
+                        <FontImageSource FontFamily="FAS" Glyph="{StaticResource IconCircleArrowLeft}" Size="20"/>
+                    </Button.ImageSource>
+                </Button>
+            </VerticalStackLayout>
         </DataTemplate>
     </Shell.FlyoutFooterTemplate>
 </Shell>

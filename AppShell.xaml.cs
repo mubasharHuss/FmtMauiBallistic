@@ -6,6 +6,8 @@ namespace FmtMauiBallistic
 {
     public partial class AppShell : Shell
     {
+        public static string FlyoutVersion => $"Version {AppInfo.Current.VersionString}";
+
         private bool _isLoggingOut;
 
         public AppShell(ShellViewModel vm)
