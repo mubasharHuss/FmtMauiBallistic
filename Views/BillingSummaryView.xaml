@@ -38,8 +38,8 @@
                 <Label Grid.Column="1" Text="{Binding BillingDetail.UsageTillDate}" HorizontalTextAlignment="End" Style="{StaticResource FmtContentValue}"/>
             </Grid>
             <Grid Style="{StaticResource DefaultLabelValueGrid}">
-                <Label Text="Current Balance" TextColor="DodgerBlue" Style="{StaticResource FmtContentLabel}"/>
-                <Label Grid.Column="1" Text="{Binding BillingDetail.CurrentBalance}" HorizontalTextAlignment="End" TextColor="DodgerBlue" Style="{StaticResource FmtContentValue}"/>
+                <Label Text="Current Balance" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" Style="{StaticResource FmtContentLabel}"/>
+                <Label Grid.Column="1" Text="{Binding BillingDetail.CurrentBalance}" HorizontalTextAlignment="End" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" Style="{StaticResource FmtContentValue}"/>
             </Grid>
             <Grid Style="{StaticResource DefaultLabelValueGrid}">
                 <Label Text="Final Balance" TextColor="{Binding TextColorPerWarning}" Style="{StaticResource FmtContentLabel}"/>

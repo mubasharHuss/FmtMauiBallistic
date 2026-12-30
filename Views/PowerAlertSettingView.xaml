@@ -17,11 +17,11 @@
             </Grid>
             <Grid Padding="18, 14">
                 <Label Text="Power Alerts" Style="{StaticResource FmtContentLabel}" Margin="0,0,0,0"/>
-                <Switch x:Name="toggleEnableAlert" OnColor="DodgerBlue" IsToggled="{Binding Setting.EnablePowerAlerts}" Margin="0,-15,0,0" Toggled="toggleEnableAlert_Toggled"  Grid.Column="1" HorizontalOptions="End"/>
+                <Switch x:Name="toggleEnableAlert" IsToggled="{Binding Setting.EnablePowerAlerts}" Margin="0,-15,0,0" Toggled="toggleEnableAlert_Toggled"  Grid.Column="1" HorizontalOptions="End"/>
             </Grid>
             <Grid Padding="18, 14">
                 <Label x:Name="labelRepeatAlert" Text="Low Power Alerts" Style="{StaticResource FmtContentLabel}"/>
-                <Switch x:Name="toggleRepeatAlert" OnColor="DodgerBlue" IsToggled="{Binding Setting.RepeatPowerFailureAlerts}" Margin="0,-15,0,0" Toggled="toggleRepeatAlert_Toggled"  Grid.Column="1" HorizontalOptions="End"/>
+                <Switch x:Name="toggleRepeatAlert" IsToggled="{Binding Setting.RepeatPowerFailureAlerts}" Margin="0,-15,0,0" Toggled="toggleRepeatAlert_Toggled"  Grid.Column="1" HorizontalOptions="End"/>
             </Grid>
             <Grid Padding="18, 14">
                 <Label x:Name="labelAlertDuration" Text="Low Power Alert Duration" Style="{StaticResource FmtContentLabel}" Margin="0,0,0,0"/>
@@ -55,8 +55,8 @@
                         <Label Text="{x:StaticResource IconClock}" FontFamily="FAS"  FontSize="16" HorizontalOptions="Center" VerticalOptions="Center"/>
                     </Border>
                     <VerticalStackLayout VerticalOptions="Center" Spacing="2">
-                        <Label Text="Last Modified By" FontSize="12" TextColor="#667085"/>
-                        <Label FontSize="14" TextColor="#667085" Text="{Binding Setting.LastUpdatedDetail}"/>
+                        <Label Text="Last Modified By" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}"/>
+                        <Label FontSize="14" TextColor="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}" Text="{Binding Setting.LastUpdatedDetail}"/>
                     </VerticalStackLayout>
                 </HorizontalStackLayout>
             </Border>

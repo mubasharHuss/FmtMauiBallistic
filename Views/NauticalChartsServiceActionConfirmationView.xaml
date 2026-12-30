@@ -13,8 +13,8 @@
 
             <Border StrokeThickness="0" BackgroundColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource CardDarkModeColor}}" StrokeShape="RoundRectangle 18" Padding="18">
                 <HorizontalStackLayout Spacing="16">
-                    <Border WidthRequest="58" HeightRequest="58" BackgroundColor="#E8F1FF" StrokeThickness="0" StrokeShape="RoundRectangle 29">
-                        <Label Text="✓" FontSize="28" TextColor="#2D6CDF" HorizontalOptions="Center" VerticalOptions="Center"/>
+                    <Border WidthRequest="58" HeightRequest="58" BackgroundColor="{StaticResource ShellBackgroundLightModeColor}" StrokeThickness="0" StrokeShape="RoundRectangle 29">
+                        <Label Text="✓" FontSize="28" TextColor="{StaticResource ButtonLightModeColor}" HorizontalOptions="Center" VerticalOptions="Center"/>
                     </Border>
 
                     <VerticalStackLayout VerticalOptions="Center">

@@ -113,7 +113,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Label Margin="5,4" FontSize="12" TextColor="{StaticResource NoteTextColor}" LineBreakMode="WordWrap" Text="Recipients with notifications enabled will receive an email informing them about this action."/>
+            <Label Margin="5,4" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}" LineBreakMode="WordWrap" Text="Recipients with notifications enabled will receive an email informing them about this action."/>
         </VerticalStackLayout>        
 
         <VerticalStackLayout IsVisible="{Binding ShouldShowNoAssetMessage}" Margin="0,20,0,0">

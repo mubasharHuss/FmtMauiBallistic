@@ -8,21 +8,21 @@
     <!--SEARCH BAR-->
     <Style TargetType="Border" x:Key="FmtSearchbarBorder">
         <Setter Property="StrokeShape" Value="RoundRectangle 50,50,50,50"/>
-        <Setter Property="BackgroundColor" Value="{StaticResource White}"/>
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource BorderLightModeColor}, Dark={StaticResource BorderDarkModeColor}}"/>
         <Setter Property="HeightRequest" Value="40"/>
     </Style>
 
     <Style TargetType="SearchBar" x:Key="FmtDeafultSearchbar">
         <Setter Property="Margin" Value="0,0,0,-1"/>
-        <Setter Property="Background" Value="{AppThemeBinding Dark={StaticResource PrimaryDark}, Light={StaticResource White}}"/>
+        <Setter Property="Background" Value="{AppThemeBinding Light={StaticResource BorderLightModeColor}, Dark={StaticResource BorderDarkModeColor}}"/>
         <Setter Property="CancelButtonColor" Value="{AppThemeBinding Dark={StaticResource TextHeadingDarkModeColor}, Light={StaticResource TextHeadingLightModeColor}}"/>
     </Style>
 
     <!-- Global SearchBar Style -->
     <Style TargetType="SearchBar">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
-        <Setter Property="PlaceholderColor" Value="{StaticResource Gray500}" />
-        <Setter Property="CancelButtonColor" Value="{StaticResource Gray500}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}" />
+        <Setter Property="CancelButtonColor" Value="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="FontFamily" Value="OpenSansRegular" />
         <Setter Property="FontSize" Value="14" />
@@ -32,7 +32,7 @@
 
     <!--LABELS-->
     <Style TargetType="Label" x:Key="FmtContentHeading">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontAttributes" Value="Bold"/>
     </Style>
@@ -44,18 +44,18 @@
     </Style>
 
     <Style TargetType="Label" x:Key="FmtContentValue">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource TextDarkModeColor}}"/>
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}"/>
         <Setter Property="FontSize" Value="13"/>
     </Style>
 
     <Style TargetType="Label" x:Key="FmtContentCaption">
         <Setter Property="FontSize" Value="12"/>
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource TextDarkModeColor}}"/>
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}"/>
     </Style>
 
     <Style TargetType="Label" x:Key="FmtLink">
         <Setter Property="FontSize" Value="14"/>
-        <Setter Property="TextColor" Value="{StaticResource LightBlue}"/>
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}"/>
     </Style>
 
     <Style TargetType="Label" x:Key="FmtToolbarItem">
@@ -77,13 +77,13 @@
     <Style TargetType="Entry">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}" />
     </Style>
 
     <Style TargetType="Editor">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}"/>
         <Setter Property="BackgroundColor" Value="Transparent"/>
-        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}" />
     </Style>
 
     <!--BORDER + BOX-->
@@ -95,7 +95,7 @@
 
     <!-- Default Border -->
     <Style TargetType="Border">
-        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}" />
+        <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}" />
         <Setter Property="StrokeThickness" Value="1"/>
     </Style>
 
@@ -187,38 +187,39 @@
 
     <!--PICKER/DATE-->
     <Style TargetType="Picker">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" />
     </Style>
 
     <Style TargetType="DatePicker">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" />
     </Style>
 
     <Style TargetType="TimePicker">
-        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" />
     </Style>
 
     <!--SWITCH-->
     <Style TargetType="Switch">
-        <Setter Property="OnColor" Value="{AppThemeBinding Light={StaticResource LightBlue}, Dark={StaticResource skyBlue}}"/>
-        <Setter Property="OffColor" Value="White"/>
-        <Setter Property="ThumbColor"  Value="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray300}}"/>
+        <Setter Property="OnColor" Value="{AppThemeBinding Light={StaticResource ButtonLightModeColor}, Dark={StaticResource ButtonDarkModeColor}}"/>
+        <Setter Property="OffColor" Value="{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource PrimaryDark}}"/>
+        <Setter Property="ThumbColor"  Value="{StaticResource White}"/>
         <Setter Property="HorizontalOptions" Value="Start" />
     </Style>
 
     <!--SHELL / PAGES-->
     <Style TargetType="Page" ApplyToDerivedTypes="True">
-        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource OffBlack}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource NavbackgroundLightModeColor}, Dark={StaticResource NavbackgroundDarkModeColor}}" />
     </Style>
 
     <Style TargetType="Shell" ApplyToDerivedTypes="True">
-        <Setter Property="Shell.BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource OffBlack}}" />
-        <Setter Property="Shell.TitleColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource SecondaryDarkText}}" />
+        <Setter Property="Shell.BackgroundColor" Value="{AppThemeBinding Light={StaticResource NavbackgroundLightModeColor}, Dark={StaticResource NavbackgroundDarkModeColor}}" />
+        <Setter Property="Shell.ForegroundColor" Value="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" />
+        <Setter Property="Shell.TitleColor" Value="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" />
     </Style>
 
     <Style TargetType="NavigationPage">
-        <Setter Property="BarBackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource OffBlack}}" />
-        <Setter Property="BarTextColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource White}}" />
+        <Setter Property="BarBackgroundColor" Value="{AppThemeBinding Light={StaticResource NavbackgroundLightModeColor}, Dark={StaticResource NavbackgroundDarkModeColor}}" />
+        <Setter Property="BarTextColor" Value="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" />
     </Style>
 
 </ResourceDictionary>

@@ -37,7 +37,7 @@ public partial class TabBar : Grid
     private static void Highlight(Grid tab, BoxView indicator, Label icon, Label caption)
     {
         indicator.IsVisible = true;
-        icon.TextColor = Colors.Black;
+        icon.TextColor = Colors.White;
         caption.FontAttributes = FontAttributes.Bold;
         SemanticProperties.SetDescription(tab, $"{caption.Text}, selected");
     }

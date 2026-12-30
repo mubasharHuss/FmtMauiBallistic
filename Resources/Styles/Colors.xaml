@@ -53,14 +53,14 @@
 
     <!-- Icon Color -->
     <Color x:Key="ContentIconDarkModeColor">#F8F9F9</Color>
-    <Color x:Key="ContentIconLightModeColor">#7f8b97</Color>
+    <Color x:Key="ContentIconLightModeColor">#495366</Color>
 
     <!-- Icon Color -->
     <Color x:Key="TextFieldDarkModeColor">#F8F9F9</Color>
     <Color x:Key="TextFieldLightModeColor">#F8F9F9</Color>
 
     <!-- Button Color -->
-    <Color x:Key="ButtonLightModeColor">#1E88E5</Color>
+    <Color x:Key="ButtonLightModeColor">#495366</Color>
     <Color x:Key="ButtonDarkModeColor">#667085</Color>
     <Color x:Key="RemoveOrDeleteBtnColor">IndianRed</Color>
 
@@ -81,16 +81,16 @@
     <Color x:Key="WarningCardTextColor">#ff5700</Color>
 
     <!-- Card Color -->
-    <Color x:Key="CardLightModeColor">#ff5700</Color>
-    <Color x:Key="CardDarkModeColor">#667085</Color>
+    <Color x:Key="CardLightModeColor">#495366</Color>
+    <Color x:Key="CardDarkModeColor">#414956</Color>
     
     
     <!-- Border -->
     <Color x:Key="BorderLightModeColor">#F8F9F9</Color>
     <Color x:Key="BorderDarkModeColor">#313540</Color>
 
-    <Color x:Key="ListIconBorderLightModeColor">#E3F2FD</Color>
-    <Color x:Key="ListIconBorderDarkModeColor">#2C3E50</Color>
+    <Color x:Key="ListIconBorderLightModeColor">#E5E8ED</Color>
+    <Color x:Key="ListIconBorderDarkModeColor">#313540</Color>
 
     <Color x:Key="White">White</Color>
     <Color x:Key="Red">#d10101</Color>

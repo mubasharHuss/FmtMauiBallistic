@@ -19,7 +19,7 @@
     <bottomsheet:BottomSheet.BottomSheetStyle>
         <bottomsheet:BottomSheetStyle>
             <bottomsheet:BottomSheetStyle.HeaderStyle>
-                <bottomsheet:BottomSheetHeaderStyle TitleTextColor="Blue" TitleTextFontSize="18" TitleTextFontAttributes="Bold"/>
+                <bottomsheet:BottomSheetHeaderStyle TitleTextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" TitleTextFontSize="18" TitleTextFontAttributes="Bold"/>
             </bottomsheet:BottomSheetStyle.HeaderStyle>
         </bottomsheet:BottomSheetStyle>
     </bottomsheet:BottomSheet.BottomSheetStyle>

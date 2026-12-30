@@ -91,8 +91,8 @@
                     <Label Text="{x:StaticResource IconClock}" FontFamily="FAS"  FontSize="16" HorizontalOptions="Center" VerticalOptions="Center"/>
                 </Border>
                 <VerticalStackLayout VerticalOptions="Center" Spacing="2">
-                    <Label Text="Created By" FontSize="12" TextColor="#667085"/>
-                    <Label FontSize="14" TextColor="#667085">
+                    <Label Text="Created By" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}"/>
+                    <Label FontSize="14" TextColor="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}">
                         <Label.FormattedText>
                             <FormattedString>
                                 <Span Text="{Binding AssetInternetVmailAddressSettings.CreatedBy}"/>

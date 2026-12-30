@@ -34,12 +34,12 @@
 
                     <Grid Style="{StaticResource DefaultLabelValueGrid}">
                         <Label Text="IDP V-Mail Service" Style="{StaticResource FmtContentLabel}"/>
-                        <Switch x:Name="toggleIsIdpVmailServiceEnabled" OnColor="DodgerBlue" IsToggled="{Binding setting.IsIdpVmailSeriveEnable}" Margin="0,-15,0,0"  Grid.Column="1" HorizontalOptions="End"/>
+                        <Switch x:Name="toggleIsIdpVmailServiceEnabled" IsToggled="{Binding setting.IsIdpVmailSeriveEnable}" Margin="0,-15,0,0"  Grid.Column="1" HorizontalOptions="End"/>
                     </Grid>
 
                     <Grid Style="{StaticResource DefaultLabelValueGrid}">
                         <Label Text="IDP Shore to Vessel" Style="{StaticResource FmtContentLabel}"/>
-                        <Switch x:Name="toggleIsIdpShoreToVesselEnabled" OnColor="DodgerBlue" IsToggled="{Binding setting.IsOfficeToVesselIidpVmailEnable}" Margin="0,-15,0,0"  Grid.Column="1" HorizontalOptions="End"/>
+                        <Switch x:Name="toggleIsIdpShoreToVesselEnabled" IsToggled="{Binding setting.IsOfficeToVesselIidpVmailEnable}" Margin="0,-15,0,0"  Grid.Column="1" HorizontalOptions="End"/>
                     </Grid>
 
                     <Grid Style="{StaticResource DefaultLabelValueGrid}">
@@ -53,8 +53,8 @@
                                 <Label Text="{x:StaticResource IconClock}" FontFamily="FAS"  FontSize="16" HorizontalOptions="Center" VerticalOptions="Center"/>
                             </Border>
                             <VerticalStackLayout VerticalOptions="Center" Spacing="2">
-                                <Label Text="Last Modified By" FontSize="12" TextColor="#667085"/>
-                                <Label FontSize="14" TextColor="#667085" Text="{Binding setting.ModifiedBy}">
+                                <Label Text="Last Modified By" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}"/>
+                                <Label FontSize="14" TextColor="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}" Text="{Binding setting.ModifiedBy}">
                                     <Label.FormattedText>
                                         <FormattedString>
                                             <Span Text="{Binding setting.ModifiedBy}" FontAttributes="Bold"/>

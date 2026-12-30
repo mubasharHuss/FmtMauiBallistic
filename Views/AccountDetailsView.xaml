@@ -21,7 +21,7 @@
         <Controls:ActivityIndicatorContentView Grid.RowSpan="2" IsVisible="{Binding IsBusy}"/>
         
         <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="18">
-            <Border Stroke="#DADADA" StrokeShape="RoundRectangle 12" StrokeThickness="1">
+            <Border Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource PrimaryDark}}" StrokeShape="RoundRectangle 12" StrokeThickness="1">
                 <Grid ColumnDefinitions="*,*">
                     <Button x:Name="btnAccountDetail" Clicked="btnAccountDetail_Clicked"  Text="Account Detail" CornerRadius="0" TextColor="{StaticResource TextDarkModeColor}"/>
                     <Button x:Name="btnInternalUsers" Clicked="btnInternalUsers_Clicked"  Text="Internal Users" CornerRadius="0" Grid.Column="1" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"
@@ -55,8 +55,8 @@
                                 <Label Text="{x:StaticResource IconClock}" FontFamily="FAS"  FontSize="16" HorizontalOptions="Center" VerticalOptions="Center"/>
                             </Border>
                             <VerticalStackLayout VerticalOptions="Center" Spacing="2">
-                                <Label Text="Last Modified By" FontSize="12" TextColor="#667085"/>
-                                <Label FontSize="14" TextColor="#667085">
+                                <Label Text="Last Modified By" FontSize="12" TextColor="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}"/>
+                                <Label FontSize="14" TextColor="{AppThemeBinding Light={StaticResource NoteTextColor}, Dark={StaticResource Gray300}}">
                                     <Label.FormattedText>
                                         <FormattedString>
                                             <Span Text="{Binding SelectedCustomer.CreatedByOnStr}" FontAttributes="Bold"/>

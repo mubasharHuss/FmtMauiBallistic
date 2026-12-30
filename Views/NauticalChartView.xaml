@@ -15,7 +15,7 @@
         <Controls:ActivityIndicatorContentView IsVisible="{Binding IsBusy}" Grid.Column="0"/>
         <VerticalStackLayout Style="{StaticResource PageMainVerticalStackLayout}" Grid.Column="0">            
 
-            <Border Stroke="#DADADA" StrokeShape="RoundRectangle 12" StrokeThickness="1">
+            <Border Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource PrimaryDark}}" StrokeShape="RoundRectangle 12" StrokeThickness="1">
                 <Grid ColumnDefinitions="*,*,*">
                     <Button x:Name="btn_EnableService" IsEnabled="true" Clicked="Btn_EnabledServiceClicked"  Text="{Binding EnabledServiceCount}" CornerRadius="0" TextColor="{StaticResource TextDarkModeColor}"/>
                     <Button x:Name="btn_ExpiredService" Clicked="Btn_ExpiredServiceClicked"  Text="{Binding ExpiredServiceCount}" CornerRadius="0" Grid.Column="1" TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"

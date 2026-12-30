@@ -12,9 +12,9 @@
              xmlns:selector="clr-namespace:FmtMauiBallistic.Selectors"
              BackgroundColor="{AppThemeBinding Light={StaticResource WindowBackGroundLightModeColor}, Dark={StaticResource WindowBackGroundDarkModeColor}}">
 
-    <Grid RowDefinitions="Auto,*" BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}">
-        <VerticalStackLayout Grid.Row="0" Padding="15,10" Spacing="12" BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}">
-            <Border Stroke="#DADADA" StrokeShape="RoundRectangle 12" StrokeThickness="1">
+    <Grid RowDefinitions="Auto,*" BackgroundColor="{AppThemeBinding Light={StaticResource ShellBackgroundLightModeColor}, Dark={StaticResource ShellBackgroundDarkModeColor}}">
+        <VerticalStackLayout Grid.Row="0" Padding="15,10" Spacing="12" BackgroundColor="{AppThemeBinding Light={StaticResource ShellBackgroundLightModeColor}, Dark={StaticResource ShellBackgroundDarkModeColor}}">
+            <Border Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource PrimaryDark}}" StrokeShape="RoundRectangle 12" StrokeThickness="1">
                 <Grid ColumnDefinitions="*,*">
                     <Button x:Name="btnSummary" Text="Summary" Clicked="SummaryButtonClicked" CornerRadius="0" BackgroundColor="{AppThemeBinding Dark={StaticResource ButtonDarkModeColor}, Light={StaticResource ButtonLightModeColor}}" TextColor="{StaticResource TextDarkModeColor}"/>
                     <Button x:Name="btnDetail"
@@ -146,7 +146,7 @@
 
     <ContentPage.Resources>
         <DataTemplate x:Key="EvenRowTemplate" x:DataType="model:TransactionDetail">
-            <Border Margin="0,0,0,5" Padding="5" Stroke="#E5E5E5" StrokeShape="RoundRectangle 5" StrokeThickness="0" Background="{Binding ItemBackGroundColor}">
+            <Border Margin="0,0,0,5" Padding="5" Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource PrimaryDark}}" StrokeShape="RoundRectangle 5" StrokeThickness="0" Background="{Binding ItemBackGroundColor}">
                 <Grid ColumnDefinitions="Auto,Auto,*">
                     <Label Text="{Binding AssetName}" Grid.Column="0" FontSize="12" FontAttributes="Bold" Margin="0,0,10,0"/>
                     <Label Text="{Binding CreditItemType}" Grid.Column="1" FontSize="12"  Margin="0,0,10,0"/>
@@ -156,7 +156,7 @@
         </DataTemplate>
 
         <DataTemplate x:Key="OddRowTemplate" x:DataType="model:TransactionDetail">
-            <Border Margin="0,0,0,5" Padding="5" Stroke="#E5E5E5" StrokeShape="RoundRectangle 5" StrokeThickness="0" Background="{Binding ItemBackGroundColor}">
+            <Border Margin="0,0,0,5" Padding="5" Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource PrimaryDark}}" StrokeShape="RoundRectangle 5" StrokeThickness="0" Background="{Binding ItemBackGroundColor}">
                 <Grid ColumnDefinitions="Auto,Auto,*">
                     <Label Text="{Binding AssetName}" Grid.Column="0" FontSize="12" FontAttributes="Bold" Margin="0,0,10,0"/>
                     <Label Text="{Binding CreditItemType}" Grid.Column="1" FontSize="12"  Margin="0,0,10,0"/>
