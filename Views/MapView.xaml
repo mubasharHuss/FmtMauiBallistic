@@ -19,10 +19,11 @@
             </ToolbarItem.IconImageSource>
         </ToolbarItem>
     </ContentPage.ToolbarItems>
-    <Grid>
-        <controls:ActivityIndicatorContentView x:Name="activityIndicator" ZIndex="5" IsVisible="False" />
+    <Grid RowDefinitions="*,Auto">
+        <controls:ActivityIndicatorContentView Grid.RowSpan="2" x:Name="activityIndicator" ZIndex="5" IsVisible="False" />
         <HybridWebView x:Name="hybridWebView"
                        ZIndex="1"
                        BackgroundColor="Transparent" />
+        <controls:TabBar Grid.Row="1" />
     </Grid>
 </ContentPage>

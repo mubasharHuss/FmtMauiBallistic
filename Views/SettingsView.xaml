@@ -8,8 +8,8 @@
              Shell.TabBarIsVisible="False"
              x:DataType="vm:SettingsViewModel"
              Title="Settings">
-    <Grid RowDefinitions="*,50" Margin="0" Padding="0">
-        <Controls:ActivityIndicatorContentView Grid.RowSpan="2" IsVisible="False"/>
+    <Grid RowDefinitions="*,Auto,Auto" Margin="0" Padding="0">
+        <Controls:ActivityIndicatorContentView Grid.RowSpan="3" IsVisible="False"/>
         <TableView Intent="Menu">
             <TableRoot>
                 <TableSection>
@@ -39,6 +39,7 @@
                 </TableSection>
             </TableRoot>
         </TableView>
-        <Button HeightRequest="50" WidthRequest="100" Text="Save" Clicked="updateNumberOfDaysToDeleteNotifications"/>
+        <Button Grid.Row="1" HeightRequest="50" WidthRequest="100" Text="Save" Clicked="updateNumberOfDaysToDeleteNotifications"/>
+        <Controls:TabBar Grid.Row="2" />
     </Grid>
 </ContentPage>

@@ -12,7 +12,7 @@
 
 
 
-    <Grid RowDefinitions="170,*,50" Margin="-6">
+    <Grid RowDefinitions="170,*,Auto" Margin="-6,-6,-6,0">
         <Controls:ActivityIndicatorContentView Grid.RowSpan="3" IsVisible="{Binding IsBusy}"/>
 
         <Grid HeightRequest="170" Grid.Row="0" RowSpacing="0">

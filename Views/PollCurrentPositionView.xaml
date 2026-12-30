@@ -6,7 +6,7 @@
              Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
              Shell.TabBarIsVisible="False"
              Title="Poll Position">
-    <Grid RowDefinitions="40,*,50">
+    <Grid RowDefinitions="40,*,Auto">
         <Label Grid.Row="0" x:Name="lableAssetName" VerticalOptions="Center" HorizontalOptions="Center" Style="{StaticResource FmtContentHeading}" Margin="0,12,0,0" />
         <Grid Grid.Row="1" VerticalOptions="Center" HorizontalOptions="Center">
             <Label Text="{x:StaticResource IconMapLocation}" FontFamily="FAS" FontSize="25" VerticalOptions="Center" FontAttributes="Bold" HorizontalOptions="Center" ZIndex="2"/>

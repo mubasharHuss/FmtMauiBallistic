@@ -11,7 +11,7 @@
              Title="AIS Service">
     <Grid Margin="0" Padding="0" >
         <Controls:ActivityIndicatorContentView IsVisible="{Binding IsBusy}"/>
-        <Grid RowDefinitions="*,50" Margin="0" Padding="0">
+        <Grid RowDefinitions="*,Auto" Margin="0" Padding="0">
             <Controls:ActivityIndicatorContentView Grid.RowSpan="2" IsVisible="False"/>
 
             <Label Text="Visit www.falconmegatrack.com" FontSize="16" FontAttributes="Bold"

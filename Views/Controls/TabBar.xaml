@@ -2,53 +2,63 @@
 <Grid xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
        x:Class="FmtMauiBallistic.Views.Controls.TabBar"
-       HeightRequest="50" Padding="0" Background="{AppThemeBinding Dark={StaticResource NavbackgroundDarkModeColor}, Light={StaticResource White}}">
+       ColumnDefinitions="*,*,*,*" MinimumHeightRequest="56" Padding="0,5"
+       Background="{AppThemeBinding Dark={StaticResource NavbackgroundDarkModeColor}, Light={StaticResource White}}">
+    <Grid.Resources>
+        <Style TargetType="Label">
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+            <Setter Property="VerticalTextAlignment" Value="Center" />
+            <Setter Property="InputTransparent" Value="True" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Dark={StaticResource ShellIconDarkModeColor}, Light={StaticResource ShellIconLightModeColor}}" />
+        </Style>
+        <Style TargetType="BoxView">
+            <Setter Property="Color" Value="{StaticResource LightBlue}" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="WidthRequest" Value="56" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="InputTransparent" Value="True" />
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </Grid.Resources>
 
-    <Border>
-        <Grid ColumnDefinitions="*,*,*,*">
-            <Grid Grid.Column="0" BackgroundColor="Transparent" SemanticProperties.Description="Home" x:Name="homeTab">
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="btnHome_Pressed" NumberOfTapsRequired="1"/>
-                </Grid.GestureRecognizers>
-                <Image HeightRequest="25" WidthRequest="25" InputTransparent="True">
-                    <Image.Source>
-                        <FontImageSource FontFamily="FAS"  Glyph='{StaticResource IconHouse}'  Color="{AppThemeBinding Dark={StaticResource ShellIconDarkModeColor}, Light={StaticResource ShellIconLightModeColor}}" Size="15"/>
-                    </Image.Source>
-                </Image>
-            </Grid>
+    <Grid x:Name="homeTab" Grid.Column="0" RowDefinitions="28,Auto" RowSpacing="2"
+          BackgroundColor="Transparent" SemanticProperties.Description="Home">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="btnHome_Pressed" />
+        </Grid.GestureRecognizers>
+        <BoxView x:Name="homeIndicator" />
+        <Label x:Name="homeIcon" FontFamily="FAS" FontSize="18" FontAutoScalingEnabled="False" Text="{StaticResource IconHouse}" />
+        <Label x:Name="homeCaption" Grid.Row="1" Text="Home" />
+    </Grid>
 
-            <Grid Grid.Column="1" BackgroundColor="Transparent" SemanticProperties.Description="Fleet map" x:Name="mapTab">
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="btnMap_Pressed" NumberOfTapsRequired="1"/>
-                </Grid.GestureRecognizers>
-                <Image HeightRequest="25" WidthRequest="25" InputTransparent="True">
-                    <Image.Source>
-                        <FontImageSource FontFamily="FAS"  Glyph='{StaticResource IconMap}'  Color="{AppThemeBinding Dark={StaticResource ShellIconDarkModeColor}, Light={StaticResource ShellIconLightModeColor}}" Size="15"/>
-                    </Image.Source>
-                </Image>
-            </Grid>
+    <Grid x:Name="mapTab" Grid.Column="1" RowDefinitions="28,Auto" RowSpacing="2"
+          BackgroundColor="Transparent" SemanticProperties.Description="Map">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="btnMap_Pressed" />
+        </Grid.GestureRecognizers>
+        <BoxView x:Name="mapIndicator" />
+        <Label x:Name="mapIcon" FontFamily="FAS" FontSize="18" FontAutoScalingEnabled="False" Text="{StaticResource IconMap}" />
+        <Label x:Name="mapCaption" Grid.Row="1" Text="Map" />
+    </Grid>
 
-            <Grid Grid.Column="2" BackgroundColor="Transparent" SemanticProperties.Description="Settings" x:Name="settingTab">
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="btnSettings_Pressed" NumberOfTapsRequired="1"/>
-                </Grid.GestureRecognizers>
-                <Image HeightRequest="25" WidthRequest="25" InputTransparent="True">
-                    <Image.Source>
-                        <FontImageSource FontFamily="FAS"  Glyph='{StaticResource IconGear}'  Color="{AppThemeBinding Dark={StaticResource ShellIconDarkModeColor}, Light={StaticResource ShellIconLightModeColor}}" Size="15"/>
-                    </Image.Source>
-                </Image>
-            </Grid>
+    <Grid x:Name="settingsTab" Grid.Column="2" RowDefinitions="28,Auto" RowSpacing="2"
+          BackgroundColor="Transparent" SemanticProperties.Description="Settings">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="btnSettings_Pressed" />
+        </Grid.GestureRecognizers>
+        <BoxView x:Name="settingsIndicator" />
+        <Label x:Name="settingsIcon" FontFamily="FAS" FontSize="18" FontAutoScalingEnabled="False" Text="{StaticResource IconGear}" />
+        <Label x:Name="settingsCaption" Grid.Row="1" Text="Settings" />
+    </Grid>
 
-            <Grid Grid.Column="3" BackgroundColor="Transparent" SemanticProperties.Description="Account details" x:Name="accounttab">
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="btnUser_Pressed" NumberOfTapsRequired="1"/>
-                </Grid.GestureRecognizers>
-                <Image HeightRequest="25" WidthRequest="25" InputTransparent="True">
-                    <Image.Source>
-                        <FontImageSource FontFamily="FAS"  Glyph='{StaticResource IconUser}'  Color="{AppThemeBinding Dark={StaticResource ShellIconDarkModeColor}, Light={StaticResource ShellIconLightModeColor}}" Size="15"/>
-                    </Image.Source>
-                </Image>
-            </Grid>
-        </Grid>
-    </Border>
+    <Grid x:Name="accountTab" Grid.Column="3" RowDefinitions="28,Auto" RowSpacing="2"
+          BackgroundColor="Transparent" SemanticProperties.Description="Account">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Tapped="btnUser_Pressed" />
+        </Grid.GestureRecognizers>
+        <BoxView x:Name="accountIndicator" />
+        <Label x:Name="accountIcon" FontFamily="FAS" FontSize="18" FontAutoScalingEnabled="False" Text="{StaticResource IconUser}" />
+        <Label x:Name="accountCaption" Grid.Row="1" Text="Account" />
+    </Grid>
 </Grid>
