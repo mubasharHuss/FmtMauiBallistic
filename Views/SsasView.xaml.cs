@@ -216,23 +216,58 @@ public partial class SsasView : ContentPage
 
     private async Task EnterTestModeAsync(PollCommandsService service, Guid assetGuid)
     {
-        showResultOfResetRequest.Text = "Requesting SSAS test mode…";
-
-        var result = await service.SetSsasTestModeON(assetGuid);
-
-        if (result?.OperationResult != "SSAS_Test")
+        // Keep the command disabled and distinguish pending from confirmed Test Mode.
+        string session = SessionStore.Snapshot;
+        actionLabel.Text = "Enabling Test Mode…";
+        showResultOfResetRequest.Text = "Waiting for SSAS confirmation…";
+        UpdateHeader(testPending: true);
+        try
         {
-            showResultOfResetRequest.Text = string.IsNullOrWhiteSpace(result?.OperationResult)
-                ? "The SSAS test mode request failed."
-                : result.OperationResult;
-            return;
+            FalconMegaSolutions.BaseStandard.Entities.ForwardMessageActionResult? result = null;
+            try
+            {
+                result = await service.SetSsasTestModeON(assetGuid);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                // The command may have reached the server even if its reply was lost.
+                Debug.WriteLine($"SSAS enable response unavailable: {ex.GetType().Name}");
+            }
+            bool accepted = string.Equals(result?.OperationResult?.Trim(), "SSAS_Test",
+                StringComparison.OrdinalIgnoreCase);
+
+            // The status endpoint can lag the command. Retry reads only.
+            using var gateway = new AssetService();
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+            _assetTerminal = null;
+            foreach (int delay in new[] { 0, 500, 1000, 2000 })
+            {
+                await Task.Delay(delay, timeout.Token);
+                if (session.Length == 0 || session != SessionStore.Snapshot) return;
+                var latest = await gateway.FetchTerminalAsync(assetGuid, timeout.Token);
+                if (session != SessionStore.Snapshot) return;
+                if (latest == null || latest.AssetGuid != assetGuid) continue;
+                _assetTerminal = latest;
+                if (latest.IsSsasServiceSuspended == true || HasActiveAlert(latest))
+                {
+                    showResultOfResetRequest.Text = GetActionPrompt();
+                    return;
+                }
+                if (latest.IsWebSetTestModeON == true)
+                {
+                    showResultOfResetRequest.Text = "SSAS is in test mode.";
+                    return;
+                }
+            }
+
+            showResultOfResetRequest.Text = accepted
+                ? "Request accepted. The terminal has not confirmed Test Mode."
+                : "SSAS Test Mode was not confirmed. Check the terminal status before retrying.";
         }
-
-        await RefreshTerminalAsync();
-
-        showResultOfResetRequest.Text = _assetTerminal?.IsWebSetTestModeON == true
-            ? "SSAS is in test mode."
-            : "The test mode request was accepted. The updated SSAS state could not be verified.";
+        finally
+        {
+            UpdateHeader();
+        }
     }
 
     private async Task RefreshTerminalAsync()
@@ -250,7 +285,7 @@ public partial class SsasView : ContentPage
         UpdateHeader();
     }
 
-    private void UpdateHeader()
+    private void UpdateHeader(bool testPending = false)
     {
         AssetTerminal? terminal = _assetTerminal;
         string status = "SSAS Status: Unavailable";
@@ -272,9 +307,9 @@ public partial class SsasView : ContentPage
                 if (terminal.SsasServiceUnsuspendDataTime is { } resumesOn)
                     status += $" until {resumesOn:dd-MMM-yyyy HH:mm}";
             }
-            else if (terminal.IsWebSetTestModeON == true)
+            else if (testPending || terminal.IsWebSetTestModeON == true)
             {
-                status = "SSAS Status: Test Mode";
+                status = testPending ? "SSAS Status: Confirming Test Mode…" : "SSAS Status: Test Mode";
                 imageName = "orangecircle.png";
                 indicator = Color.FromArgb("#FFAB40");
             }

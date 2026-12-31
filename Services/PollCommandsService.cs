@@ -213,38 +213,32 @@ namespace FmtMauiBallistic.Services
         public async Task<ForwardMessageActionResult?> SetSsasTestModeON(Guid assetGuid)
         {
             ForwardMessageActionResult result = new();
-            var client = new HttpClient();
-            try
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            client.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", SessionStore.RequireAccessToken());
+            using var response = await client.GetAsync($"{urlInitials}/setSsasWebTestModeON/{assetGuid}");
+            string body = (await response.Content.ReadAsStringAsync()).Trim();
+            result.OperationResult = "Unable to confirm SSAS Test Mode.";
+            if (response.IsSuccessStatusCode || response.StatusCode == System.Net.HttpStatusCode.BadRequest)
             {
-                var token = SessionStore.RequireAccessToken();
-                string url = $"{urlInitials}/setSsasWebTestModeON/{assetGuid}";
-                client.BaseAddress = new Uri(url);
-                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                var apiResponse = await client.GetAsync(url);
-                 
-                if (apiResponse.StatusCode == System.Net.HttpStatusCode.OK || apiResponse.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                if (string.Equals(body, "SSAS_Test", StringComparison.OrdinalIgnoreCase))
+                    result.OperationResult = body;
+                else if (body.Length > 0)
                 {
-                    var response = await apiResponse.Content.ReadAsStringAsync();
-
-                    if (response != null)
+                    try
                     {
-                        //result.OperationResult = JsonConvert.DeserializeObject<string>(response);
-                        var node = JsonObject.Parse(response);
-                        result.OperationResult = (string)node?["Message"];
+                        var node = JsonNode.Parse(body);
+                        var value = node is JsonObject obj
+                            ? obj["Message"] ?? obj["message"] ?? obj["OperationResult"] ?? obj["operationResult"]
+                            : node;
+                        if (value is JsonValue scalar && scalar.TryGetValue<string>(out var message))
+                            result.OperationResult = message;
                     }
-                    else
+                    catch (System.Text.Json.JsonException)
                     {
-                        result = JsonConvert.DeserializeObject<ForwardMessageActionResult>(response);
+                        // Verify using the terminal state even when the response is malformed.
                     }
                 }
-                else
-                {
-                    await Shell.Current.DisplayAlertAsync("Reset SSAS", "Error while update on FMT Control Panel!", "OK", FlowDirection.LeftToRight);
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"{ex.Message} :{ReturnType.Default}");
             }
             return result;
         }

@@ -66,11 +66,11 @@ namespace FmtMauiBallistic.Services
         }
 
         // Let callers distinguish a failed request from an inactive terminal.
-        internal async Task<AssetTerminal?> FetchTerminalAsync(Guid ag)
+        internal async Task<AssetTerminal?> FetchTerminalAsync(Guid ag, CancellationToken token = default)
         {
             using IinternetApiCallService gw = new InternetApiCallService();
             return await gw.GetDataFromInternetApiAsync<AssetTerminal>(
-                $"{urlInitials}/getassetterminalbyassetguidasync/{ag}");
+                $"{urlInitials}/getassetterminalbyassetguidasync/{ag}", token);
         }
 
         public async Task<AssetTerminal?> GetAssetTerminalByAssetGuidAsync(Guid ag)
