@@ -79,7 +79,7 @@ namespace FmtMauiBallistic.Services
         #endregion
 
         #region Reset_Terminal_SSAS
-        public async Task<ForwardMessageActionResult?> ResetTerminalSsas(Guid assetGuid, short serviceProviders)
+        public async Task<ForwardMessageActionResult?> ResetIdpTerminalSsas(Guid assetGuid, short serviceProviders)
         {
             ForwardMessageActionResult result = new();
             var client = new HttpClient();
@@ -101,6 +101,52 @@ namespace FmtMauiBallistic.Services
                         {
                             if (serviceProviders == (short)SbdTrackingServiceProviders.OrbComm_IDP_FMT ||
                                 serviceProviders == (short)SbdTrackingServiceProviders.OrbComm_IDP_As_Service)
+                            {
+                                result = JsonConvert.DeserializeObject<ForwardMessageActionResult>(response);
+                            }
+                            else
+                            {
+                                result.OperationResult = JsonConvert.DeserializeObject<string>(response);
+                            }
+                        }
+                        else
+                        {
+                            result = JsonConvert.DeserializeObject<ForwardMessageActionResult>(response);
+                        }
+                    }
+                }
+                else
+                {
+                    await Shell.Current.DisplayAlertAsync("Reset SSAS", "Result not found!", "OK", FlowDirection.LeftToRight);
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"{ex.Message} :{ReturnType.Default}");
+            }
+            return result;
+        }
+        public async Task<ForwardMessageActionResult?> ResetSatCTerminalSsas(Guid assetGuid, short serviceProviders)
+        {
+            ForwardMessageActionResult result = new();
+            var client = new HttpClient();
+            try
+            {
+                var token = SessionStore.RequireAccessToken();
+                string url = $"{urlInitials}/resetSatcSecurityAlert/{assetGuid}";
+                client.BaseAddress = new Uri(url);
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                var apiResponse = await client.GetAsync(url);
+
+                if (apiResponse.StatusCode == System.Net.HttpStatusCode.OK || apiResponse.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                {
+                    var response = await apiResponse.Content.ReadAsStringAsync();
+
+                    if (response != null)
+                    {
+                        if (apiResponse.StatusCode == System.Net.HttpStatusCode.OK)
+                        {
+                            if (serviceProviders == (short)SbdTrackingServiceProviders.Inmarsat)
                             {
                                 result = JsonConvert.DeserializeObject<ForwardMessageActionResult>(response);
                             }

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.falconmegasolutions.androidfmt" android:versionCode="43" android:versionName="01.15.02">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.falconmegasolutions.androidfmt" android:versionCode="44" android:versionName="01.15.03">
 	<!-- Permissions -->
 	<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

@@ -142,10 +142,16 @@ public partial class SsasView : ContentPage
         }
 
         short provider = (short)terminal.TerminalServiceProvider;
-
         showResultOfResetRequest.Text = "Sending SSAS reset request…";
-
-        var result = await service.ResetTerminalSsas(terminal.AssetGuid, provider);
+        FalconMegaSolutions.BaseStandard.Entities.ForwardMessageActionResult result = null;
+        if (provider == (short)SbdTrackingServiceProviders.OrbComm_IDP_FMT || provider == (short)SbdTrackingServiceProviders.OrbComm_IDP_As_Service)
+        {
+            result = await service.ResetIdpTerminalSsas(terminal.AssetGuid, provider);
+        }
+        else
+        {
+            result = await service.ResetSatCTerminalSsas(terminal.AssetGuid, provider);
+        }
 
         // SatC returns a status string, not an IDP forward-message ID.
         if (!IsIdp(terminal))
