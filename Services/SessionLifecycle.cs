@@ -61,6 +61,7 @@ internal static class SessionLifecycle
     internal static async Task ClearAsync()
     {
         expiry?.Cancel();
+        NotificationNavigation.Clear();
         SessionStore.Clear();
         App.LoggedInUser?.Dispose();
         App.LoggedInUser = null;

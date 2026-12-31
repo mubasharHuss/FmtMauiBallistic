@@ -28,13 +28,14 @@ public class NotificationManagerService : INotificationManagerService
         _ = ShowNotificationAsync(title, message, null);
     }
 
-    internal static async Task ShowNotificationAsync(string? title, string? message, DateTime? notifyTime)
+    internal static async Task ShowNotificationAsync(string? title, string? message, DateTime? notifyTime, string? tag = null)
     {
         try
         {
             var request = new NotificationRequest
             {
                 NotificationId = RandomNumberGenerator.GetInt32(10_000, int.MaxValue),
+                ReturningData = tag ?? Services.NotificationTag.NewTag(Services.SessionStore.Snapshot),
                 Title = title ?? "Notification",
                 Description = message ?? "New Updated...",
                 Android = new Plugin.LocalNotification.AndroidOption.AndroidOptions

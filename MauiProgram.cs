@@ -64,9 +64,21 @@ namespace FmtMauiBallistic
             RegisterViews(builder.Services);
             RegisterViewModels(builder.Services);
 
-            return builder.Build();
+            var app = builder.Build();
+#if ANDROID
+            LocalNotificationCenter.Current.NotificationActionTapped -= OnTapped;
+            LocalNotificationCenter.Current.NotificationActionTapped += OnTapped;
+#endif
+            return app;
         }
 
+#if ANDROID
+        private static void OnTapped(Plugin.LocalNotification.EventArgs.NotificationActionEventArgs e)
+        {
+            if (e.IsTapped) NotificationNavigation.Tapped(e.Request?.ReturningData);
+        }
+
+#endif
         // ---------- Handlers ----------
         private static void ConfigureHandlers()
         {

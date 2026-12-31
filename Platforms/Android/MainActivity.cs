@@ -9,33 +9,23 @@ namespace FmtMauiBallistic;
 [Activity(
     Theme = "@style/Maui.SplashTheme",
     MainLauncher = true,
+    LaunchMode = LaunchMode.SingleTop,
     ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation |
         ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize |
         ConfigChanges.Density)]
 public class MainActivity : MauiAppCompatActivity
 {
-    protected override async void OnCreate(Bundle? savedInstanceState)
+    protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
-        CreateNotificationFromIntent(Intent);
-
-        if (!OperatingSystem.IsAndroidVersionAtLeast(33))
-            return;
-
-        try
-        {
-            await Permissions.RequestAsync<NotificationPermission>();
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"[MainActivity] Notification permission request failed: {ex}");
-        }
+        if (savedInstanceState == null && Intent != null)
+            Plugin.LocalNotification.LocalNotificationCenter.NotifyNotificationTapped(Intent);
     }
 
     protected override void OnNewIntent(Intent? intent)
     {
         base.OnNewIntent(intent);
-        CreateNotificationFromIntent(intent);
+        if (intent != null) Plugin.LocalNotification.LocalNotificationCenter.NotifyNotificationTapped(intent);
     }
 
     protected override void OnResume()
@@ -43,24 +33,13 @@ public class MainActivity : MauiAppCompatActivity
         base.OnResume();
         global::FmtMauiBallistic.Services.SessionLifecycle.Watch();
         AndroidServiceManager.SetVisible(true);
+        global::FmtMauiBallistic.Services.NotificationNavigation.SetActive(true);
     }
 
     protected override void OnPause()
     {
+        global::FmtMauiBallistic.Services.NotificationNavigation.SetActive(false);
         AndroidServiceManager.SetVisible(false);
         base.OnPause();
-    }
-
-    private static void CreateNotificationFromIntent(Intent? intent)
-    {
-        if (intent is null ||
-            (!intent.HasExtra(NotificationManagerService.TitleKey) &&
-             !intent.HasExtra(NotificationManagerService.MessageKey)))
-            return;
-
-        var title = intent.GetStringExtra(NotificationManagerService.TitleKey);
-        var message = intent.GetStringExtra(NotificationManagerService.MessageKey);
-        var service = IPlatformApplication.Current?.Services.GetService<INotificationManagerService>();
-        service?.ReceiveNotification(title, message);
     }
 }

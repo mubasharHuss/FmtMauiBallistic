@@ -28,6 +28,8 @@ public class AppDelegate : MauiUIApplicationDelegate
         }
     }
 
+    // UNUserNotificationCenter holds its delegate weakly.
+    private readonly Platforms.iOS.InboxNotificationDelegate inboxDelegate = new();
     private NSObject? _sceneActivatedObserver;
     private NSObject? _sceneBackgroundObserver;
     private bool _refreshRegistered;
@@ -39,6 +41,7 @@ public class AppDelegate : MauiUIApplicationDelegate
         if (!base.FinishedLaunching(application, launchOptions))
             return false;
 
+        UserNotifications.UNUserNotificationCenter.Current.Delegate = inboxDelegate;
         _refreshRegistered = BGTaskScheduler.Shared.Register(
             RefreshIdentifier, null, task => _ = RunBackgroundRefreshAsync(task));
         Console.WriteLine($"[FMT iOS Sync] Background registration: {_refreshRegistered}");
@@ -48,10 +51,12 @@ public class AppDelegate : MauiUIApplicationDelegate
             {
                 SessionLifecycle.Watch();
                 ForegroundNotificationSync.SetVisible(true);
+                NotificationNavigation.SetActive(true);
             });
         _sceneBackgroundObserver = NSNotificationCenter.DefaultCenter.AddObserver(
             UIScene.DidEnterBackgroundNotification, _ =>
             {
+                NotificationNavigation.SetActive(false);
                 ForegroundNotificationSync.SetVisible(false);
                 ScheduleBackgroundRefresh();
             });

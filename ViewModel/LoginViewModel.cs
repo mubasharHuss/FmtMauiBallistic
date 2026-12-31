@@ -151,16 +151,9 @@ namespace FmtMauiBallistic.ViewModel
 #if ANDROID
                     FmtMauiBallistic.Platforms.Android.AndroidServiceManager.StartMyService();
 #elif IOS
-                    global::UserNotifications.UNUserNotificationCenter.Current.RequestAuthorization(
-                        global::UserNotifications.UNAuthorizationOptions.Alert |
-                        global::UserNotifications.UNAuthorizationOptions.Sound,
-                        (granted, error) =>
-                        {
-                            if (error != null)
-                                System.Diagnostics.Debug.WriteLine($"[iOS notification permission] {error}");
-                            MainThread.BeginInvokeOnMainThread(ForegroundNotificationSync.Reconcile);
-                        });
+                    ForegroundNotificationSync.Reconcile();
 #endif
+                    NotificationNavigation.HomeReady();
 
                     await showToast($"{loggedInUser.UserName} logged in successfully.");
                 }

@@ -22,6 +22,8 @@ public partial class SettingsView : ContentPage
         }
     }
 
+    private void OpenNotificationSettings(object sender, EventArgs args) => AppInfo.Current.ShowSettingsUI();
+
     private void updateNumberOfDaysToDeleteNotifications(object sender, EventArgs e)
     {
         Preferences.Remove(Services.BackgroundFetchService.CleanupKey);

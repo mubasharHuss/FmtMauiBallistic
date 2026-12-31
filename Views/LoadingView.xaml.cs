@@ -76,6 +76,7 @@ public partial class LoadingView : ContentPage
 #endif
             await Shell.Current.GoToAsync($"//{nameof(HomeView)}");
             SessionLifecycle.Watch();
+            NotificationNavigation.HomeReady();
         }
     }
 }

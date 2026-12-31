@@ -14,20 +14,6 @@ namespace FmtMauiBallistic
         {
             InitializeComponent();
             BindingContext = vm;
-            var center = Plugin.LocalNotification.LocalNotificationCenter.Current;
-            center.NotificationActionTapped -= OnNotificationTapped;
-            center.NotificationActionTapped += OnNotificationTapped;
-        }
-
-        private static void OnNotificationTapped(Plugin.LocalNotification.EventArgs.NotificationActionEventArgs e)
-        {
-            if (!e.IsTapped) return;
-            MainThread.BeginInvokeOnMainThread(() =>
-            {
-                if (App.LoggedInUser == null || SessionStore.Snapshot.Length == 0) return;
-                _ = Views.Controls.ControlNavigation.OpenAsync(
-                    () => new Views.NotificationsView(new NotificationsViewModel()));
-            });
         }
 
         private async void LogoutButton_Clicked(object? sender, EventArgs e)

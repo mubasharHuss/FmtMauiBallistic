@@ -6,6 +6,7 @@
     <Nullable>annotations</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../Services/NotificationTag.cs" />
     <Compile Include="../../Services/ForegroundNotificationSync.cs" />
     <Compile Include="../../Services/SessionStore.cs;../../Models/LoggedInUser.cs;../../Models/JwtTokenModel.cs" />
     <Compile Include="../../Data/DatabaseContext.cs;../../Models/UserProfileModel.cs;../../Models/NotificationsModel.cs" />

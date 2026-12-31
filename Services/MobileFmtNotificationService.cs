@@ -91,9 +91,9 @@ namespace FmtMauiBallistic.Services
 #if ANDROID
                 await Platforms.Android.NotificationManagerService.ShowNotificationAsync(
                     items.Count == 1 ? items[0].MessageType : $"{items.Count} new notifications",
-                    items.Count == 1 ? items[0].MessageBody : "Check your updates.", null);
+                    items.Count == 1 ? items[0].MessageBody : "Check your updates.", null, NotificationTag.NewTag(snapshot));
 #elif IOS
-                await ShowIosNotificationAsync(items);
+                await ShowIosNotificationAsync(items, snapshot);
 #endif
             }
             finally { Delivery.Release(); }
@@ -101,7 +101,7 @@ namespace FmtMauiBallistic.Services
         }
 
 #if IOS
-        private static async Task ShowIosNotificationAsync(List<MobileFmtNotification> notifications)
+        private static async Task ShowIosNotificationAsync(List<MobileFmtNotification> notifications, string snapshot)
         {
             try
             {
@@ -113,7 +113,7 @@ namespace FmtMauiBallistic.Services
                 };
 
                 using var request = UNNotificationRequest.FromIdentifier(
-                    Guid.NewGuid().ToString("N"), content, null);
+                    NotificationTag.NewTag(snapshot), content, null);
 
                 await UNUserNotificationCenter.Current.AddNotificationRequestAsync(request);
             }

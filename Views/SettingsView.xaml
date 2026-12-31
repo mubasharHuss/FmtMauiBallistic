@@ -13,6 +13,7 @@
         <TableView Intent="Menu">
             <TableRoot>
                 <TableSection>
+                    <TextCell Text="Notification permissions" Detail="Open device settings" Tapped="OpenNotificationSettings" />
                     <TextCell Text="App Version" Detail="{Binding Version}"/>
                     <TextCell Detail="Check for Update" Command="{Binding CheckForUpdatesCommand}"/>
                 </TableSection>
