@@ -8,28 +8,32 @@
              Title="SSAS"
              xmlns:controls="clr-namespace:FmtMauiBallistic.Views.Controls">
 
-    <VerticalStackLayout Padding="16" Spacing="18">
-        
+    <Grid Padding="16" RowDefinitions="Auto,*" RowSpacing="16">
         <controls:StandardHeaderCard x:Name="HeaderCard" />
-        
-        <Grid x:Name="ssasAction" RowDefinitions="Auto,Auto" VerticalOptions="Center" HorizontalOptions="Center">
-            <Grid.GestureRecognizers>
-                <TapGestureRecognizer Tapped="onclickedResetSsas" NumberOfTapsRequired="1"/>
-            </Grid.GestureRecognizers>
+        <ScrollView Grid.Row="1">
+            <Grid>
+                <VerticalStackLayout VerticalOptions="Center" Spacing="12">
+                    <Grid x:Name="ssasAction" RowDefinitions="140,Auto" RowSpacing="8" VerticalOptions="Center" HorizontalOptions="Center">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="onclickedResetSsas" NumberOfTapsRequired="1"/>
+                        </Grid.GestureRecognizers>
 
-            <Label x:Name="actionIcon" Text="{StaticResource IconTriangleExclamation}"
-                   FontFamily="FAS" FontSize="25" VerticalOptions="Center" FontAttributes="Bold" HorizontalOptions="Center" ZIndex="2"/>
-            <Border x:Name="progressBar" Stroke="{StaticResource DarkGrey}" IsVisible="False" StrokeThickness="5" StrokeDashArray="35,20" StrokeLineCap="Round" BackgroundColor="Transparent" 
-                    HeightRequest="140" WidthRequest="140">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="75"/>
-                </Border.StrokeShape>
-            </Border>
-            <Ellipse x:Name="actionCenter" HeightRequest="100" ZIndex="1" WidthRequest="100" Fill="{StaticResource BorderDarkModeColor}" HorizontalOptions="Center" VerticalOptions="Center" />
-            <Ellipse x:Name="actionRing" HeightRequest="125" WidthRequest="125" Fill="{StaticResource LightGrey}" HorizontalOptions="Center" VerticalOptions="Center" >
-            </Ellipse>
-            <Label Grid.Row="1" x:Name="actionLabel" FontAttributes="Bold" HorizontalTextAlignment="Center" />
-        </Grid>
-        <Label x:Name="showResultOfResetRequest" HorizontalTextAlignment="Center" />
-    </VerticalStackLayout>
+                        <Label x:Name="actionIcon" Text="{StaticResource IconTriangleExclamation}"
+                               FontFamily="FAS" FontSize="25" VerticalOptions="Center" FontAttributes="Bold" HorizontalOptions="Center" ZIndex="2"/>
+                        <Border x:Name="progressBar" Stroke="{StaticResource DarkGrey}" IsVisible="False" StrokeThickness="5" StrokeDashArray="35,20" StrokeLineCap="Round" BackgroundColor="Transparent"
+                                HeightRequest="140" WidthRequest="140">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="75"/>
+                            </Border.StrokeShape>
+                        </Border>
+                        <Ellipse x:Name="actionCenter" HeightRequest="100" ZIndex="1" WidthRequest="100" Fill="{StaticResource BorderDarkModeColor}" HorizontalOptions="Center" VerticalOptions="Center" />
+                        <Ellipse x:Name="actionRing" HeightRequest="125" WidthRequest="125" Fill="{StaticResource LightGrey}" HorizontalOptions="Center" VerticalOptions="Center" >
+                        </Ellipse>
+                        <Label Grid.Row="1" x:Name="actionLabel" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                    </Grid>
+                    <Label x:Name="showResultOfResetRequest" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Grid>
+        </ScrollView>
+    </Grid>
 </ContentPage>
