@@ -11,7 +11,18 @@ internal static class BackgroundFetchService
 
     internal static string Snapshot => SessionStore.Snapshot;
 
-    internal static async Task<bool> SyncAsync(CancellationToken token = default)
+    internal static event Action? InboxChanged;
+
+    internal static void NotifyInboxChanged(string snapshot)
+    {
+        if (InboxChanged == null) return;
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            if (snapshot == Snapshot) InboxChanged?.Invoke();
+        });
+    }
+
+    internal static async Task<bool> SyncAsync(CancellationToken token = default, bool force = false)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromSeconds(22));
@@ -24,20 +35,24 @@ internal static class BackgroundFetchService
                 var snapshot = Snapshot;
                 using var user = await SessionStore.ReadAsync(snapshot);
                 if (user == null) return false;
-                if (lastSuccess != 0 && lastSession == snapshot &&
+                if (!force && lastSuccess != 0 && lastSession == snapshot &&
                     Environment.TickCount64 - lastSuccess < 30000)
                     return true;
 
-                await CleanupIfDueAsync();
+                await CleanupIfDueAsync(snapshot);
                 ct.ThrowIfCancellationRequested();
                 if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet) return false;
                 using var profiles = new UserProfileGateway();
                 var profile = await profiles.GetLogedInUser();
                 if (profile == null || snapshot != Snapshot) return false;
+                bool sameAccount = profile.UserGuid == Guid.Empty
+                    ? string.Equals(profile.UserName, user.UserName, StringComparison.Ordinal)
+                    : profile.UserGuid == user.UserGuid;
+                if (!sameAccount) return false;
 
                 using var service = new MobileFmtNotificationService();
                 var result = await service.FetchAsync(user, snapshot, profile, ct);
-                if (result == null) return false;
+                if (result == null || snapshot != Snapshot) return false;
                 lastSuccess = Environment.TickCount64;
                 lastSession = snapshot;
                 return true;
@@ -52,7 +67,7 @@ internal static class BackgroundFetchService
         }
     }
 
-    private static async Task CleanupIfDueAsync()
+    private static async Task CleanupIfDueAsync(string snapshot)
     {
         try
         {
@@ -71,7 +86,8 @@ internal static class BackgroundFetchService
             }
 
             using var db = new DatabaseContext();
-            await db.DeleteExpiredNotificationsAsync(now.AddDays(-days));
+            if (await db.DeleteExpiredNotificationsAsync(now.AddDays(-days)) > 0)
+                NotifyInboxChanged(snapshot);
             Preferences.Set(CleanupKey, DateTime.UtcNow.Ticks);
         }
         catch (Exception ex)

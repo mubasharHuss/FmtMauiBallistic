@@ -1,10 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FmtMauiBallistic.Data;
-using FmtMauiBallistic.Interfaces;
 using FmtMauiBallistic.Models;
-using FmtMauiBallistic.Views;
-using Plugin.LocalNotification;
+using FmtMauiBallistic.Services;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 
@@ -14,9 +12,6 @@ namespace FmtMauiBallistic.ViewModel
     {
         public NotificationsViewModel()
         {
-            LocalNotificationCenter.Current.NotificationReceived += onReceivedNewNotification;
-            LocalNotificationCenter.Current.NotificationActionTapped += Current_NotificationActionTapped;
-            LocalNotificationCenter.Current.ClearAll();
             NavbarString = "Notifications";
         }
 
@@ -32,79 +27,119 @@ namespace FmtMauiBallistic.ViewModel
         [ObservableProperty]
         public string navbarString = string.Empty;
 
-        [RelayCommand]
-        public async Task GetLatestNotifications()
+        private int visibility;
+        private bool reloadPending;
+
+        internal void OpenInbox()
         {
-            if (IsBusy)
+            Interlocked.Increment(ref visibility);
+            BackgroundFetchService.InboxChanged -= ReloadInbox;
+            BackgroundFetchService.InboxChanged += ReloadInbox;
+            ReloadInbox();
+        }
+
+        internal void CloseInbox()
+        {
+            BackgroundFetchService.InboxChanged -= ReloadInbox;
+            Interlocked.Increment(ref visibility);
+            reloadPending = false;
+            CancelSelection();
+            NotificationDateGroups.Clear();
+            NotificationList.Clear();
+        }
+
+        private void ReloadInbox()
+        {
+            if (IsBusy || IsSelectionMode)
+            {
+                reloadPending = true;
                 return;
+            }
+            _ = LoadInboxAsync(false);
+        }
+
+        internal void FlushPendingReload()
+        {
+            if (reloadPending && !IsBusy && !IsSelectionMode) ReloadInbox();
+        }
+
+        private async Task LoadInboxAsync(bool force)
+        {
+            int generation = visibility;
+            string session = SessionStore.Snapshot;
+            bool Current() => generation == Volatile.Read(ref visibility)
+                && session.Length > 0 && session == SessionStore.Snapshot;
+
+            IsBusy = true;
+            reloadPending = false;
             try
             {
+                bool synced = !force || await BackgroundFetchService.SyncAsync(force: true);
+                if (!Current()) return;
+                // Include any batch committed while waiting for the server.
+                reloadPending = false;
+                using var gateway = new NotificationsGateway();
+                var rows = await gateway.GetAllNotifications();
+                if (!Current()) return;
                 NotificationList.Clear();
-                IsBusy = true;
-                using (INotificationsGateway gw = new NotificationsGateway())
-                {
-                    var getlatestNotificationsList = await gw.GetAllNotifications();
-                    if (getlatestNotificationsList != null && getlatestNotificationsList.Any())
-                    {
-                        foreach (var n in getlatestNotificationsList)
-                            NotificationList.Add(n);
+                if (rows != null)
+                    foreach (var row in rows) NotificationList.Add(row);
+                CreateNotificationGroups();
 
-                        CreateNotificationGroups();
-                    }
+                if (rows?.Any(n => !n.IsRead) == true)
+                {
+                    using var db = new DatabaseContext();
+                    await db.MarkInboxReadThroughAsync(rows.Max(n => n.MobileNotificationIndex), Current);
                 }
+                if (!synced && Current())
+                    await showToast("Could not refresh. Showing saved notifications.");
             }
             catch (Exception ex)
             {
-                await Shell.Current.DisplayAlertAsync("Notification Error!", ex.Message, "OK");
+                if (Current()) await Shell.Current.DisplayAlertAsync("Notification Error!", ex.Message, "OK");
             }
             finally
             {
                 IsBusy = false;
                 IsRefresh = false;
+                FlushPendingReload();
             }
         }
 
         [RelayCommand]
         public async Task DeleteNotificaion(NotificationsModel notification)
         {
+            if (IsBusy) return;
             try
             {
-                if (IsBusy)
-                    return;
-                else
+                IsBusy = true;
+                using var gateway = new NotificationsGateway();
+                if (NotificationList.Contains(notification) && await gateway.DeleteNotification(notification))
                 {
-                    IsBusy = true;
-                    using (INotificationsGateway gw = new NotificationsGateway())
-                    {
-                        if (NotificationList.Contains(notification))
-                        {
-                            var result = await gw.DeleteNotification(notification);
-                            if (result)
-                            {
-                                NotificationList.Remove(notification);
-                            }
-
-                        }
-                    }
-                    IsBusy = false;
+                    NotificationList.Remove(notification);
+                    CreateNotificationGroups();
+                    CancelSelection();
                 }
             }
-            catch (Exception ex) { Console.WriteLine($"NotificatioVIewMOdel.Error: {ex}"); }
+            catch (Exception ex) { Console.WriteLine($"Notification deletion: {ex.GetType().Name}"); }
+            finally { IsBusy = false; FlushPendingReload(); }
         }
 
         [RelayCommand]
         public async Task Refresh()
         {
-            if (IsRefresh)
+            if (IsBusy || IsSelectionMode)
             {
-                await GetLatestNotifications();
+                IsRefresh = false;
+                return;
             }
+            await LoadInboxAsync(true);
         }
 
         [RelayCommand]
         private void EnterSelectionMode(NotificationItem item)
         {
-            if(item != null)
+            if (!IsBusy && item != null)
             {
                 IsSelectionMode = true;
                 item.IsSelected = true;
@@ -118,21 +153,6 @@ namespace FmtMauiBallistic.ViewModel
             NavbarString = NotificationDateGroups.Sum(x => x.SelectedItemsCount).ToString() + " Selected";
             OnPropertyChanged(nameof(SelectedCountDisplay));
         }
-        private async void onReceivedNewNotification(Plugin.LocalNotification.EventArgs.NotificationEventArgs e)
-        {
-            await GetLatestNotifications();
-        }
-        private async void Current_NotificationActionTapped(Plugin.LocalNotification.EventArgs.NotificationActionEventArgs e)
-        {
-            string title = Shell.Current.CurrentPage.Title;
-            if (e.IsTapped)
-            {
-                if (title != "Notifications")
-                {
-                    await Shell.Current.Navigation.PushAsync(new NotificationsView(new NotificationsViewModel()));
-                }
-            }
-        }
         private void NotificationDateGroup_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(NotificationDateGroup.SelectedItemsCount))
@@ -143,6 +163,8 @@ namespace FmtMauiBallistic.ViewModel
 
         public void CreateNotificationGroups()
         {
+            foreach (var existing in NotificationDateGroups)
+                existing.PropertyChanged -= NotificationDateGroup_PropertyChanged;
             NotificationDateGroups.Clear();
 
             var grouped = NotificationList
@@ -180,6 +202,7 @@ namespace FmtMauiBallistic.ViewModel
                 }
             }
             NavbarString = "Notifications";
+            FlushPendingReload();
         }
         #endregion
     }

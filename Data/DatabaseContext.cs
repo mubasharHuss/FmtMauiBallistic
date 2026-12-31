@@ -83,10 +83,10 @@ namespace FmtMauiBallistic.Data
             });
         }
 
-        internal async Task DeleteExpiredNotificationsAsync(DateTime cutoff)
+        internal async Task<int> DeleteExpiredNotificationsAsync(DateTime cutoff)
         {
             await CreateTableIfNotExists<Models.NotificationsModel>();
-            await _connection!.Table<Models.NotificationsModel>().DeleteAsync(n => n.ReceivedOn <= cutoff);
+            return await _connection!.Table<Models.NotificationsModel>().DeleteAsync(n => n.ReceivedOn <= cutoff);
         }
 
         internal async Task SaveNotificationsAsync(Models.UserProfileModel profile, int nextIndex,
@@ -106,6 +106,16 @@ namespace FmtMauiBallistic.Data
                 foreach (var row in rows)
                     db.Insert(row);
                 checkSession();
+            });
+        }
+
+        internal async Task MarkInboxReadThroughAsync(int lastLoadedId, Func<bool> stillVisible)
+        {
+            await CreateTableIfNotExists<Models.NotificationsModel>();
+            await _connection!.RunInTransactionAsync(db =>
+            {
+                if (stillVisible())
+                    db.Execute("UPDATE NotificationsModel SET IsRead = 1 WHERE IsRead = 0 AND MobileNotificationIndex <= ?", lastLoadedId);
             });
         }
 

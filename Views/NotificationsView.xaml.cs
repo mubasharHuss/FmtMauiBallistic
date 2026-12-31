@@ -15,32 +15,19 @@ public partial class NotificationsView : ContentPage
         BindingContext = _vm = vm;
 
         notificationsCollectionView.SelectionMode = SelectionMode.Single;
-        Loaded += NotificationsView_Loaded;
     }
 
-    private async void NotificationsView_Loaded(object? sender, EventArgs e)
+    protected override void OnAppearing()
     {
-        await LoadNotificationsAsync();
+        base.OnAppearing();
+        _vm.OpenInbox();
     }
 
-    private async Task LoadNotificationsAsync()
+    protected override void OnDisappearing()
     {
-        await _vm.GetLatestNotifications();
-
-        using var gw = new NotificationsGateway();
-
-        var unread = await gw.GetUnReadNotification();
-        if (unread?.Any() == true)
-        {
-            await gw.MarkAsReadAllNotifications();
-        }
+        _vm.CloseInbox();
+        base.OnDisappearing();
     }
-
-    protected override async void OnNavigatedFrom(NavigatedFromEventArgs args)
-    {
-        await _vm.GetLatestNotifications();
-        base.OnNavigatedFrom(args);
-    }  
 
     private void cancel_Clicked(object sender, EventArgs e)
     {
@@ -49,6 +36,7 @@ public partial class NotificationsView : ContentPage
 
     private async void delete_Clicked(object sender, EventArgs e)
     {
+        if (_vm.IsBusy) return;
         var itemsToDelete = _vm.NotificationDateGroups
             .SelectMany(x => x.Notifications)
             .Where(x => x.IsSelected)
@@ -80,12 +68,13 @@ public partial class NotificationsView : ContentPage
         finally
         {
             _vm.IsBusy = false;
+            _vm.FlushPendingReload();
         }
     }
 
     private void selectAll_Clicked(object sender, EventArgs e)
     {
-        if (!_vm.NotificationDateGroups.Any())
+        if (_vm.IsBusy || !_vm.NotificationDateGroups.Any())
             return;
 
         _vm.IsSelectionMode = true;
@@ -101,7 +90,7 @@ public partial class NotificationsView : ContentPage
 
     private void DateCheckBox_Tapped(object sender, TappedEventArgs e)
     {
-        if (sender is Grid grid && grid.BindingContext is NotificationDateGroup group)
+        if (!_vm.IsBusy && sender is Grid grid && grid.BindingContext is NotificationDateGroup group)
         {
             bool selectAll = !group.IsAllSelected;
 

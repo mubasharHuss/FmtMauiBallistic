@@ -53,6 +53,19 @@ try
     await db.PrepareProfileAsync("staff", account, true);
     profile = (await db.GetAllAsync<UserProfileModel>())!.Single();
     Check(profile.LastIndexOfNotificationReceived == 8 && await db.CountUnreadAsync() == 2, "Same account");
+    var displayed = (await db.GetAllAsync<NotificationsModel>())!.Max(n => n.MobileNotificationIndex);
+    await db.SaveNotificationsAsync(profile, 9, [new NotificationsModel { ReceivedOn = now }], () => {});
+    await db.MarkInboxReadThroughAsync(displayed, () => false);
+    Check(await db.CountUnreadAsync() == 3, "Closed inbox must not mark rows read");
+    await db.MarkInboxReadThroughAsync(displayed, () => true);
+    Check(await db.CountUnreadAsync() == 1, "Arrival during refresh stays unread");
+    bool rejected = false;
+    try
+    {
+        await db.SaveNotificationsAsync(profile, 9, [new NotificationsModel { ReceivedOn = now }], () => {});
+    }
+    catch (InvalidOperationException) { rejected = true; }
+    Check(rejected && await db.CountUnreadAsync() == 1, "Reject stale duplicate batch");
     await db.PrepareProfileAsync("other", Guid.NewGuid(), true);
     profile = (await db.GetAllAsync<UserProfileModel>())!.Single();
     Check(profile.LastIndexOfNotificationReceived == 0 && await db.CountUnreadAsync() == 0, "Account switch");

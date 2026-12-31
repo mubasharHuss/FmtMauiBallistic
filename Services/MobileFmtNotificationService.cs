@@ -60,6 +60,7 @@ namespace FmtMauiBallistic.Services
 
             using var db = new DatabaseContext();
             await db.SaveNotificationsAsync(profile, items.Max(m => m.MobileAppNotificationIndex), rows, CheckSession);
+            BackgroundFetchService.NotifyInboxChanged(snapshot);
             CheckSession();
 #if ANDROID
             await Platforms.Android.NotificationManagerService.ShowNotificationAsync(

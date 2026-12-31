@@ -1,7 +1,7 @@
 using FalconMegaSolutions.BaseStandard.Enums;
 using FmtMauiBallistic.Data;
 using FmtMauiBallistic.ViewModel;
-using Plugin.LocalNotification;
+using FmtMauiBallistic.Services;
 
 namespace FmtMauiBallistic.Views
 {
@@ -21,14 +21,15 @@ namespace FmtMauiBallistic.Views
         protected override async void OnAppearing()
         {
             base.OnAppearing();
-            LocalNotificationCenter.Current.NotificationReceived += OnNotificationReceived;
+            BackgroundFetchService.InboxChanged -= OnNotificationReceived;
+            BackgroundFetchService.InboxChanged += OnNotificationReceived;
             notificationCounterFrame.IsVisible = false;
             await Task.WhenAll(_vm.InitializeAsync(), UpdateBadgeAsync());
         }
 
         protected override void OnDisappearing()
         {
-            LocalNotificationCenter.Current.NotificationReceived -= OnNotificationReceived;
+            BackgroundFetchService.InboxChanged -= OnNotificationReceived;
             badgeGeneration++;
             base.OnDisappearing();
         }
@@ -39,7 +40,7 @@ namespace FmtMauiBallistic.Views
             finally { Dashboard.IsRefreshing = false; }
         }
 
-        private void OnNotificationReceived(Plugin.LocalNotification.EventArgs.NotificationEventArgs e)
+        private void OnNotificationReceived()
         {
             Dispatcher.Dispatch(() => { _ = UpdateBadgeAsync(); });
         }
