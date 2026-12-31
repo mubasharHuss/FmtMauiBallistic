@@ -255,6 +255,7 @@ public partial class SsasView : ContentPage
         AssetTerminal? terminal = _assetTerminal;
         string status = "SSAS Status: Unavailable";
         string? imageName = null;
+        Color indicator = Colors.LightGray;
 
         if (terminal is not null)
         {
@@ -275,18 +276,24 @@ public partial class SsasView : ContentPage
             {
                 status = "SSAS Status: Test Mode";
                 imageName = "orangecircle.png";
+                indicator = Color.FromArgb("#FFAB40");
             }
             else if (HasActiveAlert(terminal))
             {
                 status = "SSAS Status: SSAS Alert";
                 imageName = "panic_red.png";
+                indicator = Color.FromArgb("#FF6868");
             }
             else if (terminal.IsWebSetTestModeON == false)
             {
                 status = "SSAS Status: Normal";
                 imageName = "green.png";
+                indicator = Color.FromArgb("#50D890");
             }
         }
+
+        actionIcon.TextColor = indicator;
+        actionRing.Fill = new SolidColorBrush(indicator);
 
         HeaderCard.Header = new StandardHeaderCardModel
         {

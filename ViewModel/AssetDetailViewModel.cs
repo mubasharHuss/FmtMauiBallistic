@@ -178,7 +178,6 @@ namespace FmtMauiBallistic.ViewModel
                                     {
                                         SsasStatus = "SSAS Test Mode";
                                         SsasStatusImageSource = ImageSource.FromResource("FmtMauiBallistic.Resources.Images.orangecircle.png");
-                                        SsasStatusImageSource = "orangecircle.png";
                                     }
                                     else
                                     {
