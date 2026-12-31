@@ -11,6 +11,29 @@ namespace FmtMauiBallistic.Services
 {
     public class MobileFmtNotificationService : IMobileFmtNotificationController
     {
+        // Logout waits for an in-flight post. Queued old posts recheck the session.
+        private static readonly SemaphoreSlim Delivery = new(1, 1);
+
+        internal static async Task ClearAlertsAsync()
+        {
+            await Delivery.WaitAsync();
+            try
+            {
+#if ANDROID
+                var context = global::Android.App.Application.Context;
+                var manager = context.GetSystemService(global::Android.Content.Context.NotificationService)
+                    as global::Android.App.NotificationManager;
+                manager?.CancelAll();
+#elif IOS
+                var center = UNUserNotificationCenter.Current;
+                center.RemoveAllPendingNotificationRequests();
+                center.RemoveAllDeliveredNotifications();
+#endif
+            }
+            catch (Exception ex) { Console.WriteLine($"Notification cleanup: {ex.GetType().Name}"); }
+            finally { Delivery.Release(); }
+        }
+
         private readonly string _urlInitials = $"{FmtApiUrls.BaseUrl}/api/mobile/v1/mobilenotification";
 
         public async Task<List<MobileFmtNotification>?> GetLastedFmtNotifications(
@@ -39,7 +62,7 @@ namespace FmtMauiBallistic.Services
             int cursor = Math.Max(profile.LastIndexOfNotificationReceived, requestedIndex);
             string url = $"{_urlInitials}/GetLastedFmtNotifications/{Uri.EscapeDataString(user.UserName)}/{cursor}/";
             var response = await InternetApiCallService.BackgroundGetAsync<List<MobileFmtNotification>>(
-                url, user.JwtToken.AccessToken, token);
+                url, user.JwtToken.AccessToken, token, snapshot);
             CheckSession();
             var items = response?.Where(m => m.MobileAppNotificationIndex > cursor)
                 .DistinctBy(m => m.MobileAppNotificationIndex).ToList();
@@ -61,14 +84,19 @@ namespace FmtMauiBallistic.Services
             using var db = new DatabaseContext();
             await db.SaveNotificationsAsync(profile, items.Max(m => m.MobileAppNotificationIndex), rows, CheckSession);
             BackgroundFetchService.NotifyInboxChanged(snapshot);
-            CheckSession();
+            await Delivery.WaitAsync(token);
+            try
+            {
+                CheckSession();
 #if ANDROID
-            await Platforms.Android.NotificationManagerService.ShowNotificationAsync(
-                items.Count == 1 ? items[0].MessageType : $"{items.Count} new notifications",
-                items.Count == 1 ? items[0].MessageBody : "Check your updates.", null);
+                await Platforms.Android.NotificationManagerService.ShowNotificationAsync(
+                    items.Count == 1 ? items[0].MessageType : $"{items.Count} new notifications",
+                    items.Count == 1 ? items[0].MessageBody : "Check your updates.", null);
 #elif IOS
-            await ShowIosNotificationAsync(items);
+                await ShowIosNotificationAsync(items);
 #endif
+            }
+            finally { Delivery.Release(); }
             return items;
         }
 

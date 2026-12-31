@@ -44,7 +44,11 @@ public class AppDelegate : MauiUIApplicationDelegate
         Console.WriteLine($"[FMT iOS Sync] Background registration: {_refreshRegistered}");
 
         _sceneActivatedObserver = NSNotificationCenter.DefaultCenter.AddObserver(
-            UIScene.DidActivateNotification, _ => ForegroundNotificationSync.SetVisible(true));
+            UIScene.DidActivateNotification, _ =>
+            {
+                SessionLifecycle.Watch();
+                ForegroundNotificationSync.SetVisible(true);
+            });
         _sceneBackgroundObserver = NSNotificationCenter.DefaultCenter.AddObserver(
             UIScene.DidEnterBackgroundNotification, _ =>
             {

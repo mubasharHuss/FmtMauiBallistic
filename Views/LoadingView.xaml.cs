@@ -63,10 +63,7 @@ public partial class LoadingView : ContentPage
         App.LoggedInUser = user;
         if (user == null)
         {
-            SessionStore.Clear();
-#if ANDROID
-            Platforms.Android.AndroidServiceManager.StopMyService();
-#endif
+            await SessionLifecycle.ClearAsync();
             await Shell.Current.GoToAsync($"//{nameof(LoginView)}");
         }
         else
@@ -78,6 +75,7 @@ public partial class LoadingView : ContentPage
             ForegroundNotificationSync.Reconcile();
 #endif
             await Shell.Current.GoToAsync($"//{nameof(HomeView)}");
+            SessionLifecycle.Watch();
         }
     }
 }

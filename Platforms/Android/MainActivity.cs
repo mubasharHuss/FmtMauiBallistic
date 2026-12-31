@@ -41,6 +41,7 @@ public class MainActivity : MauiAppCompatActivity
     protected override void OnResume()
     {
         base.OnResume();
+        global::FmtMauiBallistic.Services.SessionLifecycle.Watch();
         AndroidServiceManager.SetVisible(true);
     }
 

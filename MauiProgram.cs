@@ -107,7 +107,7 @@ namespace FmtMauiBallistic
             services.AddSingleton<DatabaseContext>();
             services.AddSingleton<AssetService>();
             services.AddSingleton<InternetVmailService>();
-            services.AddSingleton<PollCommandsService>();
+            services.AddTransient<PollCommandsService>();
             services.AddSingleton<UserManagerService>();
         }
 

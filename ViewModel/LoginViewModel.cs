@@ -125,8 +125,7 @@ namespace FmtMauiBallistic.ViewModel
                     JwtToken = jwtToken
                 };
 
-                SessionStore.Clear();
-                MonkeyCache.FileStore.Barrel.Current.EmptyAll();
+                await SessionLifecycle.ClearAsync();
                 using var db = new DatabaseContext();
                 await db.PrepareProfileAsync(userName, loggedInUser.UserGuid, RememberLoginId);
                 await SessionStore.SaveAsync(loggedInUser);
@@ -138,12 +137,11 @@ namespace FmtMauiBallistic.ViewModel
                 }
                 catch
                 {
-                    SessionStore.Clear();
-                    App.LoggedInUser = null;
-                    AppShell.Current.FlyoutHeader = null;
+                    await SessionLifecycle.ClearAsync();
                     throw;
                 }
 
+                SessionLifecycle.Watch();
                 Password.Value = string.Empty;
                 IsPassword = true;
                 PasswordToggleText = "Show";

@@ -29,8 +29,14 @@ internal static class BackgroundFetchService
         var ct = timeout.Token;
         try
         {
+            string id = SessionStore.CurrentId;
             string snapshot = Snapshot;
-            if (snapshot.Length == 0 || ct.IsCancellationRequested ||
+            if (snapshot.Length == 0)
+            {
+                if (id.Length != 0) SessionLifecycle.Reject(id);
+                return false;
+            }
+            if (ct.IsCancellationRequested ||
                 Connectivity.Current.NetworkAccess != NetworkAccess.Internet) return false;
 
             await Gate.WaitAsync(ct);

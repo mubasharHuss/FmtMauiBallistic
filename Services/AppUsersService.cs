@@ -1,8 +1,6 @@
 ﻿using FmtMauiBallistic.Exceptions;
 using FmtMauiBallistic.Interfaces;
 using FmtMauiBallistic.Models;
-using FmtMauiBallistic.Views;
-using MonkeyCache.FileStore;
 using Newtonsoft.Json;
 using System.Net;
 using System.Security.Authentication;
@@ -74,25 +72,13 @@ namespace FmtMauiBallistic.Services
         {
             try
             {
+                var id = SessionStore.CurrentId;
                 bool confirmed = await Shell.Current.DisplayAlertAsync("Confirm Logout", "Do you want to logout?", "Yes", "No");
 
-                if (!confirmed)
+                if (!confirmed || !SessionStore.IsCurrent(id))
                     return;
 
-#if ANDROID
-                FmtMauiBallistic.Platforms.Android.AndroidServiceManager.StopMyService();
-#elif IOS
-                AppDelegate.CancelRefresh();
-#endif
-
-                App.LoggedInUser?.Dispose();
-                App.LoggedInUser = null;
-
-                SessionStore.Clear();
-                AppShell.Current.FlyoutHeader = null;
-                Barrel.Current.EmptyAll();
-
-                await Shell.Current.GoToAsync($"//{nameof(LoginView)}");
+                await SessionLifecycle.SignOutAsync();
             }
             catch (Exception ex)
             {

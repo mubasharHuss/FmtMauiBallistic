@@ -11,18 +11,42 @@ namespace FmtMauiBallistic.Services
     public class PollCommandsService
     {
         string urlInitials = $"{FmtApiUrls.BaseUrl}/api/tracking";
+        // A delivery-status loop must never continue under a replacement login.
+        private readonly string session = SessionStore.Snapshot;
+
+        private async Task<HttpResponseMessage> SendCommandAsync(HttpClient client, string url)
+        {
+            if (session.Length == 0 || session != SessionStore.Snapshot)
+                throw new OperationCanceledException("Session changed.");
+
+            var token = SessionStore.RequireAccessToken();
+            if (session != SessionStore.Snapshot)
+                throw new OperationCanceledException("Session changed.");
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            var response = await client.GetAsync(url);
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                response.Dispose();
+                SessionLifecycle.Reject(session);
+                throw new UnauthorizedAccessException("Please sign in again.");
+            }
+            if (session != SessionStore.Snapshot)
+            {
+                response.Dispose();
+                throw new OperationCanceledException("Session changed.");
+            }
+            return response;
+        }
+
         #region Poll_Current_Position
         public async Task<PollForwardMessageActionResult?> PollTerminalCurrentPostion(Guid assetGuid, short serviceProviders)
         {
             PollForwardMessageActionResult result = new();
-            var client = new HttpClient();
+            using var client = new HttpClient();
             try
             {
-                var token = SessionStore.RequireAccessToken();
                 string url = $"{urlInitials}/pollcurrentpositionrequesttobackendservice/{assetGuid}";
-                client.BaseAddress = new Uri(url);
-                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                var apiResponse = await client.GetAsync(url);
+                using var apiResponse = await SendCommandAsync(client, url);
                 if (apiResponse.StatusCode == System.Net.HttpStatusCode.OK || apiResponse.StatusCode == System.Net.HttpStatusCode.BadRequest)
                 {
                     var response = await apiResponse.Content.ReadAsStringAsync();
@@ -48,17 +72,14 @@ namespace FmtMauiBallistic.Services
         public async Task<PollForwardMessageActionResult?> PollTerminalPowerStatus(Guid assetGuid, short serviceProviders)
         {
             PollForwardMessageActionResult result = new();
-            var client = new HttpClient();
+            using var client = new HttpClient();
             try
             {
                 if (serviceProviders == (short)SbdTrackingServiceProviders.OrbComm_IDP_FMT)
                 {
 
-                    var token = SessionStore.RequireAccessToken();
                     string url = $"{urlInitials}/Pollcurrentpowertestrequesttobackendservice/{assetGuid}";
-                    client.BaseAddress = new Uri(url);
-                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                    var apiResponse = await client.GetAsync(url);
+                    using var apiResponse = await SendCommandAsync(client, url);
                     if (apiResponse.StatusCode == System.Net.HttpStatusCode.OK || apiResponse.StatusCode == System.Net.HttpStatusCode.BadRequest)
                     {
                         var response = await apiResponse.Content.ReadAsStringAsync();
@@ -82,14 +103,11 @@ namespace FmtMauiBallistic.Services
         public async Task<ForwardMessageActionResult?> ResetIdpTerminalSsas(Guid assetGuid, short serviceProviders)
         {
             ForwardMessageActionResult result = new();
-            var client = new HttpClient();
+            using var client = new HttpClient();
             try
             {
-                var token = SessionStore.RequireAccessToken();
                 string url = $"{urlInitials}/resetSecurityAlert/{assetGuid}";
-                client.BaseAddress = new Uri(url);
-                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                var apiResponse = await client.GetAsync(url);
+                using var apiResponse = await SendCommandAsync(client, url);
 
                 if (apiResponse.StatusCode == System.Net.HttpStatusCode.OK || apiResponse.StatusCode == System.Net.HttpStatusCode.BadRequest)
                 {
@@ -129,14 +147,11 @@ namespace FmtMauiBallistic.Services
         public async Task<ForwardMessageActionResult?> ResetSatCTerminalSsas(Guid assetGuid, short serviceProviders)
         {
             ForwardMessageActionResult result = new();
-            var client = new HttpClient();
+            using var client = new HttpClient();
             try
             {
-                var token = SessionStore.RequireAccessToken();
                 string url = $"{urlInitials}/resetSatcSecurityAlert/{assetGuid}";
-                client.BaseAddress = new Uri(url);
-                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                var apiResponse = await client.GetAsync(url);
+                using var apiResponse = await SendCommandAsync(client, url);
 
                 if (apiResponse.StatusCode == System.Net.HttpStatusCode.OK || apiResponse.StatusCode == System.Net.HttpStatusCode.BadRequest)
                 {
@@ -176,14 +191,11 @@ namespace FmtMauiBallistic.Services
         public async Task<ForwardMessageActionResult?> SetSsasReset(Guid assetGuid, string messageStatus)
         {
             ForwardMessageActionResult result = new();
-            var client = new HttpClient();
+            using var client = new HttpClient();
             try
             {
-                var token = SessionStore.RequireAccessToken();
                 string url = $"{urlInitials}/setSsasStatus/{assetGuid}/{messageStatus}";
-                client.BaseAddress = new Uri(url);
-                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                var apiResponse = await client.GetAsync(url);
+                using var apiResponse = await SendCommandAsync(client, url);
 
                 if (apiResponse.StatusCode == System.Net.HttpStatusCode.OK || apiResponse.StatusCode == System.Net.HttpStatusCode.BadRequest)
                 {
@@ -214,9 +226,7 @@ namespace FmtMauiBallistic.Services
         {
             ForwardMessageActionResult result = new();
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            client.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", SessionStore.RequireAccessToken());
-            using var response = await client.GetAsync($"{urlInitials}/setSsasWebTestModeON/{assetGuid}");
+            using var response = await SendCommandAsync(client, $"{urlInitials}/setSsasWebTestModeON/{assetGuid}");
             string body = (await response.Content.ReadAsStringAsync()).Trim();
             result.OperationResult = "Unable to confirm SSAS Test Mode.";
             if (response.IsSuccessStatusCode || response.StatusCode == System.Net.HttpStatusCode.BadRequest)
@@ -252,13 +262,10 @@ namespace FmtMauiBallistic.Services
             {
                 if (assetGuid != Guid.Empty && forwardMessageID > 0)
                 {
-                    var client = new HttpClient();
-                    var token = SessionStore.RequireAccessToken();
+                    using var client = new HttpClient();
                     string url = $"{urlInitials}/getForwardMessageStatus/{assetGuid}/{forwardMessageID}";
-                    client.BaseAddress = new Uri(url);
-                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-                    var apiResponse = await client.GetAsync(url);
+                    using var apiResponse = await SendCommandAsync(client, url);
                     if (apiResponse.StatusCode == System.Net.HttpStatusCode.OK)
                     {
                         var response = await apiResponse.Content.ReadAsStringAsync();

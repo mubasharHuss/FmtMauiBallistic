@@ -11,9 +11,14 @@ internal static class SessionStore
     private const string Expiration = "fmt.session.until";
     private const string Prefix = "fmt.session.v1.";
 
+    internal static string CurrentId => Preferences.Get(Handle, string.Empty);
+
+    // Expired handles still identify which session needs cleanup.
+    internal static bool IsCurrent(string id) => id.Length != 0 && id == CurrentId;
+
     internal static string Snapshot =>
         Preferences.Get(Expiration, 0L) > DateTime.UtcNow.Ticks
-            ? Preferences.Get(Handle, string.Empty) : string.Empty;
+            ? CurrentId : string.Empty;
 
     internal static bool IsValid(JwtTokenModel? token) =>
         !string.IsNullOrWhiteSpace(token?.AccessToken) &&

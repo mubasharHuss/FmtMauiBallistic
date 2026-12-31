@@ -29,24 +29,11 @@ namespace FmtMauiBallistic.Services
         {
             get
             {
+                var id = SessionStore.CurrentId;
                 var user = App.LoggedInUser;
                 if (user == null) return false;
                 if (SessionStore.IsValid(user.JwtToken)) return true;
-                MainThread.BeginInvokeOnMainThread(async () =>
-                {
-                    if (!ReferenceEquals(user, App.LoggedInUser)) return;
-                    try
-                    {
-                        App.LoggedInUser = null;
-                        SessionStore.Clear();
-                        Shell.Current.FlyoutHeader = null;
-                        await Shell.Current.GoToAsync("//LoginView");
-                    }
-                    catch (Exception ex)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"Session expiration: {ex.GetType().Name}");
-                    }
-                });
+                SessionLifecycle.Reject(id);
                 return false;
             }
         }
@@ -82,8 +69,9 @@ namespace FmtMauiBallistic.Services
         /// Shared request pipeline for every verb: connectivity check, auth, send, error handling.
         /// Returns default on any failure (same contract as before).
         /// </summary>
-        private static async Task<T?> SendAsync<T>(HttpMethod method, string url, HttpContent? content, CancellationToken token, string? backgroundToken = null)
+        private static async Task<T?> SendAsync<T>(HttpMethod method, string url, HttpContent? content, CancellationToken token, string? backgroundToken = null, string? sessionId = null)
         {
+            if (backgroundToken == null) sessionId = SessionStore.Snapshot;
             if (token.IsCancellationRequested || (backgroundToken == null && !IsLoggedIn)) return default;
 
             if (!HasInternet)
@@ -100,10 +88,19 @@ namespace FmtMauiBallistic.Services
                 else
                     request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", backgroundToken);
 
+                if (sessionId != null && !SessionStore.IsCurrent(sessionId)) return default;
                 using var response = await s_client.SendAsync(request, token);
+                if (sessionId != null && response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                {
+                    SessionLifecycle.Reject(sessionId);
+                    return default;
+                }
 
                 if (response.IsSuccessStatusCode)
-                    return await ReadAsync<T>(response, token);
+                {
+                    var data = await ReadAsync<T>(response, token);
+                    return sessionId == null || sessionId == SessionStore.Snapshot ? data : default;
+                }
 
                 System.Diagnostics.Debug.WriteLine($"{method} {url} failed: {(int)response.StatusCode} {response.StatusCode}");
             }
@@ -127,8 +124,8 @@ namespace FmtMauiBallistic.Services
 
         #endregion
 
-        internal static Task<T?> BackgroundGetAsync<T>(string url, string accessToken, CancellationToken token)
-            => SendAsync<T>(HttpMethod.Get, url, null, token, accessToken);
+        internal static Task<T?> BackgroundGetAsync<T>(string url, string accessToken, CancellationToken token, string? sessionId = null)
+            => SendAsync<T>(HttpMethod.Get, url, null, token, accessToken, sessionId);
 
         #region Public API calls
 
