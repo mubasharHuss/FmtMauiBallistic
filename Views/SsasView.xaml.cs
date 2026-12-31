@@ -131,10 +131,17 @@ public partial class SsasView : ContentPage
             return;
         }
 
-        short provider = (short)terminal.TerminalServiceProvider;
-
         if (MapAction(terminal) != "reset")
             return;
+
+        if (!IsIdp(terminal) && !IsSatC(terminal))
+        {
+            showResultOfResetRequest.Text =
+                $"Cannot verify SatC provider ({terminal.TerminalServiceProvider}). No reset was sent.";
+            return;
+        }
+
+        short provider = (short)terminal.TerminalServiceProvider;
 
         showResultOfResetRequest.Text = "Sending SSAS reset request…";
 
@@ -328,18 +335,25 @@ public partial class SsasView : ContentPage
 
         string provider = ((SbdTrackingServiceProviders)code.Value).ToString()
             .Replace("_", "").Replace("-", "");
-        return provider.Contains("SatC", StringComparison.OrdinalIgnoreCase);
+        if (provider.Contains("SatC", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        // Asset Details uses MobileID as the IMN for non-IDP terminals.
+        // An Inmarsat-C IMN is nine digits starting with 4.
+        string? imn = terminal.MobileID?.Trim();
+        return imn is { Length: 9 } && imn[0] == '4' && imn.All(char.IsAsciiDigit);
     }
 
     internal static string MapAction(AssetTerminal terminal)
     {
         if (terminal.IsSsasServiceSuspended == true) return "suspended";
-        bool alert = HasActiveAlert(terminal);
-        if (terminal.IsWebSetTestModeON == true || alert)
+        // Use the same status as the header, even for numeric provider names.
+        // ResetAlertAsync verifies the freshly loaded provider before dispatch.
+        if (terminal.IsWebSetTestModeON == true) return "reset";
+        if (HasActiveAlert(terminal))
         {
             if (IsIdp(terminal)) return "reset";
-            if (!IsSatC(terminal)) return "unavailable";
-            return alert ? "onboard" : "reset";
+            return IsSatC(terminal) ? "onboard" : "unavailable";
         }
         return terminal.IsWebSetTestModeON == false ? "test" : "unavailable";
     }
