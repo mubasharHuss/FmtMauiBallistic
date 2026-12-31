@@ -2,7 +2,6 @@ using System.Diagnostics;
 using FalconMegaSolutions.BaseStandard.Entities;
 using FalconMegaSolutions.BaseStandard.Entity;
 using FalconMegaSolutions.BaseStandard.Enums;
-using FalconMegaSolutions.BaseStandard.Interfaces.Mobile;
 using FmtMauiBallistic.Models;
 using FmtMauiBallistic.Services;
 
@@ -73,28 +72,42 @@ public partial class SsasView : ContentPage
 
     private async void onclickedResetSsas(object? sender, EventArgs e)
     {
-        if (_isBusy || _assetTerminal is not { } terminal || !CanRunAction(terminal))
+        if (_isBusy || _assetTerminal is not { } terminal || MapAction(terminal) is not ("reset" or "test"))
             return;
 
         _isBusy = true;
 
         try
         {
-            bool resetAlert = HasActiveAlert(terminal);
-            string question = resetAlert
-                ? "Do you want to reset the SSAS alert?"
-                : "Do you want to put SSAS into test mode?";
+            string action = MapAction(terminal);
+            bool testing = terminal.IsWebSetTestModeON == true;
+            string question = testing
+                ? "Reset SSAS to exit Test Mode?"
+                : action == "reset"
+                    ? "Do you want to reset the SSAS alert?"
+                    : "Do you want to put SSAS into test mode?";
 
             if (!await DisplayAlertAsync("Confirm", question, "Yes", "No"))
                 return;
 
+            // A test can end or an alert can arrive while the dialog is open.
+            await RefreshTerminalAsync();
+            if (_assetTerminal is not { } current || MapAction(current) != action ||
+                current.IsWebSetTestModeON != terminal.IsWebSetTestModeON ||
+                current.TerminalServiceProvider != terminal.TerminalServiceProvider ||
+                current.SsasLastAlertType != terminal.SsasLastAlertType)
+            {
+                showResultOfResetRequest.Text = GetActionPrompt();
+                return;
+            }
+
             IsProgressBarLoading = true;
             var service = new PollCommandsService();
 
-            if (resetAlert)
-                await ResetAlertAsync(service, terminal);
+            if (action == "reset")
+                await ResetAlertAsync(service, current);
             else
-                await EnterTestModeAsync(service, terminal.AssetGuid);
+                await EnterTestModeAsync(service, current.AssetGuid);
         }
         catch (Exception ex)
         {
@@ -120,17 +133,25 @@ public partial class SsasView : ContentPage
 
         short provider = (short)terminal.TerminalServiceProvider;
 
-        if (provider != (short)SbdTrackingServiceProviders.OrbComm_IDP_FMT &&
-            provider != (short)SbdTrackingServiceProviders.OrbComm_IDP_As_Service)
-        {
-            showResultOfResetRequest.Text =
-                "The selected terminal does not support the SSAS reset command.";
+        if (MapAction(terminal) != "reset")
             return;
-        }
 
         showResultOfResetRequest.Text = "Sending SSAS reset request…";
 
         var result = await service.ResetTerminalSsas(terminal.AssetGuid, provider);
+
+        // SatC returns a status string, not an IDP forward-message ID.
+        if (!IsIdp(terminal))
+        {
+            await RefreshTerminalAsync();
+            showResultOfResetRequest.Text = _assetTerminal is { } updated
+                && updated.IsWebSetTestModeON == false && MapAction(updated) == "test"
+                ? "SSAS Test Mode ended."
+                : _assetTerminal is { } latest && MapAction(latest) == "onboard"
+                    ? OnboardMessage
+                    : "Could not verify that SSAS Test Mode ended. Refresh the terminal status.";
+            return;
+        }
 
         if (result?.OperationResult != "Successful")
         {
@@ -209,8 +230,10 @@ public partial class SsasView : ContentPage
         if (_assetModel.AssetGuid == Guid.Empty)
             return;
 
-        using IAssetGateway gateway = new AssetService();
-        _assetTerminal = await gateway.GetAssetTerminalByAssetGuidAsync(_assetModel.AssetGuid);
+        using var gateway = new AssetService();
+        var terminal = await gateway.FetchTerminalAsync(_assetModel.AssetGuid);
+        if (terminal?.AssetGuid == _assetModel.AssetGuid)
+            _assetTerminal = terminal;
         UpdateHeader();
     }
 
@@ -272,37 +295,53 @@ public partial class SsasView : ContentPage
         if (_assetTerminal is not { } terminal)
             return "No terminal was found for this asset.";
 
-        if (terminal.IsSsasServiceSuspended == true)
-            return "SSAS service is suspended.";
-
-        if (terminal.IsWebSetTestModeON == true)
-            return "SSAS is in test mode.";
-
-        if (HasActiveAlert(terminal))
-            return "Tap the button to reset the SSAS alert.";
-
-        return terminal.IsWebSetTestModeON == false
-            ? "Tap the button to enter test mode."
-            : "The current SSAS mode is unavailable.";
+        return MapAction(terminal) switch
+        {
+            "suspended" => "SSAS service is suspended.",
+            "onboard" => OnboardMessage,
+            "reset" when terminal.IsWebSetTestModeON == true => "Reset SSAS to exit Test Mode.",
+            "reset" => "Tap the button to reset the SSAS alert.",
+            "test" => "Tap the button to enter test mode.",
+            _ => "The current SSAS action is unavailable."
+        };
     }
+
+    private const string OnboardMessage = "Reset the SSAS alert on board using the SatC device.";
 
     private void UpdateActionVisibility()
     {
-        ssasAction.IsVisible = _assetTerminal is { } terminal && CanRunAction(terminal);
+        string action = _assetTerminal is { } terminal ? MapAction(terminal) : "unavailable";
+        ssasAction.IsVisible = action is "reset" or "test";
+        actionLabel.Text = action == "reset" ? "Reset SSAS" : "Enable Test Mode";
+    }
+
+    private static bool IsIdp(AssetTerminal terminal) =>
+        terminal.TerminalServiceProvider == (short)SbdTrackingServiceProviders.OrbComm_IDP_FMT ||
+        terminal.TerminalServiceProvider == (short)SbdTrackingServiceProviders.OrbComm_IDP_As_Service;
+
+    private static bool IsSatC(AssetTerminal terminal)
+    {
+        // Match SatC, Sat_C and Inmarsat_C provider names in the shared enum.
+        short? code = (short?)terminal.TerminalServiceProvider;
+        if (!code.HasValue)
+            return false;
+
+        string provider = ((SbdTrackingServiceProviders)code.Value).ToString()
+            .Replace("_", "").Replace("-", "");
+        return provider.Contains("SatC", StringComparison.OrdinalIgnoreCase);
     }
 
     internal static string MapAction(AssetTerminal terminal)
     {
         if (terminal.IsSsasServiceSuspended == true) return "suspended";
-        if (terminal.IsWebSetTestModeON == true) return "testing";
-        if (!CanRunAction(terminal)) return "unavailable";
-        return HasActiveAlert(terminal) ? "reset" : "test";
-    }
-
-    private static bool CanRunAction(AssetTerminal terminal)
-    {
-        return terminal.IsSsasServiceSuspended != true
-            && (HasActiveAlert(terminal) || terminal.IsWebSetTestModeON == false);
+        bool alert = HasActiveAlert(terminal);
+        if (terminal.IsWebSetTestModeON == true || alert)
+        {
+            if (IsIdp(terminal)) return "reset";
+            if (!IsSatC(terminal)) return "unavailable";
+            return alert ? "onboard" : "reset";
+        }
+        return terminal.IsWebSetTestModeON == false ? "test" : "unavailable";
     }
 
     private static bool HasActiveAlert(AssetTerminal terminal)

@@ -192,7 +192,7 @@ function pollOptions() {
     if (ssasAction === 'reset') actions.push(['reset', 'triangle-exclamation', 'Reset SSAS']);
     if (ssasAction === 'test') actions.push(['test', 'triangle-exclamation', 'SSAS Test Mode']);
     const note = ssasAction === 'checking' ? 'Checking SSAS status…'
-        : ssasAction === 'testing' ? 'SSAS test mode is already on.'
+        : ssasAction === 'onboard' ? 'Reset the SSAS alert on board using the SatC device.'
         : ssasAction === 'suspended' ? 'SSAS service is suspended.'
         : 'SSAS status unavailable. Tap Poll to retry.';
     return `<div class="poll-options">${actions.map(([key, icon, label]) =>
