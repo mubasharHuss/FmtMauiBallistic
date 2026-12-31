@@ -7,20 +7,23 @@ namespace FmtMauiBallistic.Platforms.Android;
 internal static class AndroidServiceManager
 {
     private const int JobId = 1001;
-    private static CancellationTokenSource? active;
-    private static bool visible;
 
     private static JobScheduler? Scheduler =>
         global::Android.App.Application.Context.GetSystemService(Context.JobSchedulerService) as JobScheduler;
 
     internal static void SetVisible(bool value)
     {
-        visible = value;
-        if (value) StartMyService();
-        else active?.Cancel();
+        ForegroundNotificationSync.SetVisible(value);
+        if (value) ScheduleJob();
     }
 
     internal static void StartMyService()
+    {
+        ScheduleJob();
+        ForegroundNotificationSync.Reconcile();
+    }
+
+    private static void ScheduleJob()
     {
         if (SessionStore.Snapshot.Length == 0)
         {
@@ -47,38 +50,11 @@ internal static class AndroidServiceManager
         {
             Console.WriteLine($"Notification schedule: {ex.GetType().Name}");
         }
-
-        if (!visible || active is { IsCancellationRequested: false }) return;
-        active = new CancellationTokenSource();
-        _ = PollWhileVisibleAsync(active);
-    }
-
-    private static async Task PollWhileVisibleAsync(CancellationTokenSource source)
-    {
-        try
-        {
-            while (!source.IsCancellationRequested)
-            {
-                if (SessionStore.Snapshot.Length == 0)
-                {
-                    StopMyService();
-                    break;
-                }
-                await BackgroundFetchService.SyncAsync(source.Token);
-                await Task.Delay(TimeSpan.FromMinutes(1), source.Token);
-            }
-        }
-        catch (OperationCanceledException) when (source.IsCancellationRequested) { }
-        finally
-        {
-            if (ReferenceEquals(active, source)) active = null;
-            source.Dispose();
-        }
     }
 
     internal static void StopMyService()
     {
-        active?.Cancel();
+        ForegroundNotificationSync.Stop();
         try { Scheduler?.Cancel(JobId); }
         catch (Exception ex) { Console.WriteLine($"Notification cancellation: {ex.GetType().Name}"); }
     }

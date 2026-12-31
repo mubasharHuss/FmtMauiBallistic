@@ -14,10 +14,18 @@ namespace FmtMauiBallistic;
 public class AppDelegate : MauiUIApplicationDelegate
 {
     private const string RefreshIdentifier = "com.falconmegasolutions.iosfmt.notifications.refresh";
+    private static readonly object ScheduleLock = new();
+    private static string? pendingSession;
+
     internal static void CancelRefresh()
     {
-        try { BGTaskScheduler.Shared.Cancel(RefreshIdentifier); }
-        catch (Exception ex) { Console.WriteLine($"Refresh cancellation: {ex.GetType().Name}"); }
+        ForegroundNotificationSync.Stop();
+        lock (ScheduleLock)
+        {
+            pendingSession = null;
+            try { BGTaskScheduler.Shared.Cancel(RefreshIdentifier); }
+            catch (Exception ex) { Console.WriteLine($"Refresh cancellation: {ex.GetType().Name}"); }
+        }
     }
 
     private NSObject? _sceneActivatedObserver;
@@ -36,27 +44,44 @@ public class AppDelegate : MauiUIApplicationDelegate
         Console.WriteLine($"[FMT iOS Sync] Background registration: {_refreshRegistered}");
 
         _sceneActivatedObserver = NSNotificationCenter.DefaultCenter.AddObserver(
-            UIScene.DidActivateNotification, notification => { _ = SyncNotificationsAsync("resume"); });
+            UIScene.DidActivateNotification, _ => ForegroundNotificationSync.SetVisible(true));
         _sceneBackgroundObserver = NSNotificationCenter.DefaultCenter.AddObserver(
-            UIScene.DidEnterBackgroundNotification, _ => ScheduleBackgroundRefresh());
+            UIScene.DidEnterBackgroundNotification, _ =>
+            {
+                ForegroundNotificationSync.SetVisible(false);
+                ScheduleBackgroundRefresh();
+            });
 
         return true;
     }
 
-    private void ScheduleBackgroundRefresh()
+    private void ScheduleBackgroundRefresh(bool previousStarted = false)
     {
-        if (!_refreshRegistered || SessionStore.Snapshot.Length == 0)
-            return;
-
-        using var request = new BGAppRefreshTaskRequest(RefreshIdentifier)
+        lock (ScheduleLock)
         {
-            EarliestBeginDate = NSDate.FromTimeIntervalSinceNow(15 * 60)
-        };
+            if (previousStarted) pendingSession = null;
+            string session = SessionStore.Snapshot;
+            // Resubmitting the same identifier replaces the pending request and
+            // pushes its earliest start back on every brief app switch.
+            if (!_refreshRegistered || session.Length == 0 || pendingSession == session)
+                return;
 
-        if (BGTaskScheduler.Shared.Submit(request, out var error))
-            Console.WriteLine("[FMT iOS Sync] Background refresh scheduled.");
-        else
-            Console.WriteLine($"[FMT iOS Sync] Background scheduling failed: {error?.Domain}/{error?.Code} {error?.LocalizedDescription}");
+            try
+            {
+                using var request = new BGAppRefreshTaskRequest(RefreshIdentifier)
+                {
+                    EarliestBeginDate = NSDate.FromTimeIntervalSinceNow(15 * 60)
+                };
+                if (BGTaskScheduler.Shared.Submit(request, out var error))
+                    pendingSession = session;
+                else
+                    Console.WriteLine($"[FMT iOS Sync] Scheduling failed: {error?.Domain}/{error?.Code}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[FMT iOS Sync] Scheduling failed: {ex.GetType().Name}");
+            }
+        }
     }
 
     private async Task RunBackgroundRefreshAsync(BGTask task)
@@ -67,7 +92,12 @@ public class AppDelegate : MauiUIApplicationDelegate
 
         try
         {
-            ScheduleBackgroundRefresh();
+            if (SessionStore.Snapshot.Length == 0)
+            {
+                success = true;
+                return;
+            }
+            ScheduleBackgroundRefresh(previousStarted: true);
             var sync = SyncNotificationsAsync("background", expiration.Token);
             success = await sync.WaitAsync(expiration.Token);
         }
@@ -98,6 +128,7 @@ public class AppDelegate : MauiUIApplicationDelegate
     {
         if (disposing)
         {
+            ForegroundNotificationSync.SetVisible(false);
             RemoveObserver(ref _sceneActivatedObserver);
             RemoveObserver(ref _sceneBackgroundObserver);
         }

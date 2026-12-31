@@ -75,7 +75,7 @@ public partial class LoadingView : ContentPage
 #if ANDROID
             Platforms.Android.AndroidServiceManager.StartMyService();
 #elif IOS
-            _ = AppDelegate.SyncNotificationsAsync("restore");
+            ForegroundNotificationSync.Reconcile();
 #endif
             await Shell.Current.GoToAsync($"//{nameof(HomeView)}");
         }

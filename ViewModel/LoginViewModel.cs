@@ -160,7 +160,7 @@ namespace FmtMauiBallistic.ViewModel
                         {
                             if (error != null)
                                 System.Diagnostics.Debug.WriteLine($"[iOS notification permission] {error}");
-                            _ = global::FmtMauiBallistic.AppDelegate.SyncNotificationsAsync("login");
+                            MainThread.BeginInvokeOnMainThread(ForegroundNotificationSync.Reconcile);
                         });
 #endif
 

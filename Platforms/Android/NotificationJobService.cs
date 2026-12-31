@@ -37,8 +37,10 @@ public sealed class NotificationJobService : JobService
 
     public override bool OnStopJob(JobParameters? parameters)
     {
-        running?.Cancel();
+        var interrupted = running;
         running = null;
-        return false;
+        interrupted?.Cancel();
+        // Let Android retry an interrupted job once its constraints are satisfied.
+        return interrupted != null && SessionStore.Snapshot.Length != 0;
     }
 }

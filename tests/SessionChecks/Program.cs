@@ -22,6 +22,7 @@ Preferences.Set("LoggedInUser", "legacy");
 await SessionStore.SaveAsync(user);
 string id = SessionStore.Snapshot;
 Check((await SessionStore.ReadAsync(id))?.UserName == "A", "Restore");
+ForegroundChecks.Run();
 Check(!Preferences.Values.Values.Any(v => v.ToString()!.Contains(token.AccessToken)), "Token in preferences");
 user.UserName = "B";
 user.UserGuid = Guid.NewGuid();

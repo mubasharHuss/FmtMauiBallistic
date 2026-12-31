@@ -29,16 +29,21 @@ internal static class BackgroundFetchService
         var ct = timeout.Token;
         try
         {
+            string snapshot = Snapshot;
+            if (snapshot.Length == 0 || ct.IsCancellationRequested ||
+                Connectivity.Current.NetworkAccess != NetworkAccess.Internet) return false;
+
             await Gate.WaitAsync(ct);
             try
             {
-                var snapshot = Snapshot;
-                using var user = await SessionStore.ReadAsync(snapshot);
-                if (user == null) return false;
+                if (snapshot != Snapshot) return false;
                 if (!force && lastSuccess != 0 && lastSession == snapshot &&
                     Environment.TickCount64 - lastSuccess < 30000)
                     return true;
 
+                using var user = await SessionStore.ReadAsync(snapshot);
+                if (user == null) return false;
+                ct.ThrowIfCancellationRequested();
                 await CleanupIfDueAsync(snapshot);
                 ct.ThrowIfCancellationRequested();
                 if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet) return false;
