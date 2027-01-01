@@ -174,7 +174,7 @@ namespace FmtMauiBallistic.ViewModel
                 }
 
                 SessionLifecycle.Watch();
-                bool saveFailed = RememberMe && (!IsAutofilled || !SavedLogin.Matches(loggedInUser.UserGuid, userName)) &&
+                bool saveFailed = RememberMe &&
                     !await SavedLogin.SaveAsync(loggedInUser.UserGuid, userName, password);
                 if (saveFailed) RememberMe = false;
                 if (!RememberMe) SavedLogin.Forget();

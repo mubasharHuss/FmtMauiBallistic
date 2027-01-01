@@ -21,7 +21,23 @@ public partial class LoginView : ContentPage
 
     private void TogglePasswordVisibility(object? sender, EventArgs e)
     {
+        if (_vm.IsBusy) return;
+        var cursor = PasswordField.CursorPosition;
+        var selection = PasswordField.SelectionLength;
         _vm.ShowPasswordTappedCommand.Execute(null);
+#if ANDROID
+        // Some Android keyboards leave password transformation active after an input type change.
+        if (PasswordField.Handler?.PlatformView is global::Android.Widget.EditText editor)
+        {
+            editor.TransformationMethod = _vm.IsPassword
+                ? global::Android.Text.Method.PasswordTransformationMethod.Instance
+                : null;
+        }
+#endif
+        var length = PasswordField.Text?.Length ?? 0;
+        cursor = Math.Clamp(cursor, 0, length);
+        PasswordField.CursorPosition = cursor;
+        PasswordField.SelectionLength = Math.Clamp(selection, 0, length - cursor);
     }
 
     private void FocusPassword(object? sender, EventArgs e) => PasswordField.Focus();
