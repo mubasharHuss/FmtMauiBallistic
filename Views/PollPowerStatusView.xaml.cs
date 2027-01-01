@@ -110,14 +110,12 @@ public partial class PollPowerStatusView : ContentPage
                 return;
             }
 
+            if (!TerminalCapabilities.CanPollPower(terminal))
+            {
+                pollPositionStatusLable.Text = "This terminal does not support power polling.";
+                return;
+            }
             provider = (short)terminal.TerminalServiceProvider;
-        }
-
-        if (provider != (short)SbdTrackingServiceProviders.OrbComm_IDP_FMT)
-        {
-            pollPositionStatusLable.Text =
-                "The selected satellite terminal does not support power status polling.";
-            return;
         }
 
         var pollService = new PollCommandsService();

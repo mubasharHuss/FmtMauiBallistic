@@ -132,7 +132,7 @@ public partial class SsasView : ContentPage
         if (MapAction(terminal) != "reset")
             return;
 
-        if (!IsIdp(terminal) && !IsSatC(terminal))
+        if (!IsIdp(terminal) && !TerminalCapabilities.IsSatC(terminal))
         {
             showResultOfResetRequest.Text =
                 $"Cannot verify SatC provider ({terminal.TerminalServiceProvider}). No reset was sent.";
@@ -355,24 +355,6 @@ public partial class SsasView : ContentPage
         terminal.TerminalServiceProvider == (short)SbdTrackingServiceProviders.OrbComm_IDP_FMT ||
         terminal.TerminalServiceProvider == (short)SbdTrackingServiceProviders.OrbComm_IDP_As_Service;
 
-    private static bool IsSatC(AssetTerminal terminal)
-    {
-        // Match SatC, Sat_C and Inmarsat_C provider names in the shared enum.
-        short? code = (short?)terminal.TerminalServiceProvider;
-        if (!code.HasValue)
-            return false;
-
-        string provider = ((SbdTrackingServiceProviders)code.Value).ToString()
-            .Replace("_", "").Replace("-", "");
-        if (provider.Contains("SatC", StringComparison.OrdinalIgnoreCase))
-            return true;
-
-        // Asset Details uses MobileID as the IMN for non-IDP terminals.
-        // An Inmarsat-C IMN is nine digits starting with 4.
-        string? imn = terminal.MobileID?.Trim();
-        return imn is { Length: 9 } && imn[0] == '4' && imn.All(char.IsAsciiDigit);
-    }
-
     internal static string MapAction(AssetTerminal terminal)
     {
         if (terminal.IsSsasServiceSuspended == true) return "suspended";
@@ -382,7 +364,7 @@ public partial class SsasView : ContentPage
         if (HasActiveAlert(terminal))
         {
             if (IsIdp(terminal)) return "reset";
-            return IsSatC(terminal) ? "onboard" : "unavailable";
+            return TerminalCapabilities.IsSatC(terminal) ? "onboard" : "unavailable";
         }
         return terminal.IsWebSetTestModeON == false ? "test" : "unavailable";
     }

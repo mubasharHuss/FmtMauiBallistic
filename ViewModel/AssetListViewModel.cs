@@ -12,6 +12,8 @@ namespace FmtMauiBallistic.ViewModel
 {
     public partial class AssetListViewModel : BaseViewModel
     {
+        private bool IsPowerPage => _page.Title is nameof(PollPowerStatusView) or nameof(PowerAlertSettingView);
+
         public Page _page = new Page { Title = "Fleet" };
         FmtAssetsListTypeAssociatedWithServiceMobApp _fmtAssetsListType = FmtAssetsListTypeAssociatedWithServiceMobApp.ActivatedTrackingService;
         public AssetListViewModel()
@@ -78,7 +80,8 @@ namespace FmtMauiBallistic.ViewModel
                     return;
                 }
 
-                var items = assets.Select(a => new AssetModel
+                var items = assets.Where(a => !IsPowerPage || !TerminalCapabilities.HasSatCNumber(a.MobileID))
+                    .Select(a => new AssetModel
                 {
                     AssetGuid = a.AssetGuid,
                     AssetName = a.AssetName,
@@ -158,6 +161,25 @@ namespace FmtMauiBallistic.ViewModel
         {
             try
             {
+                if (IsPowerPage)
+                {
+                    using var gateway = new AssetService();
+                    var terminal = await gateway.FetchTerminalAsync(value.AssetGuid);
+                    if (terminal == null || terminal.AssetGuid != value.AssetGuid)
+                    {
+                        await Shell.Current.DisplayAlertAsync("Terminal unavailable", "Could not verify this vessel’s terminal.", "OK");
+                        return;
+                    }
+                    if (TerminalCapabilities.IsSatC(terminal) ||
+                        (_page.Title == nameof(PollPowerStatusView) && !TerminalCapabilities.CanPollPower(terminal)))
+                    {
+                        tempAssetList.Remove(value);
+                        GetAssetSearchResult(SearchbarAssetSearch);
+                        await Shell.Current.DisplayAlertAsync("Unavailable", "This terminal does not support the selected power feature.", "OK");
+                        return;
+                    }
+                }
+
                 if (_page.Title == nameof(SsasView))
                 {
                     await Shell.Current.Navigation.PushAsync(new SsasView(value));

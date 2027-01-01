@@ -62,6 +62,7 @@ namespace FmtMauiBallistic.ViewModel
 
         public async Task UpdatePowerAlertSettingAsync()
         {
+            if (IsBusy || !_backupSettings.IsPowerAlertSettingApplicable) return;
             IsBusy = true;
 
             try

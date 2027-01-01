@@ -335,7 +335,7 @@ public partial class MapView : ContentPage
             var terminal = await service.FetchTerminalAsync(guid);
             if (terminal == null || terminal.AssetGuid != guid || guid != _asset.AssetGuid)
                 return "unavailable";
-            return SsasView.MapAction(terminal);
+            return SsasView.MapAction(terminal) + (TerminalCapabilities.CanPollPower(terminal) ? "|power" : "");
         }
         catch (Exception ex)
         {
@@ -351,6 +351,14 @@ public partial class MapView : ContentPage
                 return;
 
             var asset = new Models.AssetModel { AssetGuid = guid, AssetName = _asset.AssetName };
+            if (action == "power")
+            {
+                using var service = new AssetService();
+                var terminal = await service.FetchTerminalAsync(guid);
+                if (guid != _asset.AssetGuid || terminal == null || terminal.AssetGuid != guid ||
+                    !TerminalCapabilities.CanPollPower(terminal)) return;
+                asset.MobileID = terminal.MobileID;
+            }
             Page? page = action switch
             {
                 "position" => new PollCurrentPositionView(asset),

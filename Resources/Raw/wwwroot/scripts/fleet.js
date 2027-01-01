@@ -166,6 +166,7 @@ function activationText() {
 }
 
 let pollRequest = 0;
+let canPollPower = false;
 let ssasAction = 'checking';
 let openingPoll = false;
 
@@ -173,11 +174,16 @@ async function showPoll() {
     if (busy || report === 1) return;
     const id = selected.id;
     const request = ++pollRequest;
+    canPollPower = false;
     ssasAction = 'checking';
     changePanel('poll');
     try {
         const state = await call('GetMapSsasActionAsync', id);
-        if (request === pollRequest) ssasAction = state;
+        if (request === pollRequest) {
+            const [action, capability] = state.split('|');
+            ssasAction = action;
+            canPollPower = capability === 'power';
+        }
     } catch {
         if (request === pollRequest) ssasAction = 'unavailable';
     }
@@ -185,10 +191,8 @@ async function showPoll() {
 }
 
 function pollOptions() {
-    const actions = [
-        ['position', 'map-marked-alt', 'Poll Position'],
-        ['power', 'bolt', 'Poll Power']
-    ];
+    const actions = [['position', 'map-marked-alt', 'Poll Position']];
+    if (canPollPower) actions.push(['power', 'bolt', 'Poll Power']);
     if (ssasAction === 'reset') actions.push(['reset', 'triangle-exclamation', 'Reset SSAS']);
     if (ssasAction === 'test') actions.push(['test', 'triangle-exclamation', 'SSAS Test Mode']);
     const note = ssasAction === 'checking' ? 'Checking SSAS status…'
@@ -197,7 +201,7 @@ function pollOptions() {
         : 'SSAS status unavailable. Tap Poll to retry.';
     return `<div class="poll-options">${actions.map(([key, icon, label]) =>
         `<button data-poll="${key}"><i class="fas fa-${icon}"></i>${label}</button>`).join('')}</div>
-        ${actions.length === 2 ? `<p role="status">${note}</p>` : ''}`;
+        ${ssasAction !== 'reset' && ssasAction !== 'test' ? `<p role="status">${note}</p>` : ''}`;
 }
 
 async function openPoll(action) {
