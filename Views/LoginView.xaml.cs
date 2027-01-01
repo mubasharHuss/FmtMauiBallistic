@@ -19,6 +19,11 @@ public partial class LoginView : ContentPage
             LoginForm.WidthRequest = Math.Min(360, viewport.Width - 40);
     }
 
+    private void TogglePasswordVisibility(object? sender, EventArgs e)
+    {
+        _vm.ShowPasswordTappedCommand.Execute(null);
+    }
+
     private void FocusPassword(object? sender, EventArgs e) => PasswordField.Focus();
 
     private void LoginChanged(object? sender, TextChangedEventArgs e)

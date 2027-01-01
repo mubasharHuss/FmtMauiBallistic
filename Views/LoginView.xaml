@@ -97,7 +97,7 @@
                             <Grid ColumnDefinitions="*,44">
                                 <myControls:BorderlessEntry Grid.Column="0" x:Name="PasswordField" TextChanged="PasswordChanged"
                                                             Text="{Binding Password.Value, Mode=TwoWay}"
-                                                            IsPassword="{Binding IsPassword}"
+                                                            IsPassword="{Binding IsPassword, Mode=OneWay}"
                                                             Margin="28,0,0,0" VerticalOptions="Center"
                                                             Placeholder="Password" IsReadOnly="{Binding IsAutofilled}"
                                                             ReturnType="Done"
@@ -105,19 +105,18 @@
                                                             TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}">
                                 </myControls:BorderlessEntry>
 
-                                <Label Grid.Column="1" Text="{StaticResource IconEye}" FontFamily="FAS" FontSize="18"
-                                       SemanticProperties.Description="{Binding PasswordToggleText}"
-                                       HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
-                                       TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}">
-                                    <Label.Triggers>
-                                        <DataTrigger TargetType="Label" Binding="{Binding IsPassword}" Value="False">
+                                <Button Grid.Column="1" Text="{StaticResource IconEye}" FontFamily="FAS" FontSize="18"
+                                        WidthRequest="44" HeightRequest="44" Padding="0" Margin="0"
+                                        BackgroundColor="Transparent" BorderWidth="0"
+                                        Clicked="TogglePasswordVisibility"
+                                        SemanticProperties.Description="{Binding PasswordToggleText}"
+                                        TextColor="{AppThemeBinding Dark={StaticResource IconDarkModeColor}, Light={StaticResource IconLightModeColor}}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsPassword}" Value="False">
                                             <Setter Property="Text" Value="{StaticResource IconEyeSlash}" />
                                         </DataTrigger>
-                                    </Label.Triggers>
-                                    <Label.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding ShowPasswordTappedCommand}" />
-                                    </Label.GestureRecognizers>
-                                </Label>
+                                    </Button.Triggers>
+                                </Button>
                             </Grid>
                         </Border>
                     </Grid>
