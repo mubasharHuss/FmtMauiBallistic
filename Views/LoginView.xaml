@@ -99,7 +99,7 @@
                                                             Text="{Binding Password.Value, Mode=TwoWay}"
                                                             IsPassword="{Binding IsPassword}"
                                                             Margin="28,0,0,0" VerticalOptions="Center"
-                                                            Placeholder="Password"
+                                                            Placeholder="{Binding PasswordHint}"
                                                             ReturnType="Done"
                                                             ReturnCommand="{Binding LoginUserCommand}"
                                                             TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}">
@@ -132,12 +132,18 @@
                                   SemanticProperties.Description="Remember login ID" />
                         <Label Grid.Column="1" Text="Remember login ID" VerticalOptions="Center" Style="{StaticResource bodyLabel}" />
                         <Label Grid.Column="2" HorizontalTextAlignment="End" VerticalTextAlignment="Center"
-                               MinimumHeightRequest="44" Text="Clear saved login ID"
+                               MinimumHeightRequest="44" Text="Clear saved login"
                                Style="{StaticResource bodyLabel}">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding ClearCredentialsTappedCommand}" />
                             </Label.GestureRecognizers>
                         </Label>
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4">
+                        <CheckBox IsChecked="{Binding RememberPassword, Mode=TwoWay}"
+                                  SemanticProperties.Description="Remember password on this device" />
+                        <Label Grid.Column="1" Text="Remember password on this device"
+                               VerticalOptions="Center" Style="{StaticResource bodyLabel}" />
                     </Grid>
 
                     <Label Text="{Binding LoginError}" IsVisible="{Binding HasLoginError}"

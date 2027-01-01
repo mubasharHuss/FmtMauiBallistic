@@ -49,6 +49,20 @@ catch (InvalidOperationException) { }
 Check(SessionStore.Snapshot == "", "Missing roles");
 Console.WriteLine("Session checks passed.");
 
+var firstAccount = Guid.NewGuid();
+var secondAccount = Guid.NewGuid();
+Check(await SavedLogin.SaveAsync(firstAccount, "alice", "test-password"), "Save password");
+Check(!Preferences.Values.Values.Any(v => v.ToString()!.Contains("test-password")), "Password in preferences");
+SessionStore.Clear();
+Check(await SavedLogin.ReadAsync(firstAccount, "alice") == "test-password", "Remember after logout");
+Check(await SavedLogin.ReadAsync(secondAccount, "alice") == null, "Reject different account");
+Check(await SavedLogin.ReadAsync(firstAccount, "bob") == null, "Reject different login");
+Check(await SavedLogin.SaveAsync(secondAccount, "bob", "replacement"), "Switch login");
+Check(!SavedLogin.Matches(firstAccount, "alice") && SecureStorage.Default.Values.Count == 1, "Replace previous login");
+SavedLogin.Forget();
+Check(await SavedLogin.ReadAsync(secondAccount, "bob") == null && SecureStorage.Default.Values.Count == 0, "Forget login");
+Console.WriteLine("Saved login checks passed.");
+
 SQLitePCL.Batteries_V2.Init();
 try
 {
