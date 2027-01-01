@@ -12,6 +12,14 @@ public partial class PollCurrentPositionView : ContentPage
 
 
     private readonly AssetModel _assetModel;
+    private readonly PollHeader _header;
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await _header.RefreshAsync();
+    }
+
     private bool _isPolling;
 
     public PollCurrentPositionView(AssetModel assetModel)
@@ -21,16 +29,7 @@ public partial class PollCurrentPositionView : ContentPage
         _assetModel = assetModel;
         InitializeComponent();
 
-        HeaderCard.Header = new StandardHeaderCardModel
-        {
-            Heading = assetModel.AssetName,
-            PrimaryLabel = assetModel.MobileID,
-            PrimaryLabelIsVisible = !string.IsNullOrWhiteSpace(assetModel.MobileID),
-            SecondaryLabel = assetModel.NetworkTypeDisplayName,
-            SecondaryLabelIsVisible = !string.IsNullOrWhiteSpace(assetModel.NetworkTypeDisplayName),
-            TirtiaryLabelIsVisible = false,
-            IconGlyph = (string)Application.Current!.Resources["IconShip"]
-        };
+        _header = new PollHeader(HeaderCard, assetModel);
         pollPositionStatusLable.Text = "Tap the button to poll the current position.";
     }
 
@@ -82,7 +81,8 @@ public partial class PollCurrentPositionView : ContentPage
         using IAssetGateway assetGateway = new AssetService();
         var terminal = await assetGateway.GetAssetTerminalByAssetGuidAsync(assetGuid);
 
-        if (terminal is null)
+        _header.Show(terminal);
+        if (terminal is null || terminal.AssetGuid != assetGuid)
         {
             pollPositionStatusLable.Text = "No terminal was found for this asset.";
             return;

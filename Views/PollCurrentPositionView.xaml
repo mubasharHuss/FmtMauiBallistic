@@ -18,7 +18,7 @@
                             <TapGestureRecognizer Tapped="onClickPollPosition" NumberOfTapsRequired="1"/>
                         </Grid.GestureRecognizers>
 
-                        <Label x:Name="actionIcon" TextColor="#61D6BF" Text="{StaticResource IconMapLocation}"
+                        <Label x:Name="actionIcon" TextColor="#50D890" Text="{StaticResource IconMapLocation}"
                                FontFamily="FAS" FontSize="25" VerticalOptions="Center" FontAttributes="Bold" HorizontalOptions="Center" ZIndex="2"/>
                         <Label x:Name="countdown" IsVisible="False" ZIndex="3"
                                HorizontalOptions="Center" VerticalOptions="Center"
@@ -30,7 +30,7 @@
                             </Border.StrokeShape>
                         </Border>
                         <Ellipse x:Name="actionCenter" HeightRequest="100" ZIndex="1" WidthRequest="100" Fill="{StaticResource BorderDarkModeColor}" HorizontalOptions="Center" VerticalOptions="Center" />
-                        <Ellipse x:Name="actionRing" HeightRequest="125" WidthRequest="125" Fill="#61D6BF" HorizontalOptions="Center" VerticalOptions="Center" >
+                        <Ellipse x:Name="actionRing" HeightRequest="125" WidthRequest="125" Fill="#50D890" HorizontalOptions="Center" VerticalOptions="Center" >
                         </Ellipse>
                         <Label Grid.Row="1" Text="Poll Position" FontAttributes="Bold" HorizontalTextAlignment="Center" />
                     </Grid>
