@@ -20,6 +20,9 @@
 
                         <Label x:Name="actionIcon" Text="{StaticResource IconTriangleExclamation}"
                                FontFamily="FAS" FontSize="25" VerticalOptions="Center" FontAttributes="Bold" HorizontalOptions="Center" ZIndex="2"/>
+                        <Label x:Name="countdown" IsVisible="False" ZIndex="3"
+                               HorizontalOptions="Center" VerticalOptions="Center"
+                               FontSize="25" FontAttributes="Bold" TextColor="White" />
                         <Border x:Name="progressBar" Stroke="{StaticResource DarkGrey}" IsVisible="False" StrokeThickness="5" StrokeDashArray="35,20" StrokeLineCap="Round" BackgroundColor="Transparent"
                                 HeightRequest="140" WidthRequest="140">
                             <Border.StrokeShape>
@@ -31,7 +34,8 @@
                         </Ellipse>
                         <Label Grid.Row="1" x:Name="actionLabel" FontAttributes="Bold" HorizontalTextAlignment="Center" />
                     </Grid>
-                    <Label x:Name="showResultOfResetRequest" HorizontalTextAlignment="Center" />
+                    <Label x:Name="showResultOfResetRequest" HorizontalTextAlignment="Center"
+                           Margin="8,4" FontSize="15" LineBreakMode="WordWrap" />
                 </VerticalStackLayout>
             </Grid>
         </ScrollView>

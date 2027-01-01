@@ -4,11 +4,10 @@ namespace FmtMauiBallistic.Services;
 
 internal static class DeliveryPoll
 {
-    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(30);
+    internal static readonly TimeSpan Limit = TimeSpan.FromSeconds(30);
 
     // Only repeat status reads. A timeout does not mean the command failed.
-    internal static async Task<string?> WaitAsync(Func<CancellationToken, Task<string?>> read,
-        Action<TimeSpan>? progress = null)
+    internal static async Task<string?> WaitAsync(Func<CancellationToken, Task<string?>> read)
     {
         var clock = Stopwatch.StartNew();
         using var deadline = new CancellationTokenSource(Limit);
@@ -22,7 +21,6 @@ internal static class DeliveryPoll
                 if (string.Equals(status, "RECEIVED", StringComparison.OrdinalIgnoreCase))
                     return status;
 
-                progress?.Invoke(elapsed);
                 await Task.Delay(TimeSpan.FromSeconds(8), deadline.Token);
             }
         }

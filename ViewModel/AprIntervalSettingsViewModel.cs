@@ -114,7 +114,7 @@ namespace FmtMauiBallistic.ViewModel
                         if(response.Value == OperationResult.Successful)
                             await showToast("Operation Successfull");
                         else if (response.Value == OperationResult.TimeOut)
-                            await Shell.Current.DisplayAlertAsync("Error: Timeout", "The satelite termial has not responded. Please try again later.", "OK");
+                            await Shell.Current.DisplayAlertAsync("APR update unconfirmed", "The terminal may still respond. Check the current reporting interval before retrying.", "OK");
                         else if (response.Value == OperationResult.Failed)
                             await Shell.Current.DisplayAlertAsync("Error", "There was some problem in updating the APR Interval over the air! Please try again later.", "OK");
                     }

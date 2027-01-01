@@ -168,14 +168,13 @@ public partial class SsasView : ContentPage
         {
             showResultOfResetRequest.Text = string.IsNullOrWhiteSpace(result?.Message)
                 ? "The SSAS reset request could not be sent."
-                : result.Message;
+                : $"SSAS reset request failed\n{result.Message}";
             return;
         }
 
-        showResultOfResetRequest.Text = "Waiting for reset delivery confirmation…";
-        var status = await DeliveryPoll.WaitAsync(
-            token => service.GetForwardMessageStatus(terminal.AssetGuid, result.ForwardMessageID, token),
-            elapsed => showResultOfResetRequest.Text = $"Waiting for reset delivery confirmation… {elapsed.Seconds} of 30 seconds elapsed.");
+        showResultOfResetRequest.Text = "Waiting for the vessel to confirm delivery…";
+        var status = await DeliveryCountdown.WaitAsync(actionIcon, countdown,
+            token => service.GetForwardMessageStatus(terminal.AssetGuid, result.ForwardMessageID, token));
         if (status != null)
         {
             // Preserve the status value expected by the existing reset service.
@@ -193,7 +192,7 @@ public partial class SsasView : ContentPage
             return;
         }
 
-        showResultOfResetRequest.Text = "Reset delivery was not confirmed within 30 seconds.";
+        showResultOfResetRequest.Text = "SSAS reset unconfirmed\nThe alert may still be active. Check the vessel’s SSAS status before retrying.";
     }
 
     private async Task EnterTestModeAsync(PollCommandsService service, Guid assetGuid)

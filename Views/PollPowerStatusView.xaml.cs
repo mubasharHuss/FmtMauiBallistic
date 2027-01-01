@@ -21,7 +21,16 @@ public partial class PollPowerStatusView : ContentPage
         _assetModel = assetModel;
         InitializeComponent();
 
-        lableAssetName.Text = $"Asset Name: {_assetModel.AssetName}";
+        HeaderCard.Header = new StandardHeaderCardModel
+        {
+            Heading = assetModel.AssetName,
+            PrimaryLabel = assetModel.MobileID,
+            PrimaryLabelIsVisible = !string.IsNullOrWhiteSpace(assetModel.MobileID),
+            SecondaryLabel = assetModel.NetworkTypeDisplayName,
+            SecondaryLabelIsVisible = !string.IsNullOrWhiteSpace(assetModel.NetworkTypeDisplayName),
+            TirtiaryLabelIsVisible = false,
+            IconGlyph = (string)Application.Current!.Resources["IconShip"]
+        };
         pollPositionStatusLable.Text = "Tap the button to poll current power status.";
     }
 
@@ -72,7 +81,7 @@ public partial class PollPowerStatusView : ContentPage
         {
             Debug.WriteLine($"Power status polling failed: {ex}");
             pollPositionStatusLable.Text =
-                "An error occurred while polling power status.";
+                "Request status unknown\nCheck your connection and the latest vessel report before retrying.";
         }
         finally
         {
@@ -118,14 +127,13 @@ public partial class PollPowerStatusView : ContentPage
         {
             pollPositionStatusLable.Text = string.IsNullOrWhiteSpace(result?.Message)
                 ? "The power status request could not be sent."
-                : result.Message;
+                : $"Power request failed\n{result.Message}";
             return;
         }
 
-        pollPositionStatusLable.Text = "Waiting for command delivery confirmation…";
-        var status = await DeliveryPoll.WaitAsync(
-            token => pollService.GetForwardMessageStatus(assetGuid, result.ForwardMessageID, token),
-            elapsed => pollPositionStatusLable.Text = $"Waiting for command delivery confirmation… {elapsed.Seconds} of 30 seconds elapsed.");
+        pollPositionStatusLable.Text = "Waiting for the vessel to confirm delivery…";
+        var status = await DeliveryCountdown.WaitAsync(actionIcon, countdown,
+            token => pollService.GetForwardMessageStatus(assetGuid, result.ForwardMessageID, token));
         if (status != null)
         {
             pollPositionStatusLable.Text = "Power status request delivery confirmed.";
@@ -133,7 +141,7 @@ public partial class PollPowerStatusView : ContentPage
         }
 
         pollPositionStatusLable.Text =
-            "The power status request was sent, but delivery was not confirmed within 30 seconds.";
+            "Delivery unconfirmed\nThe vessel may still respond. Check the latest power status before polling again.";
     }
 
     private void UpdateSpinner()

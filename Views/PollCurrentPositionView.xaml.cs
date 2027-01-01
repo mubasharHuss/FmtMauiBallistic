@@ -21,7 +21,16 @@ public partial class PollCurrentPositionView : ContentPage
         _assetModel = assetModel;
         InitializeComponent();
 
-        lableAssetName.Text = $"Asset Name: {_assetModel.AssetName}";
+        HeaderCard.Header = new StandardHeaderCardModel
+        {
+            Heading = assetModel.AssetName,
+            PrimaryLabel = assetModel.MobileID,
+            PrimaryLabelIsVisible = !string.IsNullOrWhiteSpace(assetModel.MobileID),
+            SecondaryLabel = assetModel.NetworkTypeDisplayName,
+            SecondaryLabelIsVisible = !string.IsNullOrWhiteSpace(assetModel.NetworkTypeDisplayName),
+            TirtiaryLabelIsVisible = false,
+            IconGlyph = (string)Application.Current!.Resources["IconShip"]
+        };
         pollPositionStatusLable.Text = "Tap the button to poll the current position.";
     }
 
@@ -57,7 +66,7 @@ public partial class PollCurrentPositionView : ContentPage
         catch (Exception ex)
         {
             Debug.WriteLine($"Position polling failed: {ex}");
-            pollPositionStatusLable.Text = "An error occurred while polling the position.";
+            pollPositionStatusLable.Text = "Request status unknown\nCheck your connection and the latest vessel report before retrying.";
         }
         finally
         {
@@ -93,7 +102,7 @@ public partial class PollCurrentPositionView : ContentPage
         {
             pollPositionStatusLable.Text = string.IsNullOrWhiteSpace(result?.Message)
                 ? "The position request could not be sent."
-                : result.Message;
+                : $"Position request failed\n{result.Message}";
             return;
         }
 
@@ -104,10 +113,9 @@ public partial class PollCurrentPositionView : ContentPage
             return;
         }
 
-        pollPositionStatusLable.Text = "Waiting for command confirmation…";
-        var status = await DeliveryPoll.WaitAsync(
-            token => pollService.GetForwardMessageStatus(assetGuid, result.ForwardMessageID, token),
-            elapsed => pollPositionStatusLable.Text = $"Waiting for command confirmation… {elapsed.Seconds} of 30 seconds elapsed.");
+        pollPositionStatusLable.Text = "Waiting for the vessel to confirm delivery…";
+        var status = await DeliveryCountdown.WaitAsync(actionIcon, countdown,
+            token => pollService.GetForwardMessageStatus(assetGuid, result.ForwardMessageID, token));
         if (status != null)
         {
             pollPositionStatusLable.Text = "The vessel received the position request.";
@@ -115,7 +123,7 @@ public partial class PollCurrentPositionView : ContentPage
         }
 
         pollPositionStatusLable.Text =
-            "The request was sent, but delivery was not confirmed within 30 seconds.";
+            "Delivery unconfirmed\nThe vessel may still respond. Check the latest position before polling again.";
     }
 
     private void SetSpinnerVisible(bool isVisible)

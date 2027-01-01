@@ -5,29 +5,40 @@
              xmlns:Controls="clr-namespace:FmtMauiBallistic.Views.Controls"
              Background="{AppThemeBinding Dark={StaticResource WindowBackGroundDarkModeColor}, Light={StaticResource WindowBackGroundLightModeColor}}"
              Shell.TabBarIsVisible="False"
-             Title="Poll Power Status">
-    <Grid RowDefinitions="40,*,Auto">
-        <Label Grid.Row="0" x:Name="lableAssetName" VerticalOptions="Center" HorizontalOptions="Center" Style="{StaticResource FmtContentHeading}" Margin="0,12,0,0"
-               TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}"/>
-        <Grid Grid.Row="1" VerticalOptions="Center" HorizontalOptions="Center">
-            <Label Text="{x:StaticResource IconPlugCircleExclamation}"
-               FontFamily="FAS" FontSize="25" VerticalOptions="Center" FontAttributes="Bold" HorizontalOptions="Center" ZIndex="2"/>
-            <Border x:Name="progressBar" Stroke="{StaticResource DarkGrey}" IsVisible="False" StrokeThickness="5" StrokeDashArray="35,20" StrokeLineCap="Round" BackgroundColor="Transparent" 
-                HeightRequest="140" WidthRequest="140">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="75"/>
-                </Border.StrokeShape>
-            </Border>
-            <Ellipse x:Name="EG_1" HeightRequest="100" ZIndex="1" WidthRequest="100" Fill="{StaticResource DarkGrey}" HorizontalOptions="Center" VerticalOptions="Center" />
-            <Ellipse x:Name="EG_2" HeightRequest="125" WidthRequest="125" Fill="{StaticResource LightGrey}" HorizontalOptions="Center" VerticalOptions="Center" >
-                <Ellipse.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="onClickPollCurrentPowerStatus" NumberOfTapsRequired="1"/>
-                </Ellipse.GestureRecognizers>
-            </Ellipse>
-            <StackLayout Margin="50,200,50,0" VerticalOptions="End">
-                <Label x:Name="pollPositionStatusLable"/>
-            </StackLayout>
-        </Grid>
-        <Controls:TabBar Grid.Row="2" VerticalOptions="End"/>
+             Title="Poll Power Status"
+             xmlns:controls="clr-namespace:FmtMauiBallistic.Views.Controls">
+
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
+        <controls:StandardHeaderCard Margin="16,16,16,0" x:Name="HeaderCard" />
+        <ScrollView Grid.Row="1" Margin="16,0">
+            <Grid>
+                <VerticalStackLayout VerticalOptions="Center" Spacing="12">
+                    <Grid x:Name="pollAction" RowDefinitions="140,Auto" RowSpacing="8" VerticalOptions="Center" HorizontalOptions="Center">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="onClickPollCurrentPowerStatus" NumberOfTapsRequired="1"/>
+                        </Grid.GestureRecognizers>
+
+                        <Label x:Name="actionIcon" TextColor="#61D6BF" Text="{StaticResource IconPlugCircleExclamation}"
+                               FontFamily="FAS" FontSize="25" VerticalOptions="Center" FontAttributes="Bold" HorizontalOptions="Center" ZIndex="2"/>
+                        <Label x:Name="countdown" IsVisible="False" ZIndex="3"
+                               HorizontalOptions="Center" VerticalOptions="Center"
+                               FontSize="25" FontAttributes="Bold" TextColor="White" />
+                        <Border x:Name="progressBar" Stroke="{StaticResource DarkGrey}" IsVisible="False" StrokeThickness="5" StrokeDashArray="35,20" StrokeLineCap="Round" BackgroundColor="Transparent"
+                                HeightRequest="140" WidthRequest="140">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="75"/>
+                            </Border.StrokeShape>
+                        </Border>
+                        <Ellipse x:Name="actionCenter" HeightRequest="100" ZIndex="1" WidthRequest="100" Fill="{StaticResource BorderDarkModeColor}" HorizontalOptions="Center" VerticalOptions="Center" />
+                        <Ellipse x:Name="actionRing" HeightRequest="125" WidthRequest="125" Fill="#61D6BF" HorizontalOptions="Center" VerticalOptions="Center" >
+                        </Ellipse>
+                        <Label Grid.Row="1" Text="Poll Power Status" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                    </Grid>
+                    <Label x:Name="pollPositionStatusLable" HorizontalTextAlignment="Center"
+                           Margin="8,4" FontSize="15" LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </Grid>
+        </ScrollView>
+        <controls:TabBar Grid.Row="2" VerticalOptions="End" />
     </Grid>
 </ContentPage>
