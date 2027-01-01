@@ -15,7 +15,7 @@
     <Grid RowDefinitions="Auto,*,Auto">
         <Controls:ActivityIndicatorContentView Grid.RowSpan="3" IsVisible="{Binding IsBusy}" ZIndex="5"/>
 
-        <Border Margin="10,8,10,0" Padding="10,10,10,14" StrokeThickness="0" StrokeShape="RoundRectangle 20"
+        <Border Padding="10,10,10,14" StrokeThickness="0" StrokeShape="RoundRectangle 0,0,30,30"
                 BackgroundColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource CardDarkModeColor}}">
             <Grid RowDefinitions="Auto,Auto" RowSpacing="14">
                 <Grid ColumnDefinitions="44,*,44,44" ColumnSpacing="2">
