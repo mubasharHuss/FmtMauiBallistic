@@ -9,8 +9,6 @@ namespace FmtMauiBallistic.Views;
 public partial class PollPowerStatusView : ContentPage
 {
     private const string SpinnerAnimation = "PollPowerStatusSpinner";
-    private static readonly TimeSpan ConfirmationTimeout = TimeSpan.FromMinutes(25);
-    private static readonly TimeSpan InitialCheckDelay = TimeSpan.FromSeconds(8);
 
     private readonly AssetModel _assetModel;
     private bool _isPolling;
@@ -124,34 +122,18 @@ public partial class PollPowerStatusView : ContentPage
             return;
         }
 
-        var elapsed = Stopwatch.StartNew();
-        TimeSpan delay = InitialCheckDelay;
         pollPositionStatusLable.Text = "Waiting for command delivery confirmation…";
-
-        while (elapsed.Elapsed < ConfirmationTimeout)
+        var status = await DeliveryPoll.WaitAsync(
+            token => pollService.GetForwardMessageStatus(assetGuid, result.ForwardMessageID, token),
+            elapsed => pollPositionStatusLable.Text = $"Waiting for command delivery confirmation… {elapsed.Seconds} of 30 seconds elapsed.");
+        if (status != null)
         {
-            string? status = await pollService.GetForwardMessageStatus(
-                assetGuid, result.ForwardMessageID);
-
-            if (string.Equals(status, "RECEIVED", StringComparison.OrdinalIgnoreCase))
-            {
-                pollPositionStatusLable.Text = "Power status request delivery confirmed.";
-                return;
-            }
-
-            TimeSpan remaining = ConfirmationTimeout - elapsed.Elapsed;
-            if (remaining <= TimeSpan.Zero)
-                break;
-
-            pollPositionStatusLable.Text =
-                $"Waiting for delivery confirmation… {elapsed.Elapsed:m\\:ss} elapsed.";
-
-            await Task.Delay(delay < remaining ? delay : remaining);
-            delay *= 2;
+            pollPositionStatusLable.Text = "Power status request delivery confirmed.";
+            return;
         }
 
         pollPositionStatusLable.Text =
-            "The power status request was sent, but delivery was not confirmed in time.";
+            "The power status request was sent, but delivery was not confirmed within 30 seconds.";
     }
 
     private void UpdateSpinner()

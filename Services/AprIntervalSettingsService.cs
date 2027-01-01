@@ -54,33 +54,13 @@ namespace FmtMauiBallistic.Services
                         }
                         else
                         {
-                            bool hasReceived = false;
-                            int count = 0;
-                            while (!hasReceived)
-                            {
-                                if (count <= 20)
-                                {
-                                    hasReceived = await GetForwardMessageStatus(ag, fResult.ForwardMessageID);
+                            var status = await DeliveryPoll.WaitAsync(token =>
+                                GetForwardMessageStatus(ag, fResult.ForwardMessageID, token));
+                            if (status == null)
+                                return OperationResult.TimeOut;
 
-                                    if (hasReceived)
-                                    {
-                                        bool isConfirmed = await ConfirmtAprIntervalUpdate(ag, fResult.ForwardMessageID, aprMinutes, distanceNM);
-                                        if (isConfirmed)
-                                        {
-                                            toReturn = OperationResult.Successful;
-                                            break;
-                                        }
-                                    }
-
-                                    await Task.Delay(TimeSpan.FromSeconds(8));
-                                    count++;
-                                }
-                                else
-                                {
-                                    toReturn = OperationResult.TimeOut;
-                                    break;
-                                }
-                            }
+                            if (await ConfirmtAprIntervalUpdate(ag, fResult.ForwardMessageID, aprMinutes, distanceNM))
+                                toReturn = OperationResult.Successful;
                         }
                     }
                 }
@@ -99,20 +79,13 @@ namespace FmtMauiBallistic.Services
         }
 
         #region Private Methods
-        private async Task<bool> GetForwardMessageStatus(Guid ag, int forwardMessageId)
+        private async Task<string?> GetForwardMessageStatus(Guid ag, int forwardMessageId, CancellationToken token)
         {
-            bool hasReceived = false;
-
-            using (IinternetApiCallService gw = new InternetApiCallService())
-            {
-                var fwdMessageStatus = await gw.GetDataFromInternetApiAsync<string>($"{FmtApiUrls.BaseUrl}/api/tracking/getForwardMessageStatus/{ag}/{forwardMessageId}");
-
-                if (fwdMessageStatus != null && fwdMessageStatus == "RECEIVED")
-                    hasReceived = true;
-            }
-
-            return hasReceived;
+            using IinternetApiCallService gw = new InternetApiCallService();
+            return await gw.GetDataFromInternetApiAsync<string>(
+                $"{FmtApiUrls.BaseUrl}/api/tracking/getForwardMessageStatus/{ag}/{forwardMessageId}", token);
         }
+
         private async Task<bool> ConfirmtAprIntervalUpdate(Guid ag, int forwardMessageId, int aprMinutes, int distanceNM)
         {
             bool hasReceived = false;

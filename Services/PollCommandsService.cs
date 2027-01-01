@@ -14,7 +14,7 @@ namespace FmtMauiBallistic.Services
         // A delivery-status loop must never continue under a replacement login.
         private readonly string session = SessionStore.Snapshot;
 
-        private async Task<HttpResponseMessage> SendCommandAsync(HttpClient client, string url)
+        private async Task<HttpResponseMessage> SendCommandAsync(HttpClient client, string url, CancellationToken cancellation = default)
         {
             if (session.Length == 0 || session != SessionStore.Snapshot)
                 throw new OperationCanceledException("Session changed.");
@@ -23,7 +23,7 @@ namespace FmtMauiBallistic.Services
             if (session != SessionStore.Snapshot)
                 throw new OperationCanceledException("Session changed.");
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            var response = await client.GetAsync(url);
+            var response = await client.GetAsync(url, cancellation);
             if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
             {
                 response.Dispose();
@@ -255,40 +255,17 @@ namespace FmtMauiBallistic.Services
         #endregion
 
         #region Get_Forword_Message_Status
-        public async Task<string?> GetForwardMessageStatus(Guid assetGuid, int forwardMessageID)
+        public async Task<string?> GetForwardMessageStatus(Guid assetGuid, int forwardMessageID,
+            CancellationToken cancellation = default)
         {
-            string toReturn = string.Empty;
-            try
-            {
-                if (assetGuid != Guid.Empty && forwardMessageID > 0)
-                {
-                    using var client = new HttpClient();
-                    string url = $"{urlInitials}/getForwardMessageStatus/{assetGuid}/{forwardMessageID}";
+            if (assetGuid == Guid.Empty || forwardMessageID <= 0)
+                throw new ArgumentException("Invalid asset or forward message ID.");
 
-                    using var apiResponse = await SendCommandAsync(client, url);
-                    if (apiResponse.StatusCode == System.Net.HttpStatusCode.OK)
-                    {
-                        var response = await apiResponse.Content.ReadAsStringAsync();
-                        if (response != null)
-                        {
-                            toReturn = JsonConvert.DeserializeObject<string>(response);
-                        }
-                    }
-                    else
-                    {
-                        await Shell.Current.DisplayAlertAsync("SkyWave Status", "Result not found!", "OK", FlowDirection.LeftToRight);
-                    }
-                }
-                else
-                {
-                    toReturn = $"Check selected Asset Forward Message ID: " + forwardMessageID;
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"{ex.Message} :{ReturnType.Default}");
-            }
-            return toReturn;
+            using var client = new HttpClient();
+            string url = $"{urlInitials}/getForwardMessageStatus/{assetGuid}/{forwardMessageID}";
+            using var response = await SendCommandAsync(client, url, cancellation);
+            if (!response.IsSuccessStatusCode) return null;
+            return JsonConvert.DeserializeObject<string>(await response.Content.ReadAsStringAsync(cancellation));
         }
         #endregion
     }

@@ -10,8 +10,6 @@ public partial class PollCurrentPositionView : ContentPage
 {
     private const string SpinnerAnimation = "PollPositionSpinner";
 
-    private static readonly TimeSpan StatusTimeout = TimeSpan.FromMinutes(25);
-    private static readonly TimeSpan InitialCheckDelay = TimeSpan.FromSeconds(8);
 
     private readonly AssetModel _assetModel;
     private bool _isPolling;
@@ -106,34 +104,18 @@ public partial class PollCurrentPositionView : ContentPage
             return;
         }
 
-        var elapsed = Stopwatch.StartNew();
-        TimeSpan delay = InitialCheckDelay;
         pollPositionStatusLable.Text = "Waiting for command confirmation…";
-
-        while (elapsed.Elapsed < StatusTimeout)
+        var status = await DeliveryPoll.WaitAsync(
+            token => pollService.GetForwardMessageStatus(assetGuid, result.ForwardMessageID, token),
+            elapsed => pollPositionStatusLable.Text = $"Waiting for command confirmation… {elapsed.Seconds} of 30 seconds elapsed.");
+        if (status != null)
         {
-            string? status = await pollService.GetForwardMessageStatus(
-                assetGuid, result.ForwardMessageID);
-
-            if (string.Equals(status, "RECEIVED", StringComparison.OrdinalIgnoreCase))
-            {
-                pollPositionStatusLable.Text = "The vessel received the position request.";
-                return;
-            }
-
-            TimeSpan remaining = StatusTimeout - elapsed.Elapsed;
-            if (remaining <= TimeSpan.Zero)
-                break;
-
-            pollPositionStatusLable.Text =
-                $"Waiting for command confirmation… {elapsed.Elapsed:m\\:ss} elapsed.";
-
-            await Task.Delay(delay < remaining ? delay : remaining);
-            delay *= 2;
+            pollPositionStatusLable.Text = "The vessel received the position request.";
+            return;
         }
 
         pollPositionStatusLable.Text =
-            "The request was sent, but delivery was not confirmed in time.";
+            "The request was sent, but delivery was not confirmed within 30 seconds.";
     }
 
     private void SetSpinnerVisible(bool isVisible)

@@ -12,8 +12,6 @@ public partial class SsasView : ContentPage
     private const string SpinnerAnimation = "SsasSpinner";
     private const string ImageResourcePrefix = "FmtMauiBallistic.Resources.Images.";
 
-    private static readonly TimeSpan ConfirmationTimeout = TimeSpan.FromMinutes(25);
-    private static readonly TimeSpan InitialCheckDelay = TimeSpan.FromSeconds(8);
 
     private readonly AssetModel _assetModel;
     private AssetTerminal? _assetTerminal;
@@ -174,44 +172,28 @@ public partial class SsasView : ContentPage
             return;
         }
 
-        var elapsed = Stopwatch.StartNew();
-        TimeSpan delay = InitialCheckDelay;
         showResultOfResetRequest.Text = "Waiting for reset delivery confirmation…";
-
-        while (elapsed.Elapsed < ConfirmationTimeout)
+        var status = await DeliveryPoll.WaitAsync(
+            token => service.GetForwardMessageStatus(terminal.AssetGuid, result.ForwardMessageID, token),
+            elapsed => showResultOfResetRequest.Text = $"Waiting for reset delivery confirmation… {elapsed.Seconds} of 30 seconds elapsed.");
+        if (status != null)
         {
-            string? status = await service.GetForwardMessageStatus(
-                terminal.AssetGuid, result.ForwardMessageID);
+            // Preserve the status value expected by the existing reset service.
+            await service.SetSsasReset(terminal.AssetGuid, status!);
+            await RefreshTerminalAsync();
 
-            if (string.Equals(status, "RECEIVED", StringComparison.OrdinalIgnoreCase))
-            {
-                // Preserve the status value expected by the existing reset service.
-                await service.SetSsasReset(terminal.AssetGuid, status!);
-                await RefreshTerminalAsync();
+            showResultOfResetRequest.Text = _assetTerminal is { } refreshed
+                && refreshed.IsSsasServiceSuspended != true
+                && refreshed.IsWebSetTestModeON == false
+                && refreshed.SsasLastAlertType ==
+                    (short)NotificationSettingReportType.Automatic_Position_Report
+                ? "Security alert reset completed."
+                : "Reset delivery was confirmed. The updated SSAS state could not be verified.";
 
-                showResultOfResetRequest.Text = _assetTerminal is { } refreshed
-                    && refreshed.IsSsasServiceSuspended != true
-                    && refreshed.IsWebSetTestModeON == false
-                    && refreshed.SsasLastAlertType ==
-                        (short)NotificationSettingReportType.Automatic_Position_Report
-                    ? "Security alert reset completed."
-                    : "Reset delivery was confirmed. The updated SSAS state could not be verified.";
-
-                return;
-            }
-
-            TimeSpan remaining = ConfirmationTimeout - elapsed.Elapsed;
-            if (remaining <= TimeSpan.Zero)
-                break;
-
-            showResultOfResetRequest.Text =
-                $"Waiting for reset delivery confirmation… {elapsed.Elapsed:m\\:ss} elapsed.";
-
-            await Task.Delay(delay < remaining ? delay : remaining);
-            delay *= 2;
+            return;
         }
 
-        showResultOfResetRequest.Text = "Reset delivery was not confirmed in time.";
+        showResultOfResetRequest.Text = "Reset delivery was not confirmed within 30 seconds.";
     }
 
     private async Task EnterTestModeAsync(PollCommandsService service, Guid assetGuid)
