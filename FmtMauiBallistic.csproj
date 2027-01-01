@@ -68,6 +68,13 @@
 		<GenerateAssemblyInfo>True</GenerateAssemblyInfo>
 	</PropertyGroup>
 
+	<!-- Optimize Android DEX independently of managed trimming. -->
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)' == 'Release|net11.0-android'">
+		<AndroidLinkTool>r8</AndroidLinkTool>
+		<AndroidR8ObfuscationMode>private-members</AndroidR8ObfuscationMode>
+		<AndroidCreateProguardMappingFile>true</AndroidCreateProguardMappingFile>
+	</PropertyGroup>
+
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-android|AnyCPU'">
 		<ApplicationTitle>FMT Control Panel - Vessel Tracking</ApplicationTitle>
 		<Optimize>False</Optimize>
