@@ -64,38 +64,44 @@
                     </Border>
                 </Grid>
 
-                <Border Grid.Row="1" StrokeShape="RoundRectangle 14" StrokeThickness="0" Margin="4,0"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource WindowBackGroundLightModeColor}, Dark={StaticResource BorderDarkModeColor}}">
-                    <Grid ColumnDefinitions="45*,1,55*" MinimumHeightRequest="48">
-                        <Label Grid.Column="0" Padding="5,8" BackgroundColor="Transparent" FontAttributes="Bold"
-                               HorizontalTextAlignment="Center" VerticalTextAlignment="Center" LineBreakMode="WordWrap"
-                               TextColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource White}}">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="ActivatedAssetsTapGesture_Tapped"/>
-                            </Label.GestureRecognizers>
-                            <Label.FormattedText>
-                                <FormattedString>
-                                    <Span Text="{Binding ActivatedAssets, Mode=OneWay}" FontSize="21" FontAttributes="Bold"/>
-                                    <Span Text=" Active assets" FontSize="13" FontAttributes="Bold"/>
-                                </FormattedString>
-                            </Label.FormattedText>
-                        </Label>
-                        <BoxView Grid.Column="1" Margin="0,9" Color="{StaticResource ButtonDarkModeColor}" WidthRequest="1"/>
-                        <Label Grid.Column="2" Padding="5,8" BackgroundColor="Transparent" FontAttributes="Bold"
-                               HorizontalTextAlignment="Center" VerticalTextAlignment="Center" LineBreakMode="WordWrap"
-                               TextColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource White}}">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="DeActivatedAssetsTapGesture_Tapped"/>
-                            </Label.GestureRecognizers>
-                            <Label.FormattedText>
-                                <FormattedString>
-                                    <Span Text="{Binding DeActivatedAssets, Mode=OneWay}" FontSize="21" FontAttributes="Bold"/>
-                                    <Span Text=" Deactivated assets" FontSize="13" FontAttributes="Bold"/>
-                                </FormattedString>
-                            </Label.FormattedText>
-                        </Label>
-                    </Grid>
-                </Border>
+                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10" Margin="6,0">
+                    <Border Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 8"
+                            Padding="12,6" MinimumHeightRequest="52"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource BorderDarkModeColor}}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="ActivatedAssetsTapGesture_Tapped"/>
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" VerticalOptions="Center" InputTransparent="True">
+                            <VerticalStackLayout Spacing="0">
+                                <Label Text="{Binding ActivatedAssets, Mode=OneWay}" FontSize="21" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource White}}"/>
+                                <Label Text="Active assets" FontSize="13" LineBreakMode="WordWrap"
+                                       TextColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource White}}"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="{StaticResource IconChevronRight}" FontFamily="FAS"
+                                   FontSize="13" VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource White}}"/>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 8"
+                            Padding="12,6" MinimumHeightRequest="52"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource BorderDarkModeColor}}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="DeActivatedAssetsTapGesture_Tapped"/>
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" VerticalOptions="Center" InputTransparent="True">
+                            <VerticalStackLayout Spacing="0">
+                                <Label Text="{Binding DeActivatedAssets, Mode=OneWay}" FontSize="21" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource White}}"/>
+                                <Label Text="Deactivated assets" FontSize="13" LineBreakMode="WordWrap"
+                                       TextColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource White}}"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="{StaticResource IconChevronRight}" FontFamily="FAS"
+                                   FontSize="13" VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource White}}"/>
+                        </Grid>
+                    </Border>
+                </Grid>
             </Grid>
         </Border>
 
