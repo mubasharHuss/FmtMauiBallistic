@@ -36,6 +36,8 @@ public partial class LoginView : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        _vm.IsPassword = true;
+        _vm.PasswordToggleText = "Show";
 
         try
         {

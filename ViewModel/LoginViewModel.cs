@@ -45,6 +45,7 @@ namespace FmtMauiBallistic.ViewModel
             if (!IsAutofilled) return;
             Password.Value = string.Empty;
             IsAutofilled = false;
+            IsPassword = true;
             PasswordToggleText = "Show";
         }
 
@@ -222,7 +223,7 @@ namespace FmtMauiBallistic.ViewModel
         [RelayCommand]
         private void ShowPasswordTapped()
         {
-            if (IsBusy || IsAutofilled) return;
+            if (IsBusy) return;
             IsPassword = !IsPassword;
             PasswordToggleText = IsPassword ? "Show" : "Hide";
         }

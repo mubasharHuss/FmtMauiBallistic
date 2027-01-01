@@ -113,9 +113,6 @@
                                         <DataTrigger TargetType="Label" Binding="{Binding IsPassword}" Value="False">
                                             <Setter Property="Text" Value="{StaticResource IconEyeSlash}" />
                                         </DataTrigger>
-                                        <DataTrigger TargetType="Label" Binding="{Binding IsAutofilled}" Value="True">
-                                            <Setter Property="IsVisible" Value="False" />
-                                        </DataTrigger>
                                     </Label.Triggers>
                                     <Label.GestureRecognizers>
                                         <TapGestureRecognizer Command="{Binding ShowPasswordTappedCommand}" />
