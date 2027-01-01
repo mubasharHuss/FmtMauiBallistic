@@ -18,19 +18,19 @@
 
     <!-- Shell Color Scheme -->
     <Color x:Key="ShellBackgroundDarkModeColor">#1a1b1b</Color>
-    <Color x:Key="ShellBackgroundLightModeColor">#F8F9F9</Color>
+    <Color x:Key="ShellBackgroundLightModeColor">#EDF1F6</Color>
 
     <Color x:Key="ShellIconDarkModeColor">#F8F9F9</Color>
     <Color x:Key="ShellIconLightModeColor">#303030</Color>
 
     <Color x:Key="NavbackgroundDarkModeColor">#1a1b1b</Color>
-    <Color x:Key="NavbackgroundLightModeColor">#f5f5f5</Color>
+    <Color x:Key="NavbackgroundLightModeColor">#EDF1F6</Color>
 
     <Color x:Key="NavTitleDarkModeColor">#F8F9F9</Color>
     <Color x:Key="NavTitleLightModeColor">#494949</Color>
 
     <!-- Window BackGround Color -->
-    <Color x:Key="WindowBackGroundLightModeColor">#f5f5f5</Color>
+    <Color x:Key="WindowBackGroundLightModeColor">#EDF1F6</Color>
     <Color x:Key="WindowBackGroundDarkModeColor">#1a1b1b</Color>
 
 
@@ -57,7 +57,7 @@
 
     <!-- Icon Color -->
     <Color x:Key="TextFieldDarkModeColor">#F8F9F9</Color>
-    <Color x:Key="TextFieldLightModeColor">#F8F9F9</Color>
+    <Color x:Key="TextFieldLightModeColor">#FFFFFF</Color>
 
     <!-- Button Color -->
     <Color x:Key="ButtonLightModeColor">#495366</Color>
@@ -66,15 +66,15 @@
 
     <!---CollectionView List Item Color-->
     <Color x:Key="CollectionViewItemColorDarkMode">#313540</Color>
-    <Color x:Key="CollectionViewItemColorLightMode">#F8F9F9</Color>
+    <Color x:Key="CollectionViewItemColorLightMode">#FFFFFF</Color>
     
     
     <!-- Zebra List Color -->
     <Color x:Key="ListEvenItemColorDarkMode">#313540</Color>
     <Color x:Key="ListOddItemColorDarkMode">#313540</Color>
 
-    <Color x:Key="ListEvenItemColorLightMode">#F8F9F9</Color>
-    <Color x:Key="ListOddItemColorLightMode">#F8F9F9</Color>
+    <Color x:Key="ListEvenItemColorLightMode">#FFFFFF</Color>
+    <Color x:Key="ListOddItemColorLightMode">#FFFFFF</Color>
     
     <!---Service not added warning color-->
     <Color x:Key="WarningCardBackgroundColor">#FFF9EF</Color>
@@ -86,7 +86,7 @@
     
     
     <!-- Border -->
-    <Color x:Key="BorderLightModeColor">#F8F9F9</Color>
+    <Color x:Key="BorderLightModeColor">#FFFFFF</Color>
     <Color x:Key="BorderDarkModeColor">#313540</Color>
 
     <Color x:Key="ListIconBorderLightModeColor">#E5E8ED</Color>

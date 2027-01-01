@@ -19,8 +19,8 @@
             <Border StrokeThickness="0" StrokeShape="RoundRectangle 0,0,30,30">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                        <GradientStop Offset="0" Color="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource ButtonDarkModeColor}}" />
-                        <GradientStop Offset="1" Color="{AppThemeBinding Light=#D6DFEC, Dark={StaticResource Black}}" />
+                        <GradientStop Offset="0" Color="{AppThemeBinding Light=#F8F9FA, Dark={StaticResource ButtonDarkModeColor}}" />
+                        <GradientStop Offset="1" Color="{AppThemeBinding Light=#DCE3EB, Dark={StaticResource Black}}" />
                     </LinearGradientBrush>
                 </Border.Background>
             </Border>
@@ -40,9 +40,9 @@
                     <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center">
                         <Label Text="{Binding LoggedInUserFirstAndLastName}" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" FontAttributes="Bold" FontSize="16" HorizontalOptions="Center"/>
                         <HorizontalStackLayout Spacing="7" HorizontalOptions="Center">
-                            <Label Text="{Binding LoggedInUserName}" TextColor="{AppThemeBinding Light={StaticResource ButtonLightModeColor}, Dark={StaticResource White}}"/>
-                            <Label Text="-" TextColor="{AppThemeBinding Light={StaticResource ButtonLightModeColor}, Dark={StaticResource White}}" FontAttributes="Bold"/>
-                            <Label Text="{Binding LoggedUserRole}" TextColor="{AppThemeBinding Light={StaticResource ButtonLightModeColor}, Dark={StaticResource White}}"/>
+                            <Label Text="{Binding LoggedInUserName}" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource White}}"/>
+                            <Label Text="-" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource White}}" FontAttributes="Bold"/>
+                            <Label Text="{Binding LoggedUserRole}" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource White}}"/>
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
 
@@ -67,7 +67,7 @@
                     </Grid>
 
                     <Grid Grid.Column="3" HeightRequest="24" Margin="0,5,0,0">
-                        <Border HeightRequest="45" WidthRequest="45" Stroke="{AppThemeBinding Light={StaticResource ButtonLightModeColor}, Dark={StaticResource White}}" StrokeThickness="3" StrokeShape="RoundRectangle 26"
+                        <Border HeightRequest="45" WidthRequest="45" Stroke="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource White}}" StrokeThickness="3" StrokeShape="RoundRectangle 26"
                          Background="Transparent">
                             <Border StrokeShape="RoundRectangle 18" HeightRequest="35" WidthRequest="35" Padding="1">
                                 <Border.GestureRecognizers>
@@ -84,14 +84,14 @@
                     <Grid RowDefinitions="45,80">
                         <Grid Grid.Row="1">
                             <HorizontalStackLayout HorizontalOptions="Center" Spacing="10">
-                                <Border HeightRequest="40" StrokeShape="RoundRectangle 8" Padding="10,0,10,0" BackgroundColor="{AppThemeBinding Light={StaticResource ButtonLightModeColor}, Dark={StaticResource ButtonDarkModeColor}}">
+                                <Border HeightRequest="40" StrokeShape="RoundRectangle 8" Padding="10,0,10,0" BackgroundColor="{AppThemeBinding Light=#445465, Dark={StaticResource ButtonDarkModeColor}}">
                                     <Border.GestureRecognizers>
                                         <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="ActivatedAssetsTapGesture_Tapped"/>
                                     </Border.GestureRecognizers>
                                     <Label Text="{Binding ActivatedAssets}" TextColor="{StaticResource White}" VerticalTextAlignment="Center" HorizontalOptions="Center"/>
                                 </Border>
 
-                                <Border HeightRequest="40" StrokeShape="RoundRectangle 8" Padding="10,0,10,0" BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource PrimaryDark}}">
+                                <Border HeightRequest="40" StrokeShape="RoundRectangle 8" Padding="10,0,10,0" Stroke="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={x:Null}}" BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDark}}">
                                     <Border.GestureRecognizers>
                                         <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="DeActivatedAssetsTapGesture_Tapped"/>
                                     </Border.GestureRecognizers>
