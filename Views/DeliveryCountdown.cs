@@ -15,7 +15,7 @@ internal static class DeliveryCountdown
         void Tick(object? sender, EventArgs args)
         {
             var seconds = Math.Max(0, (int)Math.Ceiling((DeliveryPoll.Limit - clock.Elapsed).TotalSeconds));
-            countdown.Text = $"00:{seconds:00}";
+            countdown.Text = $"{seconds / 60:00}:{seconds % 60:00}";
             countdown.TextColor = seconds <= 5 ? Color.FromArgb("#FFD38A") : Colors.White;
         }
 
