@@ -12,98 +12,92 @@
 
 
 
-    <Grid RowDefinitions="170,*,Auto" Margin="-6,-6,-6,0">
-        <Controls:ActivityIndicatorContentView Grid.RowSpan="3" IsVisible="{Binding IsBusy}"/>
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Controls:ActivityIndicatorContentView Grid.RowSpan="3" IsVisible="{Binding IsBusy}" ZIndex="5"/>
 
-        <Grid HeightRequest="170" Grid.Row="0" RowSpacing="0">
-            <Border StrokeThickness="0" StrokeShape="RoundRectangle 0,0,30,30">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                        <GradientStop Offset="0" Color="{AppThemeBinding Light=#F8F9FA, Dark={StaticResource ButtonDarkModeColor}}" />
-                        <GradientStop Offset="1" Color="{AppThemeBinding Light=#DCE3EB, Dark={StaticResource Black}}" />
-                    </LinearGradientBrush>
-                </Border.Background>
-            </Border>
-            <Grid RowDefinitions="40,*">
-                <Grid VerticalOptions="Start" Grid.Row="0" ColumnDefinitions="50,*,60,35" Margin="0,18,15,0">
-                    <Grid Grid.Column="0" HeightRequest="24">
-                        <Grid.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="btnFlyOutBar_Pressed" NumberOfTapsRequired="1"/>
-                        </Grid.GestureRecognizers>
-                        <Image>
-                            <Image.Source>
-                                <FontImageSource FontFamily="FAS"  Glyph='{StaticResource IconBars}' Color="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}"/>
-                            </Image.Source>
-                        </Image>
-                    </Grid>
-
-                    <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center">
-                        <Label Text="{Binding LoggedInUserFirstAndLastName}" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" FontAttributes="Bold" FontSize="16" HorizontalOptions="Center"/>
-                        <HorizontalStackLayout Spacing="7" HorizontalOptions="Center">
-                            <Label Text="{Binding LoggedInUserName}" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource White}}"/>
-                            <Label Text="-" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource White}}" FontAttributes="Bold"/>
-                            <Label Text="{Binding LoggedUserRole}" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource White}}"/>
-                        </HorizontalStackLayout>
+        <Border Margin="10,8,10,0" Padding="10,10,10,14" StrokeThickness="0" StrokeShape="RoundRectangle 20"
+                BackgroundColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource CardDarkModeColor}}">
+            <Grid RowDefinitions="Auto,Auto" RowSpacing="14">
+                <Grid ColumnDefinitions="44,*,44,44" ColumnSpacing="2">
+                    <Label Text="{StaticResource IconBars}" FontFamily="FAS" FontSize="22" TextColor="White"
+                           HorizontalTextAlignment="Center" VerticalTextAlignment="Center" SemanticProperties.Description="Open menu">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="btnFlyOutBar_Pressed"/>
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                        <Label Text="{Binding LoggedInUserFirstAndLastName}" FontSize="16" FontAttributes="Bold"
+                               TextColor="White" HorizontalTextAlignment="Center" LineBreakMode="WordWrap"/>
+                        <Label FontSize="13" TextColor="{StaticResource WindowBackGroundLightModeColor}"
+                               HorizontalTextAlignment="Center" LineBreakMode="WordWrap">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{Binding LoggedInUserName, Mode=OneWay}"/>
+                                    <Span Text="  -  "/>
+                                    <Span Text="{Binding LoggedUserRole, Mode=OneWay}"/>
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
                     </VerticalStackLayout>
-
-                    <Grid Grid.Column="2" HeightRequest="24" Margin="0,10,5,0">
-                        <Border x:Name="notificationCounterFrame" Margin="18,0,4,20" Padding="1" MinimumWidthRequest="21" HeightRequest="20" MaximumWidthRequest="40" ZIndex="1" BackgroundColor="Red">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="30,30,30,30"/>
-                            </Border.StrokeShape>
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="btnNotifications_Pressed"/>
-                            </Border.GestureRecognizers>
-                            <Label x:Name="notificationCounterLable" TextColor="White" FontSize="8" Margin="0,0,0,3" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
-                        </Border>
-                        <Image>
-                            <Image.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="btnNotifications_Pressed"/>
-                            </Image.GestureRecognizers>
-                            <Image.Source>
-                                <FontImageSource FontFamily="FAS"  Glyph='{StaticResource IconBell}' Color="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}"/>
-                            </Image.Source>
-                        </Image>
-                    </Grid>
-
-                    <Grid Grid.Column="3" HeightRequest="24" Margin="0,5,0,0">
-                        <Border HeightRequest="45" WidthRequest="45" Stroke="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource White}}" StrokeThickness="3" StrokeShape="RoundRectangle 26"
-                         Background="Transparent">
-                            <Border StrokeShape="RoundRectangle 18" HeightRequest="35" WidthRequest="35" Padding="1">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="btnNameInitials_Pressed" NumberOfTapsRequired="1"/>
-                                </Border.GestureRecognizers>
-                                <Label TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}"
-                                   Text="{Binding NameInitials}" FontSize="16" FontAttributes="Bold" VerticalTextAlignment="Center" HorizontalOptions="Center"/>
-                            </Border>
+                    <Grid Grid.Column="2" BackgroundColor="Transparent" SemanticProperties.Description="Notifications">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="btnNotifications_Pressed"/>
+                        </Grid.GestureRecognizers>
+                        <Label Text="{StaticResource IconBell}" FontFamily="FAS" FontSize="22" TextColor="White"
+                               HorizontalTextAlignment="Center" VerticalTextAlignment="Center" InputTransparent="True"/>
+                        <Border x:Name="notificationCounterFrame" InputTransparent="True" BackgroundColor="Red" StrokeThickness="0"
+                                StrokeShape="RoundRectangle 10" MinimumWidthRequest="18" MinimumHeightRequest="18"
+                                Padding="4,1" HorizontalOptions="End" VerticalOptions="Start">
+                            <Label x:Name="notificationCounterLable" TextColor="White" FontSize="10" FontAttributes="Bold"
+                                   HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
                         </Border>
                     </Grid>
+                    <Border Grid.Column="3" Stroke="White" StrokeThickness="2" StrokeShape="RoundRectangle 22"
+                            WidthRequest="44" HeightRequest="44" Padding="4" VerticalOptions="Center" SemanticProperties.Description="My account">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="btnNameInitials_Pressed"/>
+                        </Border.GestureRecognizers>
+                        <Border Stroke="White" StrokeThickness="1" StrokeShape="RoundRectangle 20" InputTransparent="True">
+                            <Label Text="{Binding NameInitials}" TextColor="White" FontSize="14" FontAttributes="Bold"
+                                   HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
+                        </Border>
+                    </Border>
                 </Grid>
 
-                <Grid Grid.Row="1">
-                    <Grid RowDefinitions="45,80">
-                        <Grid Grid.Row="1">
-                            <HorizontalStackLayout HorizontalOptions="Center" Spacing="10">
-                                <Border HeightRequest="40" StrokeShape="RoundRectangle 8" Padding="10,0,10,0" BackgroundColor="{AppThemeBinding Light=#445465, Dark={StaticResource ButtonDarkModeColor}}">
-                                    <Border.GestureRecognizers>
-                                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="ActivatedAssetsTapGesture_Tapped"/>
-                                    </Border.GestureRecognizers>
-                                    <Label Text="{Binding ActivatedAssets}" TextColor="{StaticResource White}" VerticalTextAlignment="Center" HorizontalOptions="Center"/>
-                                </Border>
-
-                                <Border HeightRequest="40" StrokeShape="RoundRectangle 8" Padding="10,0,10,0" Stroke="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={x:Null}}" BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDark}}">
-                                    <Border.GestureRecognizers>
-                                        <TapGestureRecognizer NumberOfTapsRequired="1" Tapped="DeActivatedAssetsTapGesture_Tapped"/>
-                                    </Border.GestureRecognizers>
-                                    <Label Text="{Binding DeActivatedAssets}" TextColor="{AppThemeBinding Light={StaticResource TextLightModeColor}, Dark={StaticResource TextDarkModeColor}}" VerticalTextAlignment="Center" HorizontalOptions="Center"/>
-                                </Border>
-                            </HorizontalStackLayout>
-                        </Grid>
+                <Border Grid.Row="1" StrokeShape="RoundRectangle 14" StrokeThickness="0" Margin="4,0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource WindowBackGroundLightModeColor}, Dark={StaticResource BorderDarkModeColor}}">
+                    <Grid ColumnDefinitions="45*,1,55*" MinimumHeightRequest="48">
+                        <Label Grid.Column="0" Padding="5,8" BackgroundColor="Transparent" FontAttributes="Bold"
+                               HorizontalTextAlignment="Center" VerticalTextAlignment="Center" LineBreakMode="WordWrap"
+                               TextColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource White}}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="ActivatedAssetsTapGesture_Tapped"/>
+                            </Label.GestureRecognizers>
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{Binding ActivatedAssets, Mode=OneWay}" FontSize="21" FontAttributes="Bold"/>
+                                    <Span Text=" Active assets" FontSize="13" FontAttributes="Bold"/>
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <BoxView Grid.Column="1" Margin="0,9" Color="{StaticResource ButtonDarkModeColor}" WidthRequest="1"/>
+                        <Label Grid.Column="2" Padding="5,8" BackgroundColor="Transparent" FontAttributes="Bold"
+                               HorizontalTextAlignment="Center" VerticalTextAlignment="Center" LineBreakMode="WordWrap"
+                               TextColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource White}}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="DeActivatedAssetsTapGesture_Tapped"/>
+                            </Label.GestureRecognizers>
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{Binding DeActivatedAssets, Mode=OneWay}" FontSize="21" FontAttributes="Bold"/>
+                                    <Span Text=" Deactivated assets" FontSize="13" FontAttributes="Bold"/>
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
                     </Grid>
-                </Grid>
+                </Border>
             </Grid>
-        </Grid>
-
+        </Border>
 
         <RefreshView Grid.Row="1" x:Name="Dashboard" Refreshing="RefreshDashboard">
         <ScrollView x:Name="myCollection" Margin="20,15,20,0">
