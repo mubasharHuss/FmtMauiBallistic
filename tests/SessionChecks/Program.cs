@@ -50,6 +50,10 @@ Check(SessionStore.Snapshot == "", "Missing roles");
 Console.WriteLine("Session checks passed.");
 
 var firstAccount = Guid.NewGuid();
+SecureStorage.Default.DropWrites = true;
+Check(!await SavedLogin.SaveAsync(firstAccount, "alice", "test-password"), "Detect failed persistence");
+Check(!SavedLogin.Matches(firstAccount, "alice"), "No autofill after failed persistence");
+SecureStorage.Default.DropWrites = false;
 var secondAccount = Guid.NewGuid();
 Check(await SavedLogin.SaveAsync(firstAccount, "alice", "test-password"), "Save password");
 Check(!Preferences.Values.Values.Any(v => v.ToString()!.Contains("test-password")), "Password in preferences");
@@ -124,9 +128,10 @@ namespace Microsoft.Maui.Storage
     {
         public static SecureStorage Default { get; } = new();
         public Dictionary<string, string> Values { get; } = new();
+        public bool DropWrites { get; set; }
         public Task SetAsync(string key, string value)
         {
-            Values[key] = value;
+            if (!DropWrites) Values[key] = value;
             return Task.CompletedTask;
         }
         public Task<string?> GetAsync(string key) => Task.FromResult(Values.GetValueOrDefault(key));

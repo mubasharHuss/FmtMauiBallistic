@@ -99,7 +99,7 @@
                                                             Text="{Binding Password.Value, Mode=TwoWay}"
                                                             IsPassword="{Binding IsPassword}"
                                                             Margin="28,0,0,0" VerticalOptions="Center"
-                                                            Placeholder="{Binding PasswordHint}"
+                                                            Placeholder="Password" IsReadOnly="{Binding IsAutofilled}"
                                                             ReturnType="Done"
                                                             ReturnCommand="{Binding LoginUserCommand}"
                                                             TextColor="{AppThemeBinding Dark={StaticResource TextDarkModeColor}, Light={StaticResource TextLightModeColor}}">
@@ -112,6 +112,9 @@
                                     <Label.Triggers>
                                         <DataTrigger TargetType="Label" Binding="{Binding IsPassword}" Value="False">
                                             <Setter Property="Text" Value="{StaticResource IconEyeSlash}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsAutofilled}" Value="True">
+                                            <Setter Property="Text" Value="{StaticResource IconXmark}" />
                                         </DataTrigger>
                                     </Label.Triggers>
                                     <Label.GestureRecognizers>
@@ -128,9 +131,9 @@
                            IsVisible="{Binding Password.IsValid, Converter={StaticResource InverseBool}}" />
 
                     <Grid ColumnDefinitions="Auto,*,*" ColumnSpacing="4" Margin="0,8,0,0">
-                        <CheckBox IsChecked="{Binding RememberLoginId, Mode=TwoWay}"
-                                  SemanticProperties.Description="Remember login ID" />
-                        <Label Grid.Column="1" Text="Remember login ID" VerticalOptions="Center" Style="{StaticResource bodyLabel}" />
+                        <CheckBox IsChecked="{Binding RememberMe, Mode=TwoWay}"
+                                  SemanticProperties.Description="Remember me" />
+                        <Label Grid.Column="1" Text="Remember me" VerticalOptions="Center" Style="{StaticResource bodyLabel}" />
                         <Label Grid.Column="2" HorizontalTextAlignment="End" VerticalTextAlignment="Center"
                                MinimumHeightRequest="44" Text="Clear saved login"
                                Style="{StaticResource bodyLabel}">
@@ -138,12 +141,6 @@
                                 <TapGestureRecognizer Command="{Binding ClearCredentialsTappedCommand}" />
                             </Label.GestureRecognizers>
                         </Label>
-                    </Grid>
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4">
-                        <CheckBox IsChecked="{Binding RememberPassword, Mode=TwoWay}"
-                                  SemanticProperties.Description="Remember password on this device" />
-                        <Label Grid.Column="1" Text="Remember password on this device"
-                               VerticalOptions="Center" Style="{StaticResource bodyLabel}" />
                     </Grid>
 
                     <Label Text="{Binding LoginError}" IsVisible="{Binding HasLoginError}"

@@ -46,6 +46,11 @@ internal static class SavedLogin
         try
         {
             await SecureStorage.Default.SetAsync(key, password);
+            if (await SecureStorage.Default.GetAsync(key) != password)
+            {
+                SecureStorage.Default.Remove(key);
+                return false;
+            }
             Preferences.Set(Pointer, key);
             return true;
         }

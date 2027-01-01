@@ -15,20 +15,13 @@ namespace FmtMauiBallistic.ViewModel
     public partial class LoginViewModel : BaseViewModel
     {
         private bool _initialized;
-        private Guid _savedAccount;
-
         public LoginViewModel()
         {
             AddValidations();
             LoginID.PropertyChanged += (_, args) =>
             {
-                if (args.PropertyName != nameof(LoginID.Value)) return;
-                if (_savedAccount != Guid.Empty)
-                {
-                    _savedAccount = Guid.Empty;
-                    RememberPassword = false;
-                    Password.Value = string.Empty;
-                }
+                if (args.PropertyName == nameof(LoginID.Value) && IsAutofilled)
+                    RememberMe = false;
             };
         }
 
@@ -37,29 +30,24 @@ namespace FmtMauiBallistic.ViewModel
         [ObservableProperty] public partial ValidatableObject<string> Password { get; set; } = new();
         [ObservableProperty] public partial bool IsPassword { get; set; } = true;
         [ObservableProperty] public partial string PasswordToggleText { get; set; } = "Show";
-        [ObservableProperty] public partial bool RememberPassword { get; set; }
-        [ObservableProperty] public partial string PasswordHint { get; set; } = "Password";
+        [ObservableProperty] public partial bool RememberMe { get; set; }
+        [ObservableProperty] public partial bool IsAutofilled { get; set; }
 
-        partial void OnRememberPasswordChanged(bool value)
+        partial void OnRememberMeChanged(bool value)
         {
-            if (value) RememberLoginId = true;
-            else
-            {
-                _savedAccount = Guid.Empty;
-                PasswordHint = "Password";
-                SavedLogin.Forget();
-            }
+            if (value) return;
+            SavedLogin.Forget();
+            ClearAutofill();
         }
 
-        partial void OnRememberLoginIdChanged(bool value)
+        private void ClearAutofill()
         {
-            if (!value) RememberPassword = false;
+            if (!IsAutofilled) return;
+            Password.Value = string.Empty;
+            IsAutofilled = false;
+            PasswordToggleText = "Show";
         }
 
-        private bool HasSavedPassword => RememberPassword && _savedAccount != Guid.Empty &&
-            SavedLogin.Matches(_savedAccount, LoginID.Value?.Trim() ?? "");
-
-        [ObservableProperty] public partial bool RememberLoginId { get; set; }
         [ObservableProperty, NotifyPropertyChangedFor(nameof(HasLoginError))]
         public partial string LoginError { get; set; } = string.Empty;
         public bool HasLoginError => !string.IsNullOrEmpty(LoginError);
@@ -77,32 +65,36 @@ namespace FmtMauiBallistic.ViewModel
             if (_initialized) return;
             _initialized = true;
 
-            await LoadRememberedCredentialsAsync();
-        }
-
-        private async Task LoadRememberedCredentialsAsync()
-        {
+            IsBusy = true;
             try
             {
                 using var userGw = new UserProfileGateway();
                 var profile = await userGw.GetLogedInUser();
+                if (string.IsNullOrWhiteSpace(profile?.UserName) || !string.IsNullOrEmpty(LoginID.Value))
+                    return;
 
-                if (!string.IsNullOrWhiteSpace(profile?.UserName) && string.IsNullOrEmpty(LoginID.Value))
+                var login = profile.UserName;
+                if (!SavedLogin.Matches(profile.UserGuid, login)) return;
+                var password = await SavedLogin.ReadAsync(profile.UserGuid, login);
+                if (!string.IsNullOrEmpty(LoginID.Value) || !string.IsNullOrEmpty(Password.Value)) return;
+                LoginID.Value = login;
+                if (string.IsNullOrEmpty(password))
                 {
-                    LoginID.Value = profile.UserName;
-                    if (SavedLogin.Matches(profile.UserGuid, profile.UserName))
-                    {
-                        _savedAccount = profile.UserGuid;
-                        RememberPassword = true;
-                        PasswordHint = "Saved password";
-                    }
-                    RememberLoginId = true;
+                    LoginError = "Saved password unavailable. Please enter it again.";
+                    return;
                 }
+
+                RememberMe = true;
+                IsPassword = true;
+                IsAutofilled = true;
+                PasswordToggleText = "Clear saved password";
+                Password.Value = password;
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Profile unavailable: {ex.GetType().Name}");
             }
+            finally { IsBusy = false; }
         }
 
         // ---------- Validation ----------
@@ -116,12 +108,12 @@ namespace FmtMauiBallistic.ViewModel
         {
             // Evaluate both so both error labels show at once.
             bool loginOk = LoginID.Validate();
-            bool passwordOk = HasSavedPassword || Password.Validate();
+            bool passwordOk = Password.Validate();
             return IsValid = loginOk && passwordOk;
         }
 
         [RelayCommand] private void ValidateLoginID() => IsLoginIdValid = LoginID.Validate();
-        [RelayCommand] private void ValidatePassword() => IsPasswordValid = HasSavedPassword || Password.Validate();
+        [RelayCommand] private void ValidatePassword() => IsPasswordValid = Password.Validate();
 
         // ---------- Login ----------
         [RelayCommand]
@@ -136,21 +128,9 @@ namespace FmtMauiBallistic.ViewModel
             {
                 string userName = LoginID.Value.Trim();
 
-                string? password = Password.Value;
-                bool useSaved = string.IsNullOrEmpty(password) && HasSavedPassword;
-                if (useSaved)
-                {
-                    password = await SavedLogin.ReadAsync(_savedAccount, userName);
-                    if (string.IsNullOrEmpty(password))
-                    {
-                        RememberPassword = false;
-                        LoginError = "Saved password unavailable. Enter your password again.";
-                        return;
-                    }
-                }
-
+                string password = Password.Value;
                 JwtTokenModel? jwtToken = await new AppUsersService()
-                    .AuthenticateUser(userName, password!);
+                    .AuthenticateUser(userName, password);
 
                 if (jwtToken == null || !SessionStore.IsValid(jwtToken))
                     throw new AuthenticationException("No valid session was returned. Please sign in again.");
@@ -179,7 +159,7 @@ namespace FmtMauiBallistic.ViewModel
 
                 await SessionLifecycle.ClearAsync();
                 using var db = new DatabaseContext();
-                await db.PrepareProfileAsync(userName, loggedInUser.UserGuid, RememberLoginId);
+                await db.PrepareProfileAsync(userName, loggedInUser.UserGuid, RememberMe);
                 await SessionStore.SaveAsync(loggedInUser);
                 App.LoggedInUser = loggedInUser;
                 try
@@ -194,29 +174,18 @@ namespace FmtMauiBallistic.ViewModel
                 }
 
                 SessionLifecycle.Watch();
-                Password.Value = string.Empty;
-                bool saveFailed = false;
-                if (RememberPassword)
-                {
-                    if (!useSaved || _savedAccount != loggedInUser.UserGuid)
-                    {
-                        if (await SavedLogin.SaveAsync(loggedInUser.UserGuid, userName, password!))
-                        {
-                            _savedAccount = loggedInUser.UserGuid;
-                            PasswordHint = "Saved password";
-                        }
-                        else
-                        {
-                            RememberPassword = false;
-                            saveFailed = true;
-                        }
-                    }
-                }
-                else SavedLogin.Forget();
+                bool saveFailed = RememberMe && (!IsAutofilled || !SavedLogin.Matches(loggedInUser.UserGuid, userName)) &&
+                    !await SavedLogin.SaveAsync(loggedInUser.UserGuid, userName, password);
+                if (saveFailed) RememberMe = false;
+                if (!RememberMe) SavedLogin.Forget();
 
+                ClearAutofill();
+                Password.Value = string.Empty;
+                LoginID.Value = string.Empty;
+                _initialized = false;
                 IsPassword = true;
                 PasswordToggleText = "Show";
-                if (!RememberLoginId) LoginID.Value = string.Empty;
+
                 try
                 {
 #if ANDROID
@@ -254,6 +223,13 @@ namespace FmtMauiBallistic.ViewModel
         [RelayCommand]
         private void ShowPasswordTapped()
         {
+            if (IsBusy) return;
+            if (IsAutofilled)
+            {
+                SavedLogin.Forget();
+                ClearAutofill();
+                return;
+            }
             IsPassword = !IsPassword;
             PasswordToggleText = IsPassword ? "Show" : "Hide";
         }
@@ -270,7 +246,7 @@ namespace FmtMauiBallistic.ViewModel
                 using var db = new DatabaseContext();
                 SavedLogin.Forget();
                 await db.ForgetLoginNameAsync();
-                RememberLoginId = false;
+                RememberMe = false;
                 LoginError = string.Empty;
                 LoginID.Value = string.Empty;
                 Password.Value = string.Empty;
