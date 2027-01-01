@@ -87,7 +87,6 @@ namespace FmtMauiBallistic.ViewModel
                 RememberMe = true;
                 IsPassword = true;
                 IsAutofilled = true;
-                PasswordToggleText = "Clear saved password";
                 Password.Value = password;
             }
             catch (Exception ex)
@@ -223,13 +222,7 @@ namespace FmtMauiBallistic.ViewModel
         [RelayCommand]
         private void ShowPasswordTapped()
         {
-            if (IsBusy) return;
-            if (IsAutofilled)
-            {
-                SavedLogin.Forget();
-                ClearAutofill();
-                return;
-            }
+            if (IsBusy || IsAutofilled) return;
             IsPassword = !IsPassword;
             PasswordToggleText = IsPassword ? "Show" : "Hide";
         }

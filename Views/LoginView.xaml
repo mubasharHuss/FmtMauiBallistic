@@ -114,7 +114,7 @@
                                             <Setter Property="Text" Value="{StaticResource IconEyeSlash}" />
                                         </DataTrigger>
                                         <DataTrigger TargetType="Label" Binding="{Binding IsAutofilled}" Value="True">
-                                            <Setter Property="Text" Value="{StaticResource IconXmark}" />
+                                            <Setter Property="IsVisible" Value="False" />
                                         </DataTrigger>
                                     </Label.Triggers>
                                     <Label.GestureRecognizers>
