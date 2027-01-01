@@ -78,7 +78,7 @@
                                 <Label Text="Active assets" FontSize="13" LineBreakMode="WordWrap"
                                        TextColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource White}}"/>
                             </VerticalStackLayout>
-                            <Label Grid.Column="1" Text="{StaticResource IconChevronRight}" FontFamily="FAS"
+                            <Label Grid.Column="1" Text="&#xf054;" FontFamily="FAS"
                                    FontSize="13" VerticalOptions="Center"
                                    TextColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource White}}"/>
                         </Grid>
@@ -96,7 +96,7 @@
                                 <Label Text="Deactivated assets" FontSize="13" LineBreakMode="WordWrap"
                                        TextColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource White}}"/>
                             </VerticalStackLayout>
-                            <Label Grid.Column="1" Text="{StaticResource IconChevronRight}" FontFamily="FAS"
+                            <Label Grid.Column="1" Text="&#xf054;" FontFamily="FAS"
                                    FontSize="13" VerticalOptions="Center"
                                    TextColor="{AppThemeBinding Light={StaticResource CardLightModeColor}, Dark={StaticResource White}}"/>
                         </Grid>
